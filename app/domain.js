@@ -44,7 +44,7 @@ function mergeTable(t, remote) {
   var m = sTableMeta(t);
   var merged = mergeCore(MIRROR[t] || [], remote, { key: m.key, isPending: function (k) {
     return pendHas(sPendKeyOf(t, k));
-  } });
+  }, pendKey: function (k) { return sPendKeyOf(t, k); } });
   MIRROR[t] = merged;
   mirrorSave(t);
   return merged;
