@@ -21,7 +21,7 @@ import { hayomMount, hayomScreenHTML } from './screens/hayom.js';
 import { tanyaMount, tanyaScreenHTML } from './screens/tanya.js';
 import { icon } from './icons.js';
 import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from './calendar.js';
-import { bookCur, bookMount, bookOf, bookPickers, bookScreenHTML, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave } from './books.js';
+import { bookCur, bookMount, bookOf, bookPickers, bookScreenHTML, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave } from './books.js';
 import { BOOKS } from './data.js';
 
 Object.assign(PICKERS, bookPickers());
@@ -159,7 +159,7 @@ function sRender() {
   if (!root) { uiNoDialog('sRender', 'view'); return; }
   var home = view.screen === 'home';
   var bk = bookOf(view.screen);
-  var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : home ? (rambamCur() + ':' + tanyaCur()) : view.screen === 'tanya' ? tanyaCur()
+  var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : home ? (rambamCur() + ':' + tanyaCur()) : view.screen === 'tanya' ? tanyaCur()
     : view.screen === 'hayom' ? hayomCur() : view.screen === 'chumash' ? chumashCur() : view.screen === 'shnayim' ? shnayimCur() : view.screen === 'tanyay' ? tyCur() : rambamCur();
   if (view.shown[view.screen] !== cur || !root.firstChild || root.dataset.screen !== view.screen) {
     root.dataset.from = root.dataset.screen || '';
