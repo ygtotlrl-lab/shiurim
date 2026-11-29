@@ -175,6 +175,12 @@ function tyStep(v, d) {
 // הבורר מציג חלוקה אחת — של היום הנבחר, או זו שהמתג שבראשו בחר.
 var tyShow = null;
 function tyShowSet(t) { tyShow = t; }
+// מורה השיעור של התניא היומי — בסוף הדפוס (tny/328–335): השער, ולפי המתג שבבורר — שנה פשוטה (329–332) או מעוברת (332–335);
+// עמוד 332 משותף — סוף הפשוטה וראש המעוברת.
+function tyMorehPages() {
+  var leap = tyShow ? tyShow === 'L' : tyCur() >= 1000;
+  return [328].concat(leap ? [332, 333, 334, 335] : [329, 330, 331, 332]);
+}
 function tyGroups() {
   var cur = tyCur(), leap = tyShow ? tyShow === 'L' : cur >= 1000, L = leap ? TY.L : TY.R, base = leap ? 1000 : 0, out = [], last = null;
   L.forEach(function (x, i) {
@@ -330,6 +336,7 @@ function pickerOpen(kind) {
   });
   h += '<p class="pk-none hidden" id="pk-none">' + esc(MSG_PICK_NONE) + '</p></div>';
   var foot = P.foot ? P.foot() : isR ? '<button class="btn ghost" data-act="moreh-open">' + esc(MSG_MOREH_OPEN) + '</button>'
+    : kind === 'tanyay' ? '<button class="btn ghost" data-act="moreh-open" data-id="ty">' + esc(MSG_MOREH_OPEN) + '</button>'
     : kind === 'shnayim' ? '<button class="btn ghost" data-act="minhag-open">' + esc(MSG_MINHAG_OPEN) + '</button>' +
       '<button class="btn ghost" data-act="special-open">' + esc(MSG_SPECIAL_OPEN) + '</button>' : '';
   openModal(P.title, h, foot);
@@ -832,4 +839,4 @@ function tanyaChapter(c) { return TANYA_CHAPTERS[c]; }
 
 export { selKey, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
          sLive, sPendKey, sPendKeyOf, sPick, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
-         scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyShowSet, tyStep };
+         scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyMorehPages, tyShowSet, tyStep };

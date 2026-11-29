@@ -15,7 +15,7 @@ import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonP
 import { DND_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
-import { tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
+import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
 import { minhagFill, shnayimMount, shnayimScreenHTML, specialFill, specialPick } from './screens/shnayim.js';
 import { hayomMount, hayomScreenHTML } from './screens/hayom.js';
 import { tanyaMount, tanyaScreenHTML } from './screens/tanya.js';
@@ -343,7 +343,11 @@ var DOM_ACTIONS = {
     secOpen('special');
   },
   'sec-close': function (el) { var x = sQ('#' + el.dataset.id); if (x) x.classList.add('hidden'); },
-  'moreh-open': function (el) { secOpen('moreh', function (box) { rambamMorehFill(box, el && el.dataset.id); }); },
+  'moreh-open': function (el) {
+    var id = el && el.dataset.id;
+    if (id === 'ty') { var b = sQ('#moreh-pages'); if (b) b.textContent = ''; secOpen('moreh', tanyayMorehFill); return; }
+    secOpen('moreh', function (box) { rambamMorehFill(box, id); });
+  },
   'vilna-toggle': function (el) {
     var lesson = el.closest('.lesson'), vs = lesson && lesson.querySelector('[data-vil]');
     if (!vs) { uiNoDialog('vilna-toggle', el.dataset.id); return; }
