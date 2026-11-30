@@ -455,8 +455,8 @@ function scanCrop(path) {
   var m = /^([^/]+)\/(\d+)\.png$/.exec(path);
   return m && CROP[m[1]] ? CROP[m[1]][m[2]] || null : null;
 }
-function scanSheet(path, ratio, whites, shade) {
-  var c = scanCrop(path), cw = c ? 100 - c[0] - c[2] : 100, ch = c ? 100 - c[1] - c[3] : 100;
+function scanSheet(path, ratio, whites, shade, crop) {
+  var c = crop || scanCrop(path), cw = c ? 100 - c[0] - c[2] : 100, ch = c ? 100 - c[1] - c[3] : 100;
   var sh = sheetEl(c ? ratio * cw / ch : ratio);
   var box = sh.sheet;
   if (c) {

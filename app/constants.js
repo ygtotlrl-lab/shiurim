@@ -177,6 +177,16 @@ var LESSONS = [
   { k: 'shas', lab: 'ש״ס', cover: 'bord', sp: [46, 90], subs: [
     { k: 'shas-bavli', lab: 'תלמוד בבלי', screen: 'bk-bavli' },
     { k: 'shas-yerushalmi', lab: 'תלמוד ירושלמי', screen: 'bk-yer' }
+  ] },
+  { k: 'midrash', lab: 'מדרש', cover: 'brown', sp: [48, 88], subs: [
+    { k: 'midrash-rabba', lab: 'מדרש רבה', screen: 'bk-mrb' },
+    { k: 'midrash-tanchuma', lab: 'מדרש תנחומא', screen: 'bk-tnh' },
+    { k: 'yalkut-shimoni', lab: 'ילקוט שמעוני', screen: 'bk-yls' }
+  ] },
+  { k: 'zohar', lab: 'זוהר', cover: 'green', sp: [46, 86], subs: [
+    { k: 'zohar-main', lab: 'זוהר', screen: 'bk-zohar' },
+    { k: 'zohar-tikkunim', lab: 'תיקוני הזוהר', screen: 'bk-tkz' },
+    { k: 'zohar-chadash', lab: 'זוהר חדש', screen: 'bk-zhc' }
   ] }
 ];
 
@@ -235,7 +245,7 @@ var MSG_TH_FIX_BAD = 'מספר הפרק — באותיות, מא׳ עד ק״נ';
 var MSG_TH_NEXT = 'לפרק הבא ‹';
 var MSG_TH_PREV = '› לפרק הקודם';
 var MSG_TH_PICK = 'בחירת פרק';
-var MSG_SHM_NONE = 'סריקת ספר המצוות המלא עוד לא נכנסה לאפליקציה. מורה השיעור — בתחתית הבורר.';
+var MSG_SHM_NONE = 'ביום זה — נוסח התפילה וסדרה, ואין בו מצוה בספר המצוות.';
 var MSG_TH_PEOPLE_NAME = 'שם';
 var MSG_TH_PEOPLE_DATE = 'תאריך לידה';
 var MSG_TH_DAY = 'יום';
