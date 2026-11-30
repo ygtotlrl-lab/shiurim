@@ -25,13 +25,13 @@ self.APP = Object.freeze({
     // צבע כפתור הניסיון החוזר בדף האופליין של המעטפת
     accent: '#96693f',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 32,
-    versionName: '3.2',
+    versionCode: 33,
+    versionName: '3.3',
     launcherBg: { kind: 'solid', color: '#96693F' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: { mafteach: 'app.mafteiach.app' },
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
-    exit: true,
+    exit: false,
     // ההתראות — FCM במעטפת; google-services.json שב-android/app — של האפליקציה הזו בלבד
     push: true,
     // הכניסה עם Google במעטפת — לקוח ה-Web של פרויקט Google (הקהל של אסימון הזהות); ריק — אין כניסה עם Google
