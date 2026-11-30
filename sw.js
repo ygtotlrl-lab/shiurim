@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v226';
+var CACHE_NAME = self.APP.id + '-v227';
 
 var CORE = [
   './',
@@ -45,9 +45,9 @@ var CORE = [
   './app/screens/tanyay.js',
   './app/main.js',
   './manifest.json',
-  './icons/icon-192.6f68e402.png',
-  './icons/icon-512.0bc97676.png',
-  './icons/icon-maskable-512.746a4a6c.png',
+  './icons/icon-192.626792cf.png',
+  './icons/icon-512.715ba894.png',
+  './icons/icon-maskable-512.84a5b2cb.png',
 ];
 
 // גרסאות נעוצות במדויק — major צף נשבר בשחרור של הספק בלי שינוי קוד.

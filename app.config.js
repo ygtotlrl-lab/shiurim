@@ -6,9 +6,9 @@ self.APP = Object.freeze({
   shortName: 'שיעורים',
   description: 'שיעורים יומיים — רמב״ם שלושה פרקים ופרק תניא, מתוך הדפוס.',
   prefix: 's_',
-  colors: { theme: '#2E6C50', background: '#F3F2EE' },
+  colors: { theme: '#4E3423', background: '#F6F1E6' },
   // דף האופליין של ה-service worker — הכהה לפי אסימוני הערכה הכהה של האפליקציה
-  offline: { light: { bg: '#F3F2EE', ink: '#1D2433' }, dark: { bg: '#141821', ink: '#E8E6DF' } },
+  offline: { light: { bg: '#F6F1E6', ink: '#2B2118' }, dark: { bg: '#1A1612', ink: '#EDE6DA' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
   supabase: {
     url: 'https://zrftjkghhjhqzopvdzou.supabase.co',
@@ -23,11 +23,11 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'השיעורים לא הצליחו להתחבר.',
     // צבע כפתור הניסיון החוזר בדף האופליין של המעטפת
-    accent: '#2e6c50',
+    accent: '#4e3423',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 30,
-    versionName: '3.0',
-    launcherBg: { kind: 'solid', color: '#2E6C50' },
+    versionCode: 31,
+    versionName: '3.1',
+    launcherBg: { kind: 'solid', color: '#4E3423' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: { mafteach: 'app.mafteiach.app' },
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה

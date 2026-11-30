@@ -9,33 +9,33 @@ import { lessonAppHref, lessonOpen } from '../domain.js';
 // שתי קומות: בעליונה השיעורים הראשונים של LESSONS, ובתחתונה השאר ואחריהם הקישורים — הסדר מימין לשמאל.
 var TOP_N = 8;
 
-// שדרה לכל ספר: עור בצבעו והטבעת זהב כשהוא פתוח, ובד בהיר ו«בקרוב» כשאין לו תוכן.
-// שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
+// שדרה לכל ספר — עור חום כהה, כולן באותו גובה ובאותו מבנה: פס זהב כפול · השם, מילה בשורה, באזור בגובה קבוע ובאמצעו ·
+// פס כפול · רווח · פס כפול · סמל — ספר עברי, השדרה מימין — בעיגול · פס כפול; ובד בהיר ו«בקרוב» כשאין לספר תוכן.
+// הרוחב — sp, והשם — sl (הקצר) או lab. שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
 // cur — המסך הפתוח, כשהמדף בגיליון «החלפת ספר»: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
-function spineHTML(l, lean, cur) {
-  var st = ' style="--w:' + l.sp[0] + 'px;--h:' + l.sp[1] + '%"';
-  var t = '<span class="sp-band"></span><span class="sp-t">' + esc(l.lab) + '</span>';
-  var cls = 'spine' + (lean ? ' lean' : '');
+function spineHTML(l, cur) {
+  var st = ' style="--w:' + l.sp + 'px"';
+  var t = '<span class="sp-b"></span><span class="sp-t">' + (l.sl || l.lab).split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</span><span class="sp-b"></span><span class="sp-gap"></span>';
   if (!lessonOpen(l) && !l.url) {
-    return '<div class="' + cls + ' off" aria-disabled="true"' + st + '>' + t + '<span class="sp-m">' + esc(MSG_SOON) + '</span><span class="sp-band bot"></span></div>';
+    return '<div class="spine off" aria-disabled="true"' + st + '>' + t + '<span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
-  cls += ' cv-' + l.cover + (cur && lessonHas(l, cur) ? ' cur' : '');
-  var end = '<span class="sp-band bot"></span>';
+  var cls = 'spine' + (cur && lessonHas(l, cur) ? ' cur' : '');
+  t += '<span class="sp-b"></span><span class="sp-e"><i></i></span><span class="sp-b end"></span>';
   if (l.app || l.url) {
-    return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '>' + t + end + '</a>';
+    return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '>' + t + '</a>';
   }
   var act = !cur ? 'shelf-open' : l.subs ? 'lesson-pick' : 'tab-go', id = !cur || l.subs ? l.k : l.screen;
-  return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '>' + t + end + '</button>';
+  return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '>' + t + '</button>';
 }
 
-function shelfHTML(list, lean, cur) {
-  return '<div class="shelf-unit"><div class="cubby">' + list.map(function (l, i) { return spineHTML(l, lean && i === list.length - 1, cur); }).join('') +
+function shelfHTML(list, cur) {
+  return '<div class="shelf-unit"><div class="cubby">' + list.map(function (l) { return spineHTML(l, cur); }).join('') +
     '</div><div class="plank"></div></div>';
 }
 // שתי הקומות — בבית ובגיליון «החלפת ספר» אחת הן.
 function shelvesHTML(cur) {
   var all = LESSONS.concat(LINKS);
-  return '<div class="shelves' + (cur ? ' in-sheet' : '') + '">' + shelfHTML(all.slice(0, TOP_N), true, cur) + shelfHTML(all.slice(TOP_N), false, cur) + '</div>';
+  return '<div class="shelves' + (cur ? ' in-sheet' : '') + '">' + shelfHTML(all.slice(0, TOP_N), cur) + shelfHTML(all.slice(TOP_N), cur) + '</div>';
 }
 
 // ── החלפת ספר מתוך שיעור ──
@@ -48,14 +48,14 @@ function booksPick(screen) {
   spFit();
 }
 
-// שם הספר על השדרה — תמיד בשורה אחת: הגופן קטן מגודל הבסיס (13px, ובמסך נמוך 11px — מה-CSS) עד שהשם נכנס לגובה השדרה,
-// וכך גם במסך קטן. מתעדכן בשינוי גודל ואחרי טעינת הגופנים.
+// שם הספר על השדרה — מילה בשורה, לרוחב: הגופן קטן מגודל הבסיס (מה-CSS) עד שהמילה הארוכה נכנסת לרוחב השדרה
+// והשורות לגובה האזור, וכך גם במסך קטן. מתעדכן בשינוי גודל ואחרי טעינת הגופנים.
 var SP_MIN = 7;
 function spFit() {
   document.querySelectorAll('.sp-t').forEach(function (t) {
     t.style.fontSize = '';
-    var f = parseFloat(getComputedStyle(t).fontSize) || 13;
-    while (f > SP_MIN && t.scrollHeight > t.clientHeight + 1) {
+    var f = parseFloat(getComputedStyle(t).fontSize) || 15;
+    while (f > SP_MIN && (t.scrollWidth > t.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 0.5)) {
       f -= 0.5;
       t.style.fontSize = f + 'px';
     }
@@ -132,13 +132,24 @@ function anim(el, kf, ms, ease, delay) {
 }
 function done(a, f) { a.onfinish = f; }
 
+// הכריכה — מסגרת כפולה בלחיצה, ארבעה עיטורי פינה בגוון הכריכה (אור וצל, כמו הטבעה), והשם בזהב בתווית שקועה.
+// העיטור מצויר לפינה השמאלית העליונה, ומשתקף לשאר.
+var ORN_D = ['M78 6H24Q10 6 10 20V78', 'M70 14H34Q18 14 18 30V70', 'M58 14q-8 10-18 6q-8-4-2-10q6-5 10 2', 'M18 58q10-8 6-18q-4-8-10-2q-5 6 2 10',
+  'M30 30q6-10 14-6q6 4 0 9q-5 3-7-2', 'M44 6q4-4 8 0', 'M6 44q-4 4 0 8'];
+var ORN = ['tr', 'tl', 'br', 'bl'];
+function ornHTML(c) {
+  var p = ORN_D.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '<circle cx="26" cy="26" r="3"/>';
+  return '<svg class="bk3-orn ' + c + '" viewBox="0 0 80 80" aria-hidden="true"><g class="o-sh" transform="translate(.9 .9)">' + p +
+    '</g><g class="o-hi" transform="translate(-.7 -.7)">' + p + '</g><g class="o-in">' + p + '</g></svg>';
+}
 function ovMake(l) {
   var ov = document.createElement('div'), m = midBox();
   ov.className = 'bk3';
   ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<div class="bk3-dim"></div><div class="bk3-in" style="left:' + m.l + 'px;top:' + m.t + 'px;width:' + m.w + 'px;height:' + m.h + 'px">' +
-    '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover cv-' + esc(l.cover) + '">' +
-    '<div class="bk3-lbl"><span class="bk3-frame"></span><h2>' + esc(l.lab) + '</h2></div></div></div></div>';
+    '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover">' +
+    '<div class="bk3-lbl"><span class="bk3-fr"></span><span class="bk3-fr in"></span>' + ORN.map(ornHTML).join('') +
+    '<h2>' + esc(l.lab) + '</h2></div></div></div></div>';
   document.body.appendChild(ov);
   return { el: ov, m: m, dim: ov.querySelector('.bk3-dim'), box: ov.querySelector('.bk3-in'), rot: ov.querySelector('.bk3-rot'),
     shade: ov.querySelector('.bk3-shade'), cover: ov.querySelector('.bk3-cover'), lbl: ov.querySelector('.bk3-lbl') };

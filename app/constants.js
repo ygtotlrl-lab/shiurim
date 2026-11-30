@@ -145,45 +145,45 @@ var MSG_SHNAYIM = 'שניים מקרא';
 var TANYA_BOOKS = [['בראשית', 0], ['שמות', 12], ['ויקרא', 23], ['במדבר', 33], ['דברים', 43]];
 
 // מרשם השיעורים, בסדר שבמסך הראשי — screen הוא המסך שהשיעור פותח, ובלעדיו השיעור «בקרוב».
-// cover — צבע הכריכה, sp — שדרת הספר במדף [רוחב בפיקסלים, גובה באחוזים מהקומה], ו-wide — כריכה לרוחב גיליון החלפת הספר; שיעור עם subs פותח בחירה בין חלקיו, ושיעור עם app פותח אפליקציה אחרת — החבילה מהתצורה, `android.launch`.
+// sp — רוחב השדרה במדף בפיקסלים, לפי מספר העמודים (והשם הארוך מרחיב), ו-sl — השם הקצר שעל השדרה, כשהמלא אינו נכנס; שיעור עם subs פותח בחירה בין חלקיו, ושיעור עם app פותח אפליקציה אחרת — החבילה מהתצורה, `android.launch`.
 var LESSONS = [
-  { k: 'siddur', lab: 'סידור', cover: 'green', sp: [52, 84], subs: [
+  { k: 'siddur', lab: 'סידור', sp: 38, subs: [
     { k: 'siddur-tefilot', lab: 'תפילות', screen: 'bk-sid' },
     { k: 'siddur-kria', lab: 'קריאת התורה', screen: 'bk-sidk' }
   ] },
-  { k: 'chumash', lab: 'חומש', cover: 'brown', sp: [56, 92], subs: [
+  { k: 'chumash', lab: 'חומש', sp: 55, subs: [
     { k: 'chumash-yomi', lab: MSG_CHUMASH, screen: 'chumash' },
     { k: 'shnayim-mikra', lab: MSG_SHNAYIM, screen: 'shnayim' }
   ] },
-  { k: 'tehillim', lab: 'תהלים', cover: 'green', sp: [48, 78], subs: [
+  { k: 'tehillim', lab: 'תהלים', sp: 34, subs: [
     { k: 'tehillim-yomi', lab: 'תהלים יומי', screen: 'bk-thd' },
     { k: 'tehillim-people', lab: 'פרקים אישיים', screen: 'bk-thp' },
     { k: 'tehillim-week', lab: 'תהלים ימי השבוע', screen: 'bk-thw' }
   ] },
-  { k: 'tanya', lab: 'תניא', cover: 'bord', sp: [50, 82], subs: [
+  { k: 'tanya', lab: 'תניא', sp: 28, subs: [
     { k: 'tanya-yomi', lab: MSG_TANYA_DAY, screen: 'tanyay' },
     { k: 'tanya-week', lab: MSG_TANYA_WEEK, screen: 'tanya' }
   ] },
-  { k: 'rambam', lab: MSG_RAMBAM, cover: 'navy', sp: [54, 89], subs: [
+  { k: 'rambam', lab: MSG_RAMBAM, sp: 65, subs: [
     { k: 'rambam-mt', lab: 'משנה תורה', screen: 'rambam' },
     { k: 'rambam-shm', lab: 'ספר המצוות', screen: 'bk-shm' }
   ] },
-  { k: 'hayom-yom', lab: MSG_HAYOM_YOM, cover: 'navy', sp: [44, 81], screen: 'hayom' },
-  { k: 'chassidishe-parsha', lab: 'החסידישע פרשה', cover: 'bord', sp: [48, 85], screen: 'bk-chassidus' },
-  { k: 'shulchan-aruch', lab: 'שולחן ערוך הרב', cover: 'brown', sp: [50, 92], screen: 'bk-sa' },
-  { k: 'ein-yaakov', lab: 'עין יעקב', cover: 'green', sp: [46, 87], screen: 'bk-ey' },
-  { k: 'tanach', lab: 'תנ״ך', cover: 'navy', sp: [46, 88], screen: 'bk-tanach' },
-  { k: 'mishnayot', lab: 'משניות', cover: 'brown', sp: [44, 83], screen: 'bk-mishnayot' },
-  { k: 'shas', lab: 'ש״ס', cover: 'bord', sp: [46, 90], subs: [
+  { k: 'hayom-yom', lab: MSG_HAYOM_YOM, sp: 28, screen: 'hayom' },
+  { k: 'chassidishe-parsha', lab: 'החסידישע פרשה', sp: 49, screen: 'bk-chassidus' },
+  { k: 'shulchan-aruch', lab: 'שולחן ערוך הרב', sl: 'שוע״ר', sp: 51, screen: 'bk-sa' },
+  { k: 'ein-yaakov', lab: 'עין יעקב', sp: 40, screen: 'bk-ey' },
+  { k: 'tanach', lab: 'תנ״ך', sp: 52, screen: 'bk-tanach' },
+  { k: 'mishnayot', lab: 'משניות', sp: 56, screen: 'bk-mishnayot' },
+  { k: 'shas', lab: 'ש״ס', sp: 52, subs: [
     { k: 'shas-bavli', lab: 'תלמוד בבלי', screen: 'bk-bavli' },
     { k: 'shas-yerushalmi', lab: 'תלמוד ירושלמי', screen: 'bk-yer' }
   ] },
-  { k: 'midrash', lab: 'מדרש', cover: 'brown', sp: [48, 88], subs: [
+  { k: 'midrash', lab: 'מדרש', sp: 42, subs: [
     { k: 'midrash-rabba', lab: 'מדרש רבה', screen: 'bk-mrb' },
     { k: 'midrash-tanchuma', lab: 'מדרש תנחומא', screen: 'bk-tnh' },
     { k: 'yalkut-shimoni', lab: 'ילקוט שמעוני', screen: 'bk-yls' }
   ] },
-  { k: 'zohar', lab: 'זוהר', cover: 'green', sp: [46, 86], subs: [
+  { k: 'zohar', lab: 'זוהר', sp: 40, subs: [
     { k: 'zohar-main', lab: 'זוהר', screen: 'bk-zohar' },
     { k: 'zohar-tikkunim', lab: 'תיקוני הזוהר', screen: 'bk-tkz' },
     { k: 'zohar-chadash', lab: 'זוהר חדש', screen: 'bk-zhc' }
@@ -192,8 +192,8 @@ var LESSONS = [
 
 // הספרים שבסוף המדף שהם קישורים — app: אפליקציה אחרת מהתצורה, url: אתר.
 var LINKS = [
-  { k: 'mafteach', lab: 'מפתח', cover: 'brown', sp: [38, 76], app: self.APP.android.launch.mafteach },
-  { k: 'igrot', lab: 'אגרות קודש', cover: 'navy', sp: [48, 86], url: 'https://www.igrot.com/ikf.php' }
+  { k: 'mafteach', lab: 'מפתח', sp: 27, app: self.APP.android.launch.mafteach },
+  { k: 'igrot', lab: 'אגרות קודש', sp: 38, url: 'https://www.igrot.com/ikf.php' }
 ];
 var MSG_DND = 'השתקת התראות בזמן לימוד';
 var MSG_DND_ON = 'פעיל';
