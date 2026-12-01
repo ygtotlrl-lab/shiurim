@@ -1,5 +1,5 @@
 // app/domain.js — הבחירה, הסנכרון, ותצוגת העמודים ששני המסכים משתמשים בה
-import { kvParse, netTimeout } from '../core/util.js';
+import { errMsg, kvParse, netTimeout } from '../core/util.js';
 import { _rowsPaged, ctxEpoch, ctxStale, idEq, mergeCore, pendHas, pendMark, pushDirty,
          schedulePush } from '../core/sync.js';
 import { MIRROR, mirrorSave } from '../core/mirror.js';
@@ -283,7 +283,7 @@ function lessonShare() {
     shareFiles(pages.map(function (b64, i) {
       return { b64: b64, mime: 'image/jpeg', name: title + (n > 1 ? ' - עמוד ' + (i + 1) + ' מתוך ' + n : '') + '.jpg' };
     }));
-  }).catch(function (e) { toast(MSG_SHARE_FAIL + ((e && e.message) || e), TOAST_MS, 'bad'); });
+  }).catch(function (e) { toast(MSG_SHARE_FAIL + errMsg(e), TOAST_MS, 'bad'); });
 }
 
 // ── בחירת שיעור — גיליון מלמטה ──
