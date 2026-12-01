@@ -1,7 +1,7 @@
 // app/screens/tanyay.js — תניא יומי: השיעור של היום לפי מורה השיעור, ואחריו לוח התיקון והערות ותיקונים
 import { esc } from '../../core/ui.js';
 import { MSG_LUACH, MSG_MOREH, MSG_NEXT_DAY, MSG_NOTES, MSG_NO_LUACH_DAY, MSG_NO_NOTES_DAY, MSG_PREV_DAY, MSG_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG } from '../constants.js';
-import { el, fixSections, readBarHTML, sbtRow, sQ, tanyaChapter, tanyaSheet, topSecHTML, tyCur, tyDay, tyLabel, tyMorehPages, tyStep } from '../domain.js';
+import { el, fixSections, readBarHTML, sbtRow, sQ, tanyaSheet, topSecHTML, tyCur, tyDay, tyLabel, tyMorehPages, tyStep } from '../domain.js';
 
 function tanyayScreenHTML() {
   var c = tyCur();
@@ -13,16 +13,13 @@ function tanyayScreenHTML() {
     '<button class="btn" data-act="tanyay-next" data-id="' + tyStep(c, 1) + '">' + esc(MSG_NEXT_DAY) + '</button></div>';
 }
 
-// עמודי השיעור, ומה שלפניו ואחריו מולבן; ואחריהם — לוח התיקון והערות ותיקונים: לכל פרק של לקוטי אמרים שבשיעור — שורותיו,
-// ומשאר החלקים — שורות השיעור עצמו (x[4]); בלי שורות — טוסט. עמוד שמופיע פעמיים — בהלבנה המשותפת.
+// עמודי השיעור, ומה שלפניו ואחריו מולבן; ואחריהם — לוח התיקון והערות ותיקונים: שורות השיעור עצמו (x[4]), בכל החלקים —
+// ולא כל שורות הפרק: שיעור שהוא חלק מפרק היה מציג תיקונים מהחלק שאינו בו. בלי שורות — טוסט. עמוד שמופיע פעמיים — בהלבנה המשותפת.
 function tanyayFill(box) {
   var x = tyDay(+box.dataset.id), pages = el('div', 'pages'), own = x[4] || [[], []];
   x[2].forEach(function (pg) { pages.appendChild(tanyaSheet({ p: pg[0], w: pg[1] })); });
-  var secs = [[MSG_LUACH, 'luach', own[0], MSG_NO_LUACH_DAY], [MSG_NOTES, 'notes', own[1], MSG_NO_NOTES_DAY]].map(function (sec) {
-    var items = [];
-    x[3].forEach(function (ch) { items = items.concat(tanyaChapter(ch)[sec[1]]); });
-    sec[2].forEach(function (it) { items.push({ p: it[0], w: it[1], has: true }); });
-    return [sec[0], tyMerge(items.filter(function (it) { return it.has; })), sec[3]];
+  var secs = [[MSG_LUACH, own[0], MSG_NO_LUACH_DAY], [MSG_NOTES, own[1], MSG_NO_NOTES_DAY]].map(function (sec) {
+    return [sec[0], tyMerge(sec[1].map(function (it) { return { p: it[0], w: it[1], has: true }; })), sec[2]];
   });
   fixSections(pages, secs);
   box.appendChild(pages);

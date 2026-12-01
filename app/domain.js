@@ -827,8 +827,11 @@ function pzSwipeMove(e) {
 function stripEnd() {
   var now = sQ('#now-body'), pages = now && now.querySelector(':scope > .pages'), end = sQ('.read-end');
   if (!pages || pages.querySelector('.pg-end')) return;
+  var rows = now.querySelectorAll(':scope > .nextrow');
+  // בלי כפתורי סוף (הפרקים האישיים בתהלים) — אין עמוד אחרון: עמוד ריק בסוף הרצף נראה כעמוד חסר.
+  if (!end && !rows.length) return;
   var last = el('div', 'pg-end');
-  now.querySelectorAll(':scope > .nextrow').forEach(function (r) { last.appendChild(r); });
+  rows.forEach(function (r) { last.appendChild(r); });
   if (end) last.appendChild(end);
   pages.appendChild(last);
 }
