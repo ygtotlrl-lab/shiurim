@@ -272,7 +272,7 @@ body.reading .toasts{bottom:calc(var(--toast-bottom) + env(safe-area-inset-botto
 /* כמו הסרגל העליון — רקע לבן ופס מפריד בצבע האפליקציה; בחום האייקון, כתב רגיל ואייקון בקו דק; הכפתור של המסך הנוכחי — ברקע רך בפינות מעוגלות. */
 .bb-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;margin:5px 4px;
   border:0;border-radius:16px;background:none;color:var(--nav-ink);font:400 var(--fs-2)/1 var(--f-body);text-decoration:none;cursor:pointer}
-.bb-it .ico{width:22px;height:22px;stroke-width:1.3}
+.bb-it .ico{width:22px;height:22px;stroke-width:1.6}
 body:not(.reading) .bb-share{display:none}
 body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-it[data-act="settings-open"]{background:var(--nav-on)}
 /* העמודים זה לצד זה, מימין לשמאל — כל עמוד שלם על המסך, וההחלקה לצד עוברת לעמוד הבא, כמו דפדוף בספר.
