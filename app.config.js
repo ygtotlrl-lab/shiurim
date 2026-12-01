@@ -22,8 +22,6 @@ self.APP = Object.freeze({
     url: 'https://ygtotlrl-lab.github.io/shiurim/',
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'השיעורים לא הצליחו להתחבר.',
-    // צבע כפתור הניסיון החוזר בדף האופליין של המעטפת
-    accent: '#96693f',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
     versionCode: 35,
     versionName: '3.5',

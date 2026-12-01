@@ -54,7 +54,7 @@ public class MainActivity extends ShellActivity {
     protected String offlineLine() { return "השיעורים לא הצליחו להתחבר."; }
 
     @Override
-    protected String accentColor() { return "#96693f"; }
+    protected String accentColor() { return "#96693F"; }
 
     // ── התראות (FCM) ──
     // הדף שואל את המעטפת על האסימון (op: token), ובלחיצה על «הפעלה» — גם על ההרשאה (op: enable, אנדרואיד 13+);
