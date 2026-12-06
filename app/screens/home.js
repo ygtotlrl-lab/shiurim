@@ -2,7 +2,7 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { lessonAppHref, lessonOpen } from '../domain.js';
 
 // ── המדף ──
@@ -75,20 +75,31 @@ function todayHTML() {
 // השתקת התראות בזמן לימוד — במסך ההגדרות, רק באפליקציה המותקנת: המעטפת קולטת את הקישור ומדליקה «נא לא להפריע» כשהיא בחזית.
 // הבחירה נזכרת גם כאן, כדי שהמתג יציג אותה.
 var DND_KEY = 's_dnd';
+var KEEP_KEY = 's_keep';
+// מתגי המעטפת — הקישור עובר למעטפת (app-dnd: · app-keep:), והמצב נשמר גם כאן, לתצוגה; רק באפליקציה המותקנת.
+var SHELL_SW = {
+  dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd' },
+  keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep' }
+};
+function swHTML(k) {
+  var c = SHELL_SW[k], on = lsGet(c.key, '') === '1';
+  return '<a class="shelf-dnd" data-sw="' + k + '" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '" href="' + c.scheme + ':' + (on ? 'off' : 'on') + '">' +
+    '<span>' + esc(c.label) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
+}
+// השתקת התראות ומסך דולק — זה מתחת לזה
 function dndHTML() {
   if (!/\bwv\b/.test(navigator.userAgent)) return '';
-  var on = lsGet(DND_KEY, '') === '1';
-  return '<a class="shelf-dnd" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '" href="app-dnd:' + (on ? 'off' : 'on') + '">' +
-    '<span>' + esc(MSG_DND) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
+  return swHTML('dnd') + swHTML('keep');
 }
 // המתג מתהפך במקום — הקישור כבר עבר למעטפת, וכאן מתעדכנים רק מצבו והקישור הבא.
 function dndToggle(el) {
-  var on = lsGet(DND_KEY, '') !== '1';
-  lsSet(DND_KEY, on ? '1' : '');
+  var c = SHELL_SW[(el && el.dataset.sw) || 'dnd'];
+  var on = lsGet(c.key, '') !== '1';
+  lsSet(c.key, on ? '1' : '');
   if (!el) return;
   el.setAttribute('aria-checked', String(on));
   el.title = on ? MSG_DND_ON : MSG_DND_OFF;
-  el.setAttribute('href', 'app-dnd:' + (on ? 'off' : 'on'));
+  el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
 }
 
 function homeScreenHTML() {
@@ -280,4 +291,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };

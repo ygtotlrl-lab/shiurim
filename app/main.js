@@ -12,7 +12,7 @@ import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_
 import { S, shell, view } from './state.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { DND_KEY, KEEP_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
@@ -80,7 +80,7 @@ var LS_CFG = {
   // מפתח שאינו במרשם נמחק בעלייה.
   keys: function () {
     return [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, PEND_CFG.key,
-            BK_CFG.flagKey, BK_CFG.logQueueKey, AUTO_KEY, DND_KEY]
+            BK_CFG.flagKey, BK_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY]
       .concat(eraKeys(), mirrorTables().map(mirrorKey));
   }
 };
@@ -382,7 +382,7 @@ document.addEventListener('input', function (e) {
 
 window.addEventListener('scroll', calmOnScroll, { passive: true });
 
-// השתקת התראות — הקישור עצמו עובר למעטפת (app-dnd:), וכאן המתג מתהפך במקום.
+// מתגי המעטפת (השתקה · מסך דולק) — הקישור עצמו עובר למעטפת, וכאן המתג מתהפך במקום.
 document.addEventListener('click', function (e) {
   var a = e.target.closest && e.target.closest('.shelf-dnd');
   if (!a) return;
