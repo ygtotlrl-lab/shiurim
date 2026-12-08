@@ -3,7 +3,7 @@ import { appConfigure, getDeviceId, netTimeout } from '../core/util.js';
 import { eraKeys, pendCount, sbWatch } from '../core/sync.js';
 import { lsGet, lsOpen, lsSet } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
-import { logAwait } from '../core/backup.js';
+import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
@@ -30,7 +30,7 @@ Object.assign(PICKERS, bookPickers());
 // ── החיווט ──
 // החיווט נמסר בשומרי קריאה — ה-CFG מוגדרים בהמשך, והשומר קורא אותם בזמן הקריאה ולא בזמן המסירה.
 appConfigure({
-  get BK_CFG() { return BK_CFG; },
+  get LOG_CFG() { return LOG_CFG; },
   get DEV_CFG() { return DEV_CFG; },
   get DOM_ACTIONS() { return DOM_ACTIONS; },
   get GAUTH_CFG() { return GAUTH_CFG; },
@@ -81,26 +81,19 @@ var LS_CFG = {
   // מפתח שאינו במרשם נמחק בעלייה.
   keys: function () {
     return [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, PEND_CFG.key,
-            BK_CFG.flagKey, BK_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY, SOUND_KEY, PG_KEY]
+            LOG_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY, SOUND_KEY, PG_KEY]
       .concat(eraKeys(), mirrorTables().map(mirrorKey));
   }
 };
 
 var DEV_CFG = { key: 's_device_id' };
 
-var BK_CFG = {
+var LOG_CFG = {
   client: function () { return S.sb; },
-  flagKey: 's_last_backup',
   logQueueKey: 's_log_queue',
-  prefix: '',
   device: function () { try { return getDeviceId(); } catch (e) { return null; } },
   // אין כניסה ולכן אין שם משתמש — המכשיר הוא הזהות היחידה, ושדה מומצא היה עדות שאיש לא מסר.
-  user: function () { return null; },
-  secrets: [],
-  // המקורות — הטבלאות שהאפליקציה דוחפת (PUSH_TABLES), ולא רשימה שמוקלדת שנית: טבלה שנוספה לסנכרון נכנסת לגיבוי מעצמה.
-  sources: function () {
-    return PUSH_TABLES.map(function (t) { return { name: t, order: t === KV_TABLE ? 'key' : 'client_id', ts: 'updated_at' }; });
-  }
+  user: function () { return null; }
 };
 
 var PEND_CFG = {
