@@ -382,8 +382,8 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 /* חלונות הליבה — הגוף בלי ריווח משלו כאן, ולכן הריווח לתוכן */
 .sheet-bd > .push-st,.sheet-bd > .ga-list,.sheet-bd > .ga-form{padding:var(--sp-4) var(--sp-6) var(--sp-5)}
 
-/* קו הגובה — כשהשורות נאספות בשיעור, קו זהב דק בראש אזור הקריאה, בכל הספרים (כמו הקו שבראש התוספות) */
-body.reading.calm::before{content:"";position:fixed;inset-block-start:env(safe-area-inset-top,0px);inset-inline:0;height:2px;background:var(--gold-soft);z-index:var(--z-2);pointer-events:none}
+/* קו הגובה — כשהשורות נאספות בשיעור, קו זהב דק נשאר במקומו הקבוע: בגובה תחתית הסרגל העליון, בכל הספרים */
+body.reading.calm::before{content:"";position:fixed;inset-block-start:calc(env(safe-area-inset-top,0px) + var(--readbar-h) - 2px);inset-inline:0;height:2px;background:var(--gold-soft);z-index:var(--z-2);pointer-events:none}
 /* התוספות בראש השיעור (מורה השיעור · מהדורת וילנא · שיעורים בספר התניא · ההפטרות) — בדיוק בגובה שבין שתי השורות:
    הכותרת למעלה, והעמודים בשאר הגובה; כך הדף אינו גולש מתחת לשורה התחתונה. */
 body.reading .moreh.read{box-sizing:border-box;height:var(--page-h);display:flex;flex-direction:column;padding-block:var(--sp-3) 0;
