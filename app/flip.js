@@ -1,7 +1,7 @@
 // ── דפדוף כספר ──
 // הקשה בשליש החיצוני של העמוד — הנייר מתקפל אל הצד השני: בצד שמאל — לעמוד הבא (ספר מימין לשמאל), ובצד ימין — לקודם.
 // העתק של העמוד הנוכחי מונח מעל הרצועה, הרצועה עוברת מיד לעמוד הבא, וההעתק מתקפל סביב הקצה הנגדי ונעלם — ומתחתיו כבר העמוד החדש;
-// ורחש דפדוף קצר, מרעש לבן מסונן (WebAudio, בלי קובץ). ההחלקה בגרירה — כמו שהייתה, בלי סיבוב. כשמבקשים להפחית תנועה — מעבר בלי קיפול.
+// וכך גם בגרירה לצד — הנייר מתקפל אחרי האצבע; ורחש דפדוף קצר. כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { lsGet, lsSet } from '../core/storage.js';
 import { dayToday } from '../core/util.js';
@@ -61,29 +61,84 @@ function flipTap(x, y) {
   flipTo(box, cur, to, dir);
   return true;
 }
-function flipTo(box, cur, to, dir) {
+// הקיפול — העתק של העמוד הנוכחי מעל הרצועה, והרצועה כבר בעמוד החדש מתחתיו. הקצה החופשי עולה אל הקורא, כמו בספר:
+// לבא — סביב הקצה הימני, ולקודם — סביב השמאלי. fold(t) — 0 שטוח, 1 מקופל עד הסוף.
+function foldStart(box, cur, to, dir) {
   var W = box.clientWidth, r = box.getBoundingClientRect(), page = box.children[cur];
-  if (_calm || !page || !Element.prototype.animate) { box.scrollLeft = -to * W; flipSound(); return; }
+  if (!page || !Element.prototype.animate) return null;
   _busy = true;
-  // ההעתק — באותן מחלקות של הרצועה, כדי שהעמוד ייראה בו כמו במקומו
   var ov = document.createElement('div'); ov.className = 'read flip-ov';
   ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
   var strip = document.createElement('div'); strip.className = 'pages';
   var copy = page.cloneNode(true); copy.style.transform = ''; strip.appendChild(copy); ov.appendChild(strip);
   var sh = document.createElement('div'); sh.className = 'shade'; copy.appendChild(sh);
+  sh.style.background = 'linear-gradient(' + (dir > 0 ? 'to left' : 'to right') + ',rgba(40,25,10,.25),rgba(40,25,10,0) 60%)';
   document.body.appendChild(ov);
-  var snap = box.style.scrollSnapType; box.style.scrollSnapType = 'none';
   box.scrollLeft = -to * W;
-  box.style.scrollSnapType = snap;
-  flipSound();
-  // לבא — הקצה השמאלי מתרומם ומתקפל ימינה, סביב הקצה הימני; לקודם — במראה
   copy.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
   copy.style.backfaceVisibility = 'hidden';
-  var end = dir > 0 ? -100 : 100;
-  copy.animate([{ transform: 'perspective(1800px) rotateY(0deg)' }, { transform: 'perspective(1800px) rotateY(' + end + 'deg)' }], { duration: FLIP_MS, easing: 'cubic-bezier(.45,.05,.7,.95)', fill: 'forwards' });
-  sh.style.background = 'linear-gradient(' + (dir > 0 ? 'to left' : 'to right') + ',rgba(40,25,10,.25),rgba(40,25,10,0) 60%)';
-  sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLIP_MS, fill: 'forwards' });
-  setTimeout(function () { ov.remove(); _busy = false; }, FLIP_MS + 20);
+  var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, copy: copy, sh: sh, t: 0 };
+  foldSet(f, 0);
+  return f;
+}
+function _deg(f, t) { return (f.dir > 0 ? 1 : -1) * 100 * t; }
+function foldSet(f, t) {
+  f.t = Math.max(0, Math.min(1, t));
+  f.copy.style.transform = 'perspective(1800px) rotateY(' + _deg(f, f.t) + 'deg)';
+  f.sh.style.opacity = String(f.t);
+}
+// סיום — עד הסוף (done) או חזרה לעמוד שממנו התחלנו
+function foldEnd(f, done) {
+  var t1 = done ? 1 : 0, ms = Math.max(120, FLIP_MS * Math.abs(t1 - f.t));
+  if (done) flipSound();
+  f.copy.animate([{ transform: f.copy.style.transform }, { transform: 'perspective(1800px) rotateY(' + _deg(f, t1) + 'deg)' }],
+    { duration: ms, easing: 'cubic-bezier(.3,.1,.4,1)', fill: 'forwards' });
+  f.sh.animate([{ opacity: f.t }, { opacity: t1 }], { duration: ms, fill: 'forwards' });
+  setTimeout(function () {
+    if (!done) f.box.scrollLeft = -f.cur * f.box.clientWidth;
+    f.ov.remove(); _busy = false;
+  }, ms + 20);
+}
+function flipTo(box, cur, to, dir) {
+  if (_calm) { box.scrollLeft = -to * box.clientWidth; flipSound(); return; }
+  var f = foldStart(box, cur, to, dir);
+  if (!f) { box.scrollLeft = -to * box.clientWidth; flipSound(); return; }
+  foldEnd(f, true);
+}
+
+// גרירה לצד — הנייר מתקפל אחרי האצבע (ולא הרצועה שגוללת): האצבע ימינה — לבא, שמאלה — לקודם;
+// בעזיבה — מעבר אם עבר רבע מהקיפול או שהתנופה מהירה, ואחרת חזרה. עמוד מוגדל — הגרירה שלו כמו שהייתה (pzSwipe).
+var drag = null;
+function _touchStart(e) {
+  drag = null;
+  if (e.touches.length !== 1 || _busy) return;
+  var t = e.touches[0], box = e.target.closest && e.target.closest('.read .pages');
+  if (!box || (e.target.closest('.pg') && e.target.closest('.pg').classList.contains('zoomed'))) return;
+  drag = { box: box, x0: t.clientX, y0: t.clientY, t0: Date.now(), f: null, dead: false };
+}
+function _touchMove(e) {
+  var d = drag;
+  if (!d || d.dead) return;
+  if (e.touches.length !== 1) { if (d.f) { foldEnd(d.f, false); d.f = null; } d.dead = true; return; }
+  var t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+  if (!d.f) {
+    // הרצועה אינה גוללת בגרירה — הנייר הוא שזז
+    if (Math.abs(dx) >= Math.abs(dy) && e.cancelable) e.preventDefault();
+    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+    if (Math.abs(dy) > Math.abs(dx)) { d.dead = true; return; }
+    var dir = dx > 0 ? 1 : -1, cur = _idx(d.box), to = cur + dir;
+    if (to < 0 || to >= d.box.children.length || _calm) { d.dead = true; return; }
+    d.f = foldStart(d.box, cur, to, dir);
+    if (!d.f) { d.dead = true; return; }
+  }
+  if (e.cancelable) e.preventDefault();
+  foldSet(d.f, Math.max(0, dx * d.f.dir) / (d.box.clientWidth * 0.9));
+}
+function _touchEnd() {
+  var d = drag; drag = null;
+  if (!d || !d.f) return;
+  var v = d.f.t / Math.max(1, Date.now() - d.t0) * 1000;
+  foldEnd(d.f, d.f.t > 0.25 || v > 1.2);
 }
 
 function _onScroll(e) {
@@ -114,6 +169,12 @@ function pageRestore() {
   box.scrollLeft = -s.i * box.clientWidth;
 }
 
-function flipInit() { document.addEventListener('scroll', _onScroll, { capture: true, passive: true }); }
+function flipInit() {
+  document.addEventListener('scroll', _onScroll, { capture: true, passive: true });
+  document.addEventListener('touchstart', _touchStart, { passive: true });
+  document.addEventListener('touchmove', _touchMove, { passive: false });
+  document.addEventListener('touchend', _touchEnd, { passive: true });
+  document.addEventListener('touchcancel', _touchEnd, { passive: true });
+}
 
 export { flipInit, flipSound, flipTap, pageRestore };
