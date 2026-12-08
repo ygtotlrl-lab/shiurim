@@ -4,7 +4,7 @@ import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { lessonAppHref, lessonOpen } from '../domain.js';
-import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay } from '../sound.js';
+import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
 // ── המדף ──
 // שתי קומות: בעליונה השיעורים הראשונים של LESSONS, ובתחתונה השאר ואחריהם הקישורים — הסדר מימין לשמאל.
@@ -107,6 +107,7 @@ function dndToggle(el) {
   var on = lsGet(c.key, '') !== '1';
   lsSet(c.key, on ? '1' : '');
   if (c.key === KEEP_KEY) keepWeb();
+  if (c.key === SOUND_KEY && on) soundsInit();
   if (!el) return;
   el.setAttribute('aria-checked', String(on));
   el.title = on ? MSG_DND_ON : MSG_DND_OFF;

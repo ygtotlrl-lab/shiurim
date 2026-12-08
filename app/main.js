@@ -14,7 +14,7 @@ import { PG_KEY, flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
-import { SOUND_KEY } from './sound.js';
+import { SOUND_KEY, soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
@@ -373,7 +373,6 @@ document.addEventListener('input', function (e) {
 
 window.addEventListener('scroll', calmOnScroll, { passive: true });
 flipInit();
-keepWeb();
 
 // מתגי המעטפת (השתקה · מסך דולק) — הקישור עצמו עובר למעטפת, וכאן המתג מתהפך במקום.
 document.addEventListener('click', function (e) {
@@ -405,6 +404,9 @@ function sBoot() {
 
 // האחסון נפתח לפני כל קריאה ממנו — אחרי שה-CFG הוגדרו, כי המרשם קורא אותם.
 await lsOpen();
+// המתגים שנשמרו — מסך דולק בדפדפן, והצלילים מוכנים מראש
+keepWeb();
+soundsInit();
 // הלקוח — עם הסשן של האפליקציה (core/gauth.js), לפני הכניסה ולפני הסנכרון
 S.sb = sbWatch(window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, gauthClientOpts()));
 window.bootOk();
