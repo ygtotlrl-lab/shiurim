@@ -12,7 +12,7 @@ var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
 var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
 // רחש הדפדוף — הקלטה של דפדוף בספר (FLIP_FILE שב-app/; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת
-// (app-flip:<הקובץ>), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה, ושומרת אותו לפי שמו — צליל אחר הוא קובץ בשם חדש, בלי APK;
+// (app-sound:<הקובץ>), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה, ושומרת אותו לפי שמו — צליל אחר הוא קובץ בשם חדש, בלי APK;
 // בדפדפן — WebAudio, והקובץ נטען פעם אחת.
 // רק כשהמתג «צליל דפדוף» שבהגדרות דולק (כבוי כברירת מחדל)
 var FLIP_FILE = 'flip2.mp3';
@@ -20,7 +20,7 @@ var _buf = null, _bufLoading = false;
 function flipSound() {
   if (lsGet(SOUND_KEY, '') !== '1') return;
   if (/\bwv\b/.test(navigator.userAgent)) {
-    var a = document.createElement('a'); a.href = 'app-flip:' + FLIP_FILE; a.style.display = 'none';
+    var a = document.createElement('a'); a.href = 'app-sound:' + FLIP_FILE; a.style.display = 'none';
     document.body.appendChild(a); a.click(); a.remove();
     return;
   }
