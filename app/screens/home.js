@@ -2,7 +2,7 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { lessonAppHref, lessonOpen } from '../domain.js';
 
 // ── המדף ──
@@ -76,20 +76,23 @@ function todayHTML() {
 // הבחירה נזכרת גם כאן, כדי שהמתג יציג אותה.
 var DND_KEY = 's_dnd';
 var KEEP_KEY = 's_keep';
-// מתגי המעטפת — הקישור עובר למעטפת (app-dnd: · app-keep:), והמצב נשמר גם כאן, לתצוגה; רק באפליקציה המותקנת.
+var SOUND_KEY = 's_flip_sound';
+// המתגים — כולם כבויים כברירת מחדל. השתקה ומסך דולק — של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), והמצב נשמר גם כאן,
+// לתצוגה, ורק באפליקציה המותקנת; רחש הדפדוף — של הדף (בלי scheme), גם בדפדפן.
 var SHELL_SW = {
   dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd' },
-  keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep' }
+  keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep' },
+  sound: { key: SOUND_KEY, label: MSG_SOUND, scheme: '' }
 };
 function swHTML(k) {
   var c = SHELL_SW[k], on = lsGet(c.key, '') === '1';
-  return '<a class="shelf-dnd" data-sw="' + k + '" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '" href="' + c.scheme + ':' + (on ? 'off' : 'on') + '">' +
+  return '<a class="shelf-dnd" data-sw="' + k + '" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '"' + (c.scheme ? ' href="' + c.scheme + ':' + (on ? 'off' : 'on') + '"' : ' tabindex="0"') + '>' +
     '<span>' + esc(c.label) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
 }
-// השתקת התראות ומסך דולק — זה מתחת לזה
+// השתקת התראות, מסך דולק ורחש הדפדוף — זה מתחת לזה; בדפדפן — רחש הדפדוף בלבד
 function dndHTML() {
-  if (!/\bwv\b/.test(navigator.userAgent)) return '';
-  return swHTML('dnd') + swHTML('keep');
+  if (!/\bwv\b/.test(navigator.userAgent)) return swHTML('sound');
+  return swHTML('dnd') + swHTML('keep') + swHTML('sound');
 }
 // המתג מתהפך במקום — הקישור כבר עבר למעטפת, וכאן מתעדכנים רק מצבו והקישור הבא.
 function dndToggle(el) {
@@ -99,7 +102,7 @@ function dndToggle(el) {
   if (!el) return;
   el.setAttribute('aria-checked', String(on));
   el.title = on ? MSG_DND_ON : MSG_DND_OFF;
-  el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
+  if (c.scheme) el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
 }
 
 function homeScreenHTML() {
@@ -291,4 +294,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, SOUND_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };

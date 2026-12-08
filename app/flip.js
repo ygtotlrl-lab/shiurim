@@ -4,6 +4,7 @@
 // וכך גם בגרירה לצד — הנייר מתקפל אחרי האצבע; ורחש דפדוף קצר. כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { lsGet, lsSet } from '../core/storage.js';
+import { SOUND_KEY } from './screens/home.js';
 import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -12,8 +13,10 @@ var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
 // רחש הדפדוף — הקלטה של דפדוף בספר (app/flip.mp3; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת (app-flip:),
 // כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה; בדפדפן — WebAudio, והקובץ נטען פעם אחת.
+// רק כשהמתג «צליל דפדוף» שבהגדרות דולק (כבוי כברירת מחדל)
 var _buf = null, _bufLoading = false;
 function flipSound() {
+  if (lsGet(SOUND_KEY, '') !== '1') return;
   if (/\bwv\b/.test(navigator.userAgent)) {
     var a = document.createElement('a'); a.href = 'app-flip:1'; a.style.display = 'none';
     document.body.appendChild(a); a.click(); a.remove();

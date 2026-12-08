@@ -146,7 +146,7 @@ body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
 .spine.off{cursor:default;background:var(--cloth);color:var(--cloth-ink);box-shadow:inset 0 0 0 1px var(--cloth-line)}
 .spine.off .sp-t{text-shadow:none;font-weight:400}
 .shelf-dnd{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--sp-3);padding-top:var(--sp-6);
-  font-size:var(--fs-2);font-weight:300;color:var(--text-2);text-decoration:none}
+  font-size:var(--fs-2);font-weight:300;color:var(--text-2);text-decoration:none;cursor:pointer}
 /* המתג — גלולה שהעיגול שבה עובר לצד השני: דולק בחום האייקון, וכבוי באפור. */
 .dnd-sw{flex:none;position:relative;width:38px;height:22px;border-radius:999px;background:var(--border);transition:background .15s}
 .dnd-sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:16px;height:16px;border-radius:50%;background:#fff;
