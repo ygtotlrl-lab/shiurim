@@ -10,7 +10,7 @@ import { ALIYOT, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MON
 import { S, shell } from './state.js';
 
 import { icon } from './icons.js';
-import { shareFiles } from '../core/share.js';
+import { shareFile } from '../core/share.js';
 import { gauthUser } from '../core/gauth.js';
 import { BOOK_URL, CH, CROP, HAFTAROT, HY, RAMBAM_LESSONS, RAMBAM_MAP, SBT_CH, SBT_DAY, SCAN, SCAN_SUB, TANYA_CHAPTERS, TANYA_FRAME, TANYA_RATIO, TY } from './data.js';
 
@@ -214,7 +214,7 @@ function readBarHTML(kind, kicker, title) {
 }
 
 // ── שיתוף השיעור ──
-// עמודי השיעור שבמסך, כמו שהם מוצגים — הסריקה ועליה רצועות ההלבנה וההאפרה — כתמונה לכל עמוד, וכולן בשיתוף אחד (shareFiles).
+// עמודי השיעור שבמסך, כמו שהם מוצגים — הסריקה ועליה רצועות ההלבנה וההאפרה — מסמך PDF אחד, עמוד לכל דף (jpegsPdf ⟵ shareFile).
 // עמוד שעוד לא נטען (טעינה עצלה) — נטען כאן; עמוד שלא הגיע — מדלגים עליו.
 var SHARE_W = 1200;
 function _pct(v, d) { var n = parseFloat(v); return isFinite(n) ? n / 100 : d; }
@@ -267,7 +267,7 @@ function _leafDraw(leaf, im) {
         c2.getContext('2d').drawImage(c, x0, y0, cw2, ch2, 0, 0, cw2, ch2);
         c = c2;
       }
-      return c.toDataURL('image/jpeg', 0.85).split(',')[1];
+      return { b64: c.toDataURL('image/jpeg', 0.85).split(',')[1], w: c.width, h: c.height };
     }
   }
 }
@@ -278,12 +278,33 @@ function lessonShare() {
   var title = bar ? bar.textContent.replace(/\s+/g, ' ').trim() : MSG_SHARE_TITLE;
   toast(MSG_SHARE_PREP);
   Promise.all(leaves.map(_leafJpeg)).then(function (out) {
-    var pages = out.filter(Boolean), n = pages.length;
-    if (!n) { toast(MSG_SHARE_NONE); return; }
-    shareFiles(pages.map(function (b64, i) {
-      return { b64: b64, mime: 'image/jpeg', name: title + (n > 1 ? ' - עמוד ' + (i + 1) + ' מתוך ' + n : '') + '.jpg' };
-    }));
+    var pages = out.filter(Boolean);
+    if (!pages.length) { toast(MSG_SHARE_NONE); return; }
+    shareFile(jpegsPdf(pages), 'application/pdf', title + '.pdf');
   }).catch(function (e) { toast(MSG_SHARE_FAIL + errMsg(e), TOAST_MS, 'bad'); });
+}
+
+// מסמך PDF אחד מעמודי השיעור — עמוד לכל תמונה, ברוחב A4 ובגובה התמונה (JPEG כמות שהוא, DCTDecode), בלי ספרייה.
+function jpegsPdf(pages) {
+  var parts = [], len = 0, offs = [], kids = [];
+  function add(str) { parts.push(str); len += str.length; }
+  function obj(n, body) { offs[n] = len; add(n + ' 0 obj\n' + body + '\nendobj\n'); }
+  add('%PDF-1.4\n');
+  var n = pages.length;
+  pages.forEach(function (pg, i) {
+    var img = 3 + i * 3, cnt = img + 1, page = img + 2, W = 595, H = Math.round(595 * pg.h / pg.w);
+    var bin = atob(pg.b64), draw = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /Im0 Do Q';
+    obj(img, '<< /Type /XObject /Subtype /Image /Width ' + pg.w + ' /Height ' + pg.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + bin.length + ' >>\nstream\n' + bin + '\nendstream');
+    obj(cnt, '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream');
+    obj(page, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + W + ' ' + H + '] /Resources << /XObject << /Im0 ' + img + ' 0 R >> >> /Contents ' + cnt + ' 0 R >>');
+    kids.push(page + ' 0 R');
+  });
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + n + ' >>');
+  var total = 3 + n * 3, x = len, xref = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+  for (var k = 1; k < total; k++) xref += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+  add(xref + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF');
+  return btoa(parts.join(''));
 }
 
 // ── בחירת שיעור — גיליון מלמטה ──
@@ -449,9 +470,21 @@ function scanFail() {
 // עמוד סרוק — נטען רק כשהוא מתקרב למסך, ועליו רצועות ההלבנה של מה שאינו שייך לשיעור.
 // עמוד שסביב הטקסט שלו רקע לבן רחב — נחתך בתצוגה עד גבולות הדיו (CROP), והעמוד גדל עד קצה המסך בלי מתיחה:
 // העלה ביחס של החלק החתוך, והתמונה עם רצועות ההלבנה — בתוך מסגרת (.crop) בגודל העמוד המלא, שהעלה מסתיר את שוליה.
+// הראש והתחתית — לא יותר מהשוליים הרגילים של אותו ספר (החציון שלו): עמוד שהטקסט בו רק בחלקו (סוף פרק, סוף ספר)
+// נשאר בצורת העמוד והטקסט במקומו שבו — ואינו נחתך לרצועה שיורדת למרכז המסך.
+var cropCap = {};
+function cropCapOf(f) {
+  if (cropCap[f]) return cropCap[f];
+  var v = Object.keys(CROP[f]).map(function (k) { return CROP[f][k]; });
+  var med = function (i) { var a = v.map(function (c) { return c[i]; }).sort(function (x, y) { return x - y; }); return a[Math.floor(a.length / 2)] || 0; };
+  return (cropCap[f] = [med(1) + 2, med(3) + 2]);
+}
 function scanCrop(path) {
   var m = /^([^/]+)\/(\d+)\.png$/.exec(path);
-  return m && CROP[m[1]] ? CROP[m[1]][m[2]] || null : null;
+  var c = m && CROP[m[1]] ? CROP[m[1]][m[2]] || null : null;
+  if (!c) return null;
+  var cap = cropCapOf(m[1]);
+  return [c[0], Math.min(c[1], cap[0]), c[2], Math.min(c[3], cap[1])];
 }
 function scanSheet(path, ratio, whites, shade, crop) {
   var c = crop || scanCrop(path), cw = c ? 100 - c[0] - c[2] : 100, ch = c ? 100 - c[1] - c[3] : 100;

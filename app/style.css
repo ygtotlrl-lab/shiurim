@@ -116,10 +116,10 @@ body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
 .cubby{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:14px 8px 0;
   background:var(--cubby);border-radius:10px 10px 0 0;box-shadow:inset 0 10px 14px -12px var(--cubby-shade)}
 .plank{flex:none;height:7px;margin:0 -4px;border-radius:2px;background:var(--plank)}
-/* השדרה — רוחב ברירת המחדל מ-sp, והיא מתכווצת כשהעמודה צרה; הגובה — 94% מהקומה.
+/* השדרה — רוחב ברירת המחדל מ-sp, והיא מתכווצת כשהעמודה צרה; הגובה — 86% מהקומה.
    המידות הקבועות (--sp-*) — כדי שהפסים, אזור השם והסמל יעמדו באותו קו בכל השדרות. */
 .spine{--sp-top:12px;--sp-ttl:62px;--sp-band:5px;--sp-emb:26px;--sp-bot:9px;
-  position:relative;flex:0 1 var(--w);min-width:0;height:94%;border:0;padding:0;margin:0;cursor:pointer;
+  position:relative;flex:0 1 var(--w);min-width:0;height:86%;border:0;padding:0;margin:0;cursor:pointer;
   border-radius:3px 3px 1px 1px;color:var(--sp-gold);text-decoration:none;background-color:var(--cv);
   background-image:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.10) 30%,rgba(255,255,255,.06) 55%,rgba(0,0,0,.30)),
     radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:auto,3px 3px;
@@ -273,13 +273,17 @@ body.reading .toasts{bottom:calc(var(--toast-bottom) + env(safe-area-inset-botto
 .bb-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;margin:5px 4px;
   border:0;border-radius:16px;background:none;color:var(--nav-ink);font:400 var(--fs-2)/1 var(--f-body);text-decoration:none;cursor:pointer}
 .bb-it .ico{width:22px;height:22px;stroke-width:1.6}
-body:not(.reading) .bb-share{display:none}
+body:not(.reading) .bb-share,body[data-scr=settings] .bb-share{display:none}
 body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-it[data-act="settings-open"]{background:var(--nav-on)}
 /* העמודים זה לצד זה, מימין לשמאל — כל עמוד שלם על המסך, וההחלקה לצד עוברת לעמוד הבא, כמו דפדוף בספר.
    כותרת ביניים וכפתורי הסוף — עמוד משלהם ברצף. */
 .read .pages{display:flex;flex-direction:row;direction:rtl;gap:0;height:var(--page-h);overflow-x:auto;overflow-y:hidden;
   scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
 .read .pages::-webkit-scrollbar{display:none}
+/* דפדוף כספר (app/flip.js) — העמוד שנעזב מסתובב סביב השדרה שבימין, וגבו נעלם אל העמוד שמתחתיו; צל רך בעומק הסיבוב */
+.read .pages{perspective:2200px}
+.read .pages>*{background:var(--leaf);transform-origin:right center;backface-visibility:hidden;-webkit-backface-visibility:hidden;position:relative}
+.read .pages>.turning::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(40,25,10,.18),rgba(40,25,10,0) 40%);opacity:var(--fl,0)}
 .read .pages>*{flex:0 0 100%;width:100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
 .read .pages .pg{display:flex;align-items:center;justify-content:center;overflow:hidden}
 /* רוחב העמוד — העמודה (--col), לא רוחב המסך: בטלפון רחב מ-390 הגובה מ-100vw מתח את העלה מעבר לתמונה, וההלבנה (באחוזים מהעלה) זזה מטה — השורה הראשונה הוסתרה והאחרונה נחתכה. */
@@ -299,7 +303,7 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 .read .pages .pg.zoomed>*{direction:rtl}
 .read .pages .pg.zoomed .leaf{height:calc(min(var(--page-h), calc(min(100vw, var(--col)) / var(--ratio,0.8))) * var(--z,1));max-width:none;margin:0 auto}
 .read-end{display:flex;flex-wrap:wrap;gap:var(--sp-4);justify-content:center;padding:var(--sp-7) var(--sp-6)}
-.moreh{padding:var(--sp-6) var(--sp-4);border-bottom:2px solid var(--gold-soft);scroll-margin-top:calc(var(--readbar-h) + 8px)}
+.moreh{padding:var(--sp-6) var(--sp-4);scroll-margin-top:calc(var(--readbar-h) + 8px)}
 .moreh-hd{display:flex;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-3)}
 .moreh-hd h2{flex:1;font-family:var(--f-display);font-size:var(--fs-5);color:var(--brand-ink)}
 .x-btn{flex:none;width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--text-2);display:grid;place-items:center;cursor:pointer}
@@ -382,8 +386,6 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 /* חלונות הליבה — הגוף בלי ריווח משלו כאן, ולכן הריווח לתוכן */
 .sheet-bd > .push-st,.sheet-bd > .ga-list,.sheet-bd > .ga-form{padding:var(--sp-4) var(--sp-6) var(--sp-5)}
 
-/* קו הגובה — כשהשורות נאספות בשיעור, קו זהב דק נשאר במקומו הקבוע: בגובה תחתית הסרגל העליון, בכל הספרים */
-body.reading.calm::before{content:"";position:fixed;inset-block-start:calc(env(safe-area-inset-top,0px) + var(--readbar-h) - 2px);inset-inline:0;height:2px;background:var(--gold-soft);z-index:var(--z-2);pointer-events:none}
 /* התוספות בראש השיעור (מורה השיעור · מהדורת וילנא · שיעורים בספר התניא · ההפטרות) — בדיוק בגובה שבין שתי השורות:
    הכותרת למעלה, והעמודים בשאר הגובה; כך הדף אינו גולש מתחת לשורה התחתונה. */
 body.reading .moreh.read{box-sizing:border-box;height:var(--page-h);display:flex;flex-direction:column;padding-block:var(--sp-3) 0;
