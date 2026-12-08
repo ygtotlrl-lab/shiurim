@@ -11,9 +11,9 @@ var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
 var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
 // באפליקציה המותקנת — הרחש מהמעטפת, כצליל מערכת (app-flip:), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה;
-// בדפדפן — WebAudio.
+// בדפדפן, ובמעטפת ישנה שאינה מכירה את app-flip (בלי הסימן ShellFlip — שם הקישור היה נשלח לאנדרואיד: «אין אפליקציה שיכולה לפתוח») — WebAudio.
 function flipSound() {
-  if (/\bwv\b/.test(navigator.userAgent)) {
+  if (/\bShellFlip\//.test(navigator.userAgent)) {
     var a = document.createElement('a'); a.href = 'app-flip:1'; a.style.display = 'none';
     document.body.appendChild(a); a.click(); a.remove();
     return;

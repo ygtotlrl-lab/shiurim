@@ -112,6 +112,8 @@ public abstract class ShellActivity extends Activity {
         s.setAllowContentAccess(false);
         ShellKit.textZoom(this, s);
         s.setGeolocationEnabled(true);
+        // סימן לדף שהמעטפת יודעת לנגן את רחש הדפדוף (app-flip:) — מעטפת ישנה בלי הסימן, והדף מנגן בעצמו.
+        s.setUserAgentString(s.getUserAgentString() + " ShellFlip/1");
 
         webView.setWebViewClient(new ShellWebViewClient());
 
