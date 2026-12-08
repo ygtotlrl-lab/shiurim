@@ -4,6 +4,7 @@ import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { lessonAppHref, lessonOpen } from '../domain.js';
+import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay } from '../sound.js';
 
 // ── המדף ──
 // שתי קומות: בעליונה השיעורים הראשונים של LESSONS, ובתחתונה השאר ואחריהם הקישורים — הסדר מימין לשמאל.
@@ -76,10 +77,9 @@ function todayHTML() {
 // הבחירה נזכרת גם כאן, כדי שהמתג יציג אותה.
 var DND_KEY = 's_dnd';
 var KEEP_KEY = 's_keep';
-var SOUND_KEY = 's_flip_sound';
 // המתגים — כולם כבויים עד שמדליקים, והבחירה נשמרת (המפתחות במרשם, LS_CFG.keys). שלושתם גם בדפדפן:
 // באפליקציה המותקנת — השתקה ומסך דולק של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), והמצב נשמר גם כאן, לתצוגה;
-// בדפדפן — מסך דולק מהדפדפן (Wake Lock), וההשתקה מוקפאת — דף אינו יכול להשתיק את הטלפון; רחש הדפדוף — של הדף, בשניהם.
+// בדפדפן — מסך דולק מהדפדפן (Wake Lock), וההשתקה מוקפאת — דף אינו יכול להשתיק את הטלפון; הצלילים — של הדף, בשניהם (app/sound.js).
 var SHELL_SW = {
   dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd', web: false },
   keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep', web: true },
@@ -253,6 +253,7 @@ function shelfIn(go) {
   var o = b.ov;
   later(T_HOLD, function () {
     o.el.classList.add('open');
+    soundPlay(FLIP_FILE);
     stCover(o, false, function () {
       stFull(o, false, function () {
         go();
@@ -304,6 +305,7 @@ function shelfReturn(from) {
   anim(o.dim, [{ opacity: 0 }, { opacity: DIM }], T_FULL, 'ease');
   stFull(o, true, function () {
     stCover(o, true, function () {
+      soundPlay(CLOSE_FILE);
       later(T_HOLD, function () {
         o.el.classList.remove('open');
         done(anim(o.lbl, [{ opacity: 1 }, { opacity: 0 }], T_LBL_OUT, 'ease'), function () {
@@ -314,4 +316,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, SOUND_KEY, dndHTML, keepWeb, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };

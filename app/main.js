@@ -13,7 +13,8 @@ import { S, shell, view } from './state.js';
 import { PG_KEY, flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, KEEP_KEY, SOUND_KEY, keepWeb, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { SOUND_KEY } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';

@@ -199,7 +199,7 @@ var MSG_DND = 'השתקת התראות בזמן לימוד';
 var MSG_DND_ON = 'פעיל';
 var MSG_DND_OFF = 'כבוי';
 var MSG_KEEP = 'מסך דולק בזמן לימוד';
-var MSG_SOUND = 'צליל דפדוף';
+var MSG_SOUND = 'צלילים';
 var MSG_ONLY_APP = 'זמין באפליקציה המותקנת';
 
 // ── שניים מקרא ── (ההפטרות — HAFTAROT ב-app/data.js)

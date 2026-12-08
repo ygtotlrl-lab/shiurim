@@ -1,43 +1,17 @@
 // ── דפדוף כספר ──
 // הקשה בשליש החיצוני של העמוד — הנייר מתקפל אל הצד השני: בצד שמאל — לעמוד הבא (ספר מימין לשמאל), ובצד ימין — לקודם.
 // העתק של העמוד הנוכחי מונח מעל הרצועה, הרצועה עוברת מיד לעמוד הבא, וההעתק מתקפל סביב הקצה הנגדי ונעלם — ומתחתיו כבר העמוד החדש;
-// וכך גם בגרירה לצד — הנייר מתקפל אחרי האצבע; ורחש דפדוף קצר. כשמבקשים להפחית תנועה — מעבר בלי קיפול.
+// וכך גם בגרירה לצד — הנייר מתקפל אחרי האצבע; ורחש דפדוף קצר (app/sound.js). כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { lsGet, lsSet } from '../core/storage.js';
-import { SOUND_KEY } from './screens/home.js';
+import { FLIP_FILE, soundPlay } from './sound.js';
 import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
+var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
 var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
-// רחש הדפדוף — הקלטה של דפדוף בספר (FLIP_FILE שב-app/; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת
-// (app-sound:<הקובץ>), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה, ושומרת אותו לפי שמו — צליל אחר הוא קובץ בשם חדש, בלי APK;
-// בדפדפן — WebAudio, והקובץ נטען פעם אחת.
-// רק כשהמתג «צליל דפדוף» שבהגדרות דולק (כבוי כברירת מחדל)
-var FLIP_FILE = 'flip2.mp3';
-var _buf = null, _bufLoading = false;
-function flipSound() {
-  if (lsGet(SOUND_KEY, '') !== '1') return;
-  if (/\bwv\b/.test(navigator.userAgent)) {
-    var a = document.createElement('a'); a.href = 'app-sound:' + FLIP_FILE; a.style.display = 'none';
-    document.body.appendChild(a); a.click(); a.remove();
-    return;
-  }
-  try {
-    var AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    if (!_ac) _ac = new AC();
-    if (_ac.state === 'suspended') _ac.resume();
-    if (_buf) { var src = _ac.createBufferSource(); src.buffer = _buf; src.connect(_ac.destination); src.start(); return; }
-    if (_bufLoading) return;
-    _bufLoading = true;
-    fetch('./app/' + FLIP_FILE).then(function (r) { return r.arrayBuffer(); })
-      .then(function (ab) { return new Promise(function (ok, no) { _ac.decodeAudioData(ab, ok, no); }); })
-      .then(function (b) { _buf = b; _bufLoading = false; flipSound(); })
-      .catch(function (e) { _bufLoading = false; console.warn('[flip] צליל', e); });
-  } catch (e) { console.warn('[flip] צליל', e); }
-}
+function flipSound() { soundPlay(FLIP_FILE); }
 
 function _idx(box) { var W = box.clientWidth; return W ? Math.round(Math.abs(box.scrollLeft) / W) : 0; }
 function _apply(box) {
