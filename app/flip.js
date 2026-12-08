@@ -10,8 +10,9 @@ var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
 var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
 var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
-// באפליקציה המותקנת — הרחש מהמעטפת, כצליל מערכת (app-flip:), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה;
-// בדפדפן — WebAudio.
+// רחש הדפדוף — הקלטה של דפדוף בספר (app/flip.mp3; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת (app-flip:),
+// כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה; בדפדפן — WebAudio, והקובץ נטען פעם אחת.
+var _buf = null, _bufLoading = false;
 function flipSound() {
   if (/\bwv\b/.test(navigator.userAgent)) {
     var a = document.createElement('a'); a.href = 'app-flip:1'; a.style.display = 'none';
@@ -23,20 +24,13 @@ function flipSound() {
     if (!AC) return;
     if (!_ac) _ac = new AC();
     if (_ac.state === 'suspended') _ac.resume();
-    var t = _ac.currentTime, dur = 0.32, n = Math.floor(_ac.sampleRate * dur);
-    var buf = _ac.createBuffer(1, n, _ac.sampleRate), d = buf.getChannelData(0);
-    // רחש נייר — רעש שמתחזק ונחלש, ובו כמה «פריכות» קטנות
-    for (var i = 0; i < n; i++) {
-      var x = i / n, env = Math.sin(Math.PI * Math.min(1, x * 1.4)) * (1 - x * 0.6);
-      d[i] = (Math.random() * 2 - 1) * env * (Math.random() < 0.02 ? 1.8 : 1);
-    }
-    var src = _ac.createBufferSource(); src.buffer = buf;
-    var bp = _ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
-    bp.frequency.setValueAtTime(1800, t); bp.frequency.linearRampToValueAtTime(3800, t + dur);
-    var g = _ac.createGain(); g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.22, t + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    src.connect(bp); bp.connect(g); g.connect(_ac.destination);
-    src.start(t); src.stop(t + dur);
+    if (_buf) { var src = _ac.createBufferSource(); src.buffer = _buf; src.connect(_ac.destination); src.start(); return; }
+    if (_bufLoading) return;
+    _bufLoading = true;
+    fetch('./app/flip.mp3').then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) { return new Promise(function (ok, no) { _ac.decodeAudioData(ab, ok, no); }); })
+      .then(function (b) { _buf = b; _bufLoading = false; flipSound(); })
+      .catch(function (e) { _bufLoading = false; console.warn('[flip] צליל', e); });
   } catch (e) { console.warn('[flip] צליל', e); }
 }
 
