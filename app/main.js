@@ -10,7 +10,7 @@ import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal
 import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_BACK, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
-import { flipInit, pageRestore } from './flip.js';
+import { flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { DND_KEY, KEEP_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
@@ -313,7 +313,8 @@ var DOM_ACTIONS = {
     });
   },
   'lesson-go': function (el) { var id = el.dataset.id, held = shelfHeld(); closeModal(); if (held) shelfIn(function () { go(id); }); else go(id); },
-  'read-toggle': function () { readTap(function () { if (!pinchReset()) document.body.classList.toggle('calm'); }); },
+  // הקשה בשוליים — דפדוף (flipTap); במרכז — איסוף השורות והחזרתן
+  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; if (flipTap(x, y)) return; document.body.classList.toggle('calm'); }); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },
   'pick-go': function (el) {
     closeModal();

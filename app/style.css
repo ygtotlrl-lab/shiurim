@@ -280,10 +280,11 @@ body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-i
 .read .pages{display:flex;flex-direction:row;direction:rtl;gap:0;height:var(--page-h);overflow-x:auto;overflow-y:hidden;
   scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
 .read .pages::-webkit-scrollbar{display:none}
-/* דפדוף כספר (app/flip.js) — העמוד שנעזב מסתובב סביב השדרה שבימין, וגבו נעלם אל העמוד שמתחתיו; צל רך בעומק הסיבוב */
-.read .pages{perspective:2200px}
-.read .pages>*{background:var(--leaf);transform-origin:right center;backface-visibility:hidden;-webkit-backface-visibility:hidden;position:relative}
-.read .pages>.turning::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to left,rgba(40,25,10,.18),rgba(40,25,10,0) 40%);opacity:var(--fl,0)}
+/* דפדוף כספר (app/flip.js) — הקשה בצד העמוד: העתק של העמוד מתקפל אל הצד השני, ומתחתיו כבר העמוד הבא */
+.flip-ov{position:fixed;z-index:var(--z-2);pointer-events:none;overflow:hidden;perspective:1800px}
+.flip-ov .pages{position:absolute;inset:0;width:100% !important;margin:0 !important;height:100% !important;overflow:hidden}
+.flip-ov .pages>*{background:var(--leaf);will-change:transform}
+.flip-ov .shade{position:absolute;inset:0;pointer-events:none}
 .read .pages>*{flex:0 0 100%;width:100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
 .read .pages .pg{display:flex;align-items:center;justify-content:center;overflow:hidden}
 /* רוחב העמוד — העמודה (--col), לא רוחב המסך: בטלפון רחב מ-390 הגובה מ-100vw מתח את העלה מעבר לתמונה, וההלבנה (באחוזים מהעלה) זזה מטה — השורה הראשונה הוסתרה והאחרונה נחתכה. */

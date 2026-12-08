@@ -1,13 +1,14 @@
 // ── דפדוף כספר ──
-// הרצועה נשארת רצועת גלילה (scroll-snap) — ההחלקה, ההגדלה והמעבר מקצה העמוד המוגדל כמות שהם; רק התצוגה משתנה:
-// שני העמודים שבמעבר נשארים במקומם, והעמוד שנעזב מסתובב סביב השדרה שבצד ימין (ספר עברי) ונפתח אל העמוד שמתחתיו;
-// ובכל מעבר לעמוד אחר — רחש דפדוף קצר, מרעש לבן מסונן (WebAudio, בלי קובץ). כשמבקשים להפחית תנועה — בלי סיבוב.
+// הקשה בשליש החיצוני של העמוד — הנייר מתקפל אל הצד השני: בצד שמאל — לעמוד הבא (ספר מימין לשמאל), ובצד ימין — לקודם.
+// העתק של העמוד הנוכחי מונח מעל הרצועה, הרצועה עוברת מיד לעמוד הבא, וההעתק מתקפל סביב הקצה הנגדי ונעלם — ומתחתיו כבר העמוד החדש;
+// ורחש דפדוף קצר, מרעש לבן מסונן (WebAudio, בלי קובץ). ההחלקה בגרירה — כמו שהייתה, בלי סיבוב. כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { lsGet, lsSet } from '../core/storage.js';
 import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var _ac = null, _last = new WeakMap(), _raf = new WeakMap();
+var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
+var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
 function flipSound() {
   try {
@@ -32,33 +33,50 @@ function flipSound() {
   } catch (e) { console.warn('[flip] צליל', e); }
 }
 
+function _idx(box) { var W = box.clientWidth; return W ? Math.round(Math.abs(box.scrollLeft) / W) : 0; }
 function _apply(box) {
   _raf.delete(box);
-  var W = box.clientWidth;
-  if (!W) return;
-  var br = box.getBoundingClientRect();
-  var kids = box.children, idx = 0, best = Infinity;
-  for (var i = 0; i < kids.length; i++) {
-    var k = kids[i], dx = k.getBoundingClientRect().left - br.left;
-    if (Math.abs(dx) < best) { best = Math.abs(dx); idx = i; }
-    if (_calm || Math.abs(dx) >= W || k.classList.contains('zoomed')) { k.style.transform = ''; k.style.zIndex = ''; k.classList.remove('turning'); continue; }
-    if (dx > 0.5) {
-      // העמוד שנעזב (או שחוזר) — במקומו, ומסתובב סביב השדרה שבימין
-      var p = dx / W;
-      k.style.transform = 'translateX(' + (-dx) + 'px) rotateY(' + (-p * 180) + 'deg)';
-      k.style.zIndex = '2';
-      k.style.setProperty('--fl', String(Math.sin(p * Math.PI)));
-      k.classList.add('turning');
-    } else if (dx < -0.5) {
-      // העמוד הבא — במקומו, מתחת לעמוד המסתובב
-      k.style.transform = 'translateX(' + (-dx) + 'px)';
-      k.style.zIndex = '1';
-      k.classList.remove('turning');
-    } else { k.style.transform = ''; k.style.zIndex = ''; k.classList.remove('turning'); }
-  }
-  var prev = _last.get(box);
-  if (prev !== undefined && prev !== idx) { flipSound(); if (box.parentElement && box.parentElement.id === 'now-body') pageSave(idx); }
+  var idx = _idx(box), prev = _last.get(box);
+  if (prev !== undefined && prev !== idx) { if (!_busy) flipSound(); if (box.parentElement && box.parentElement.id === 'now-body') pageSave(idx); }
   _last.set(box, idx);
+}
+
+// הקשה בנקודה (x, y): בשוליים — דפדוף, ומחזירה true; במרכז או בעמוד מוגדל — false, וההקשה ממשיכה לאסוף את השורות.
+function flipTap(x, y) {
+  var el = document.elementFromPoint(x, y), box = el && el.closest && el.closest('.read .pages');
+  if (!box || _busy || (el.closest('.pg') && el.closest('.pg').classList.contains('zoomed'))) return false;
+  if (el.closest('button, a, input, select')) return false;
+  var r = box.getBoundingClientRect(), rel = (x - r.left) / r.width;
+  var dir = rel < FLIP_SIDE ? 1 : rel > 1 - FLIP_SIDE ? -1 : 0;
+  if (!dir) return false;
+  var cur = _idx(box), to = cur + dir;
+  if (to < 0 || to >= box.children.length) return false;
+  flipTo(box, cur, to, dir);
+  return true;
+}
+function flipTo(box, cur, to, dir) {
+  var W = box.clientWidth, r = box.getBoundingClientRect(), page = box.children[cur];
+  if (_calm || !page || !Element.prototype.animate) { box.scrollLeft = -to * W; flipSound(); return; }
+  _busy = true;
+  // ההעתק — באותן מחלקות של הרצועה, כדי שהעמוד ייראה בו כמו במקומו
+  var ov = document.createElement('div'); ov.className = 'read flip-ov';
+  ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
+  var strip = document.createElement('div'); strip.className = 'pages';
+  var copy = page.cloneNode(true); copy.style.transform = ''; strip.appendChild(copy); ov.appendChild(strip);
+  var sh = document.createElement('div'); sh.className = 'shade'; copy.appendChild(sh);
+  document.body.appendChild(ov);
+  var snap = box.style.scrollSnapType; box.style.scrollSnapType = 'none';
+  box.scrollLeft = -to * W;
+  box.style.scrollSnapType = snap;
+  flipSound();
+  // לבא — הקצה השמאלי מתרומם ומתקפל ימינה, סביב הקצה הימני; לקודם — במראה
+  copy.style.transformOrigin = dir > 0 ? 'right center' : 'left center';
+  copy.style.backfaceVisibility = 'hidden';
+  var end = dir > 0 ? -100 : 100;
+  copy.animate([{ transform: 'perspective(1800px) rotateY(0deg)' }, { transform: 'perspective(1800px) rotateY(' + end + 'deg)' }], { duration: FLIP_MS, easing: 'cubic-bezier(.45,.05,.7,.95)', fill: 'forwards' });
+  sh.style.background = 'linear-gradient(' + (dir > 0 ? 'to left' : 'to right') + ',rgba(40,25,10,.25),rgba(40,25,10,0) 60%)';
+  sh.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FLIP_MS, fill: 'forwards' });
+  setTimeout(function () { ov.remove(); _busy = false; }, FLIP_MS + 20);
 }
 
 function _onScroll(e) {
@@ -91,4 +109,4 @@ function pageRestore() {
 
 function flipInit() { document.addEventListener('scroll', _onScroll, { capture: true, passive: true }); }
 
-export { flipInit, flipSound, pageRestore };
+export { flipInit, flipSound, flipTap, pageRestore };

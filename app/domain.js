@@ -814,7 +814,7 @@ function readTap(single) {
   }
   pzTap.x = x; pzTap.y = y; pzTap.t = now;
   clearTimeout(pzTap.timer);
-  pzTap.timer = setTimeout(function () { pzTap.timer = null; single(); }, PZ_TAP_MS);
+  pzTap.timer = setTimeout(function () { pzTap.timer = null; single(x, y); }, PZ_TAP_MS);
 }
 
 // עמוד מוגדל שנגלל עד קצהו — גרירה שנמשכת מעבר לקצה עוברת לעמוד הסמוך, כמו ההחלקה בעמוד בגודלו:
