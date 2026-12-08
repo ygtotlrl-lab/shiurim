@@ -11,14 +11,16 @@ var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
 var _ac = null, _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
 var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
-// רחש הדפדוף — הקלטה של דפדוף בספר (app/flip.mp3; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת (app-flip:),
-// כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה; בדפדפן — WebAudio, והקובץ נטען פעם אחת.
+// רחש הדפדוף — הקלטה של דפדוף בספר (FLIP_FILE שב-app/; Kenney, CC0). באפליקציה המותקנת — המעטפת מנגנת אותו כצליל מערכת
+// (app-flip:<הקובץ>), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה, ושומרת אותו לפי שמו — צליל אחר הוא קובץ בשם חדש, בלי APK;
+// בדפדפן — WebAudio, והקובץ נטען פעם אחת.
 // רק כשהמתג «צליל דפדוף» שבהגדרות דולק (כבוי כברירת מחדל)
+var FLIP_FILE = 'flip2.mp3';
 var _buf = null, _bufLoading = false;
 function flipSound() {
   if (lsGet(SOUND_KEY, '') !== '1') return;
   if (/\bwv\b/.test(navigator.userAgent)) {
-    var a = document.createElement('a'); a.href = 'app-flip:1'; a.style.display = 'none';
+    var a = document.createElement('a'); a.href = 'app-flip:' + FLIP_FILE; a.style.display = 'none';
     document.body.appendChild(a); a.click(); a.remove();
     return;
   }
@@ -30,7 +32,7 @@ function flipSound() {
     if (_buf) { var src = _ac.createBufferSource(); src.buffer = _buf; src.connect(_ac.destination); src.start(); return; }
     if (_bufLoading) return;
     _bufLoading = true;
-    fetch('./app/flip.mp3').then(function (r) { return r.arrayBuffer(); })
+    fetch('./app/' + FLIP_FILE).then(function (r) { return r.arrayBuffer(); })
       .then(function (ab) { return new Promise(function (ok, no) { _ac.decodeAudioData(ab, ok, no); }); })
       .then(function (b) { _buf = b; _bufLoading = false; flipSound(); })
       .catch(function (e) { _bufLoading = false; console.warn('[flip] צליל', e); });
@@ -174,4 +176,4 @@ function flipInit() {
   document.addEventListener('touchcancel', _touchEnd, { passive: true });
 }
 
-export { flipInit, flipSound, flipTap, pageRestore };
+export { PG_KEY, flipInit, flipSound, flipTap, pageRestore };

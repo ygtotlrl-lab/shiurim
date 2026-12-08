@@ -2,7 +2,7 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { lessonAppHref, lessonOpen } from '../domain.js';
 
 // ── המדף ──
@@ -77,33 +77,53 @@ function todayHTML() {
 var DND_KEY = 's_dnd';
 var KEEP_KEY = 's_keep';
 var SOUND_KEY = 's_flip_sound';
-// המתגים — כולם כבויים כברירת מחדל. השתקה ומסך דולק — של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), והמצב נשמר גם כאן,
-// לתצוגה, ורק באפליקציה המותקנת; רחש הדפדוף — של הדף (בלי scheme), גם בדפדפן.
+// המתגים — כולם כבויים עד שמדליקים, והבחירה נשמרת (המפתחות במרשם, LS_CFG.keys). שלושתם גם בדפדפן:
+// באפליקציה המותקנת — השתקה ומסך דולק של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), והמצב נשמר גם כאן, לתצוגה;
+// בדפדפן — מסך דולק מהדפדפן (Wake Lock), וההשתקה מוקפאת — דף אינו יכול להשתיק את הטלפון; רחש הדפדוף — של הדף, בשניהם.
 var SHELL_SW = {
-  dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd' },
-  keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep' },
-  sound: { key: SOUND_KEY, label: MSG_SOUND, scheme: '' }
+  dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd', web: false },
+  keep: { key: KEEP_KEY, label: MSG_KEEP, scheme: 'app-keep', web: true },
+  sound: { key: SOUND_KEY, label: MSG_SOUND, scheme: '', web: true }
 };
+function _inApp() { return /\bwv\b/.test(navigator.userAgent); }
 function swHTML(k) {
-  var c = SHELL_SW[k], on = lsGet(c.key, '') === '1';
-  return '<a class="shelf-dnd" data-sw="' + k + '" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '"' + (c.scheme ? ' href="' + c.scheme + ':' + (on ? 'off' : 'on') + '"' : ' tabindex="0"') + '>' +
+  var c = SHELL_SW[k], on = lsGet(c.key, '') === '1', app = _inApp();
+  if (!app && !c.web) {
+    return '<a class="shelf-dnd is-frozen" data-sw="' + k + '" role="switch" aria-checked="false" aria-disabled="true" title="' + esc(MSG_ONLY_APP) + '">' +
+      '<span>' + esc(c.label) + '<small>' + esc(MSG_ONLY_APP) + '</small></span><span class="dnd-sw" aria-hidden="true"></span></a>';
+  }
+  var href = app && c.scheme ? ' href="' + c.scheme + ':' + (on ? 'off' : 'on') + '"' : ' tabindex="0"';
+  return '<a class="shelf-dnd" data-sw="' + k + '" role="switch" aria-checked="' + on + '" title="' + esc(on ? MSG_DND_ON : MSG_DND_OFF) + '"' + href + '>' +
     '<span>' + esc(c.label) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
 }
-// השתקת התראות, מסך דולק ורחש הדפדוף — זה מתחת לזה; בדפדפן — רחש הדפדוף בלבד
+// השתקת התראות, מסך דולק ורחש הדפדוף — זה מתחת לזה
 function dndHTML() {
-  if (!/\bwv\b/.test(navigator.userAgent)) return swHTML('sound');
   return swHTML('dnd') + swHTML('keep') + swHTML('sound');
 }
-// המתג מתהפך במקום — הקישור כבר עבר למעטפת, וכאן מתעדכנים רק מצבו והקישור הבא.
+// המתג מתהפך במקום — באפליקציה הקישור כבר עבר למעטפת, וכאן מתעדכנים רק מצבו והקישור הבא.
 function dndToggle(el) {
   var c = SHELL_SW[(el && el.dataset.sw) || 'dnd'];
+  if (el && el.getAttribute('aria-disabled') === 'true') return;
   var on = lsGet(c.key, '') !== '1';
   lsSet(c.key, on ? '1' : '');
+  if (c.key === KEEP_KEY) keepWeb();
   if (!el) return;
   el.setAttribute('aria-checked', String(on));
   el.title = on ? MSG_DND_ON : MSG_DND_OFF;
-  if (c.scheme) el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
+  if (_inApp() && c.scheme) el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
 }
+// מסך דולק בדפדפן — Wake Lock כל עוד הדף גלוי והמתג דולק; הדפדפן משחרר אותו כשהדף מוסתר, ולכן נדרש שוב בחזרה.
+var _wake = null;
+function keepWeb() {
+  if (_inApp() || !navigator.wakeLock) return;
+  var want = lsGet(KEEP_KEY, '') === '1' && document.visibilityState === 'visible';
+  if (want && !_wake) {
+    navigator.wakeLock.request('screen').then(function (w) {
+      _wake = w; w.addEventListener('release', function () { if (_wake === w) _wake = null; });
+    }).catch(function (e) { console.warn('[keep] מסך דולק', e); });
+  } else if (!want && _wake) { var w = _wake; _wake = null; w.release().catch(function () {}); }
+}
+document.addEventListener('visibilitychange', keepWeb);
 
 function homeScreenHTML() {
   return '<section class="shelf-pg"><header class="shelf-hd"><h1>' + esc(MSG_HOME_TITLE) + '</h1>' + todayHTML() + '</header>' + shelvesHTML() + '</section>';
@@ -294,4 +314,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, SOUND_KEY, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, SOUND_KEY, dndHTML, keepWeb, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
