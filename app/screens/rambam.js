@@ -1,13 +1,13 @@
 // app/screens/rambam.js — רמב״ם: שלושה פרקים ליום, לפי מורה השיעור
 import { esc } from '../../core/ui.js';
-import { MSG_MOREH, MSG_NEXT_LESSON, MSG_PREV_LESSON, MSG_RAMBAM, MSG_VIL_OPEN } from '../constants.js';
+import { MSG_MOREH, MSG_NEXT_LESSON, MSG_PREV_LESSON, MSG_RAMBAM, MSG_VIL_OPEN, MSG_VIL_TITLE } from '../constants.js';
 import { el, rambamCur, rambamInto, rambamLabel, readBarHTML, scanInto, sQ, topSecHTML } from '../domain.js';
 import { RAMBAM_LESSONS, VILNA } from '../data.js';
 
 function rambamScreenHTML() {
   var c = rambamCur();
   return readBarHTML('rambam', MSG_RAMBAM, esc(rambamLabel(c))) +
-    topSecHTML('moreh', MSG_MOREH) +
+    topSecHTML('moreh', MSG_MOREH) + topSecHTML('vil', MSG_VIL_TITLE) +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +
     '<div class="read-end">' +
     (c > 0 ? '<button class="btn ghost" data-act="rambam-next" data-id="' + (c - 1) + '">' + esc(MSG_PREV_LESSON) + '</button>' : '') +
@@ -15,7 +15,7 @@ function rambamScreenHTML() {
     '</div>';
 }
 
-// גוף השיעור — עמודי רמב״ם לעם, וכפתור מהדורת וילנא שנפתח בתוך השיעור.
+// גוף השיעור — עמודי רמב״ם לעם, וכפתור מהדורת וילנא שנפתחת בראש המסך.
 function rambamFill(box) {
   var i = +box.dataset.id;
   var pages = el('div', 'pages');
@@ -27,9 +27,6 @@ function rambamFill(box) {
   b.setAttribute('data-id', String(i));
   row.appendChild(b);
   box.appendChild(row);
-  var vs = el('section', 'vil hidden');
-  vs.setAttribute('data-vil', String(i));
-  box.appendChild(vs);
 }
 
 function rambamMount() {
@@ -37,9 +34,8 @@ function rambamMount() {
   if (now) rambamFill(now);
 }
 
-function rambamVilnaFill(vs, i) {
-  var pages = el('div', 'pages');
-  vs.appendChild(pages);
+// מהדורת וילנא — בראש המסך, כמו מורה השיעור, ונסגרת ב-✕: חלק שנפתח מתחת לשיעור אינו מאפשר לחזור אליו.
+function rambamVilnaFill(pages, i) {
   (VILNA[i] || []).forEach(function (seg) { scanInto(pages, 'vil' + seg[0], seg[1], seg[2]); });
 }
 

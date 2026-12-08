@@ -1,7 +1,7 @@
 // app/screens/tanya.js — פרק תניא לפני התפילה, לפי פרשת השבוע
 import { esc } from '../../core/ui.js';
-import { MSG_LUACH, MSG_NEXT_PARASHA, MSG_NOTES, MSG_PREV_PARASHA, MSG_NO_LUACH_CH, MSG_NO_NOTES_CH, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
-import { el, fixSections, readBarHTML, sbtRow, sQ, tanyaChapName, tanyaChapter, tanyaCur, tanyaSheet } from '../domain.js';
+import { MSG_LUACH, MSG_NEXT_PARASHA, MSG_NOTES, MSG_PREV_PARASHA, MSG_NO_LUACH_CH, MSG_NO_NOTES_CH, MSG_SBT_TITLE, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
+import { el, fixSections, readBarHTML, sbtRow, sQ, tanyaChapName, tanyaChapter, tanyaCur, tanyaSheet, topSecHTML } from '../domain.js';
 
 function tanyaTitleHTML(c) {
   return '<span class="ps">' + esc(PARSHIOT[c]) + '</span><span class="sep">·</span>' + esc(tanyaChapName(c));
@@ -10,6 +10,7 @@ function tanyaTitleHTML(c) {
 function tanyaScreenHTML() {
   var c = tanyaCur();
   return readBarHTML('tanya', MSG_TANYA_WEEK, tanyaTitleHTML(c)) +
+    topSecHTML('sbt', MSG_SBT_TITLE) +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +
     '<div class="read-end">' +
     (c > 0 ? '<button class="btn ghost" data-act="tanya-next" data-id="' + (c - 1) + '">' +

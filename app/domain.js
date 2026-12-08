@@ -523,7 +523,7 @@ function scanInto(box, dir, from, to) {
   for (var k = a; k <= b; k++) box.appendChild(scanSheet(dir + '/' + k + '.png', rs[k - 1]));
 }
 
-// שיעורים בספר התניא — בסוף הפרק השבועי ובסוף השיעור היומי: כפתור, ומתחתיו עמודי הביאור של אותו קטע, נפתחים בתוך השיעור.
+// שיעורים בספר התניא — בסוף הפרק השבועי ובסוף השיעור היומי: כפתור, ועמודי הביאור של אותו קטע נפתחים בראש המסך, כמו מורה השיעור.
 function sbtRow(box, kind, id) {
   var row = el('div', 'nextrow');
   var b = el('button', 'btn ghost', MSG_SBT_OPEN);
@@ -532,14 +532,9 @@ function sbtRow(box, kind, id) {
   b.setAttribute('data-id', String(id));
   row.appendChild(b);
   box.appendChild(row);
-  var vs = el('section', 'vil hidden');
-  vs.setAttribute('data-sbt', '');
-  box.appendChild(vs);
 }
-function sbtFill(vs, kind, id) {
+function sbtFill(pages, kind, id) {
   var segs = kind === 'ch' ? [['sbt1'].concat(SBT_CH[id] || [])] : ((id >= 1000 ? SBT_DAY.L[id - 1000] : SBT_DAY.R[id]) || []);
-  var pages = el('div', 'pages');
-  vs.appendChild(pages);
   segs.forEach(function (g) { if (g.length === 3) scanInto(pages, g[0], g[1], g[2]); });
 }
 

@@ -100,7 +100,7 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
   padding:var(--sp-5) var(--sp-6) 0;border-top:2px solid var(--gold-soft)}
 .sect h3{font-family:var(--f-display);font-weight:900;font-size:var(--fs-5);color:var(--brand-ink)}
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
-.vil{margin-top:var(--sp-6);padding:var(--sp-5) var(--sp-4) 0;border-top:2px solid var(--gold-soft)}
+
 
 /* מדף הספרים — שתי קומות, ובכל קומה תא שמנת רך ומדף דק בחום האייקון; השדרות — עור חום כהה, כולן באותו גובה ובאותו מבנה,
    ופסי הזהב, אזור השם והסמל באותו גובה בכולן; ובד בהיר כשהספר «בקרוב». */
@@ -381,3 +381,6 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 .set-page .ga-card{background:var(--card,#fff);border:1px solid var(--border,#e5e0d2);border-radius:var(--r-6,16px);padding:var(--sp-5) var(--sp-6)}
 /* חלונות הליבה — הגוף בלי ריווח משלו כאן, ולכן הריווח לתוכן */
 .sheet-bd > .push-st,.sheet-bd > .ga-list,.sheet-bd > .ga-form{padding:var(--sp-4) var(--sp-6) var(--sp-5)}
+
+/* קו הגובה — כשהשורות נאספות בשיעור, קו זהב דק בראש אזור הקריאה, בכל הספרים (כמו הקו שבראש התוספות) */
+body.reading.calm::before{content:"";position:fixed;inset-block-start:env(safe-area-inset-top,0px);inset-inline:0;height:2px;background:var(--gold-soft);z-index:var(--z-2);pointer-events:none}

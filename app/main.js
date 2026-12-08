@@ -7,7 +7,7 @@ import { logAwait } from '../core/backup.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_BACK, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_VIL_CLOSE, MSG_VIL_OPEN, MSG_SBT_CLOSE, MSG_SBT_OPEN, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_BACK, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
@@ -346,21 +346,14 @@ var DOM_ACTIONS = {
     if (id === 'ty') { var b = sQ('#moreh-pages'); if (b) b.textContent = ''; secOpen('moreh', tanyayMorehFill); return; }
     secOpen('moreh', function (box) { rambamMorehFill(box, id); });
   },
+  // מהדורת וילנא ושיעורים בספר התניא — בראש המסך, כמו מורה השיעור, ונסגרים ב-✕.
   'vilna-toggle': function (el) {
-    var lesson = el.closest('.lesson'), vs = lesson && lesson.querySelector('[data-vil]');
-    if (!vs) { uiNoDialog('vilna-toggle', el.dataset.id); return; }
-    var open = vs.classList.toggle('hidden') === false;
-    el.textContent = open ? MSG_VIL_CLOSE : MSG_VIL_OPEN;
-    if (open && !vs.firstChild) rambamVilnaFill(vs, +el.dataset.id);
-    if (open) vs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var b = sQ('#vil-pages'); if (b) b.textContent = '';
+    secOpen('vil', function (box) { rambamVilnaFill(box, +el.dataset.id); });
   },
   'sbt-toggle': function (el) {
-    var lesson = el.closest('.lesson'), vs = lesson && lesson.querySelector('[data-sbt]');
-    if (!vs) { uiNoDialog('sbt-toggle', el.dataset.id); return; }
-    var open = vs.classList.toggle('hidden') === false;
-    el.textContent = open ? MSG_SBT_CLOSE : MSG_SBT_OPEN;
-    if (open && !vs.firstChild) sbtFill(vs, el.dataset.k, +el.dataset.id);
-    if (open) vs.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var b = sQ('#sbt-pages'); if (b) b.textContent = '';
+    secOpen('sbt', function (box) { sbtFill(box, el.dataset.k, +el.dataset.id); });
   },
   'ask-yes': function () { closeAsk(true); },
   'ask-no':  function () { closeAsk(false); },

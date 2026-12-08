@@ -1,13 +1,13 @@
 // app/screens/tanyay.js — תניא יומי: השיעור של היום לפי מורה השיעור, ואחריו לוח התיקון והערות ותיקונים
 import { esc } from '../../core/ui.js';
-import { MSG_LUACH, MSG_MOREH, MSG_NEXT_DAY, MSG_NOTES, MSG_NO_LUACH_DAY, MSG_NO_NOTES_DAY, MSG_PREV_DAY, MSG_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG } from '../constants.js';
+import { MSG_LUACH, MSG_MOREH, MSG_NEXT_DAY, MSG_NOTES, MSG_NO_LUACH_DAY, MSG_NO_NOTES_DAY, MSG_PREV_DAY, MSG_SBT_TITLE, MSG_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG } from '../constants.js';
 import { el, fixSections, readBarHTML, sbtRow, sQ, tanyaSheet, topSecHTML, tyCur, tyDay, tyLabel, tyMorehPages, tyStep } from '../domain.js';
 
 function tanyayScreenHTML() {
   var c = tyCur();
   return readBarHTML('tanyay', MSG_TANYA_DAY, esc(tyLabel(c)) + '<span class="sep">·</span><span class="ps">' +
       esc(c >= 1000 ? MSG_YEAR_LEAP : MSG_YEAR_REG) + '</span>') +
-    topSecHTML('moreh', MSG_MOREH) +
+    topSecHTML('moreh', MSG_MOREH) + topSecHTML('sbt', MSG_SBT_TITLE) +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +
     '<div class="read-end"><button class="btn ghost" data-act="tanyay-next" data-id="' + tyStep(c, -1) + '">' + esc(MSG_PREV_DAY) + '</button>' +
     '<button class="btn" data-act="tanyay-next" data-id="' + tyStep(c, 1) + '">' + esc(MSG_NEXT_DAY) + '</button></div>';
