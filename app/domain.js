@@ -205,10 +205,12 @@ function tanyaChapName(c) { return c === 0 ? MSG_HAKDAMA : MSG_PEREK + hebGematr
 function tanyaLabel(c) { return PARSHIOT[c] + ' — ' + tanyaChapName(c); }
 
 // סרגל הקריאה — שם השיעור, באמצע, ופותח את הבחירה; בקצה השמאלי — «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
-function readBarHTML(kind, kicker, title) {
+// fixed — שיעור של פריט אחד (תהלים פרק כ׳): השם בלבד, בלי בורר.
+function readBarHTML(kind, kicker, title, fixed) {
   return '<div class="readbar" id="readbar"><div class="in">' +
-    '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '"><span class="rb-k">' + esc(kicker) + '</span>' +
-    '<b>' + title + '</b>' + icon('down') + '</button>' +
+    (fixed ? '<div class="rb-pick"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></div>'
+      : '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '"><span class="rb-k">' + esc(kicker) + '</span>' +
+    '<b>' + title + '</b>' + icon('down') + '</button>') +
     '<button class="rb-books" data-act="books-open" aria-label="' + esc(MSG_BOOKS_TITLE) + '" title="' + esc(MSG_BOOKS_TITLE) + '">' +
     icon('books') + '</button></div></div>';
 }

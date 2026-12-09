@@ -158,6 +158,7 @@ var LESSONS = [
   { k: 'tehillim', lab: 'תהלים', sp: 37, subs: [
     { k: 'tehillim-yomi', lab: 'תהלים יומי', screen: 'bk-thd' },
     { k: 'tehillim-people', lab: 'פרקים אישיים', screen: 'bk-thp' },
+    { k: 'tehillim-20', lab: 'פרק כ׳', screen: 'bk-th20' },
     { k: 'tehillim-week', lab: 'תהלים ימי השבוע', screen: 'bk-thw' }
   ] },
   { k: 'tanya', lab: 'תניא', sp: 34, subs: [

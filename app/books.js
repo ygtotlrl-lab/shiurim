@@ -63,6 +63,9 @@ function bookScreenHTML(screen) {
   var b = bookOf(screen);
   if (b.people) return thPeopleScreenHTML(b);
   var c = bookCur(b), n = bookItems(b).length;
+  // פריט אחד (תהלים פרק כ׳) — בלי בורר ובלי «הקודם» ו«הבא»
+  if (n === 1) return readBarHTML(screen, b.title, esc(bookLabel(b, c)), true) +
+    '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>';
   return readBarHTML(screen, b.title, esc(bookLabel(b, c))) +
     (b.moreh ? topSecHTML('moreh', MSG_MOREH) : '') +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +

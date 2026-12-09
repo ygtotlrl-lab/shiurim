@@ -255,6 +255,7 @@ body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-t
 .rb-books .ico{width:20px;height:20px}
 .rb-pick{flex:0 1 auto;min-width:0;max-width:100%;display:flex;align-items:center;gap:var(--sp-3);background:var(--bg);
   border:1px solid var(--border);border-radius:var(--r-5);padding:var(--sp-3) var(--sp-5);cursor:pointer;text-align:start}
+div.rb-pick{cursor:default}
 .rb-k{flex:none;font-size:var(--fs-2);font-weight:700;color:var(--gold)}
 .rb-pick b{flex:1;min-width:0;font-family:var(--f-display);font-size:var(--fs-4);color:var(--brand-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
