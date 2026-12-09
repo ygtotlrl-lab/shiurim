@@ -44,7 +44,7 @@ function foldStart(box, cur, to, dir) {
   ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
   var strip = document.createElement('div'); strip.className = 'pages';
   var copy = page.cloneNode(true); copy.style.transform = ''; strip.appendChild(copy); ov.appendChild(strip);
-  var sh = document.createElement('div'); sh.className = 'shade'; copy.appendChild(sh);
+  var sh = document.createElement('div'); sh.className = 'flip-sh'; copy.appendChild(sh);
   sh.style.background = 'linear-gradient(' + (dir > 0 ? 'to left' : 'to right') + ',rgba(40,25,10,.25),rgba(40,25,10,0) 60%)';
   document.body.appendChild(ov);
   box.scrollLeft = -to * W;
