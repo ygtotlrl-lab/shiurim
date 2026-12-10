@@ -269,6 +269,14 @@ public abstract class ShellActivity extends Activity {
         }
     }
 
+    // מסך מלא (android.immersive) — בלי שורת המצב, ומשיכה מהקצה מגלה אותה לרגע · שורת הניווט נשארת, כדי שאפשר לצאת.
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+    }
+
     // רץ רק בהפעלה קרה בלי רשת ובלי מטמון ה-SW — אחרי טעינה ראשונה ה-SW עונה אופליין.
     // מוגש כ-text/html דרך loadDataWithBaseURL ולא כמחרוזת רגילה — גוף בלי סוג תוכן אינו הודעה למשתמש.
     // השתקת התראות בזמן לימוד — «נא לא להפריע» בעדיפות בלבד, כל עוד האפליקציה בחזית; ביציאה חוזר המצב שהיה.

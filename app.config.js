@@ -23,8 +23,8 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'השיעורים לא הצליחו להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 50,
-    versionName: '4.0',
+    versionCode: 51,
+    versionName: '4.1',
     launcherBg: { kind: 'solid', color: '#96693F' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     launch: { mafteach: 'app.mafteiach.app' },
@@ -36,6 +36,8 @@ self.APP = Object.freeze({
     google: '1083124359240-4umlnm6fic0locuq2tm8m4q6udmbrgdv.apps.googleusercontent.com',
     // «השתקה בזמן לימוד» — «נא לא להפריע» כשהאפליקציה בחזית, במתג שבמסך הראשי
     dnd: true,
+    // מסך מלא — בלי שורת המצב, כשהלימוד הוא העיקר; בלעדיו — שורת המצב גלויה
+    immersive: true,
     // גשר השיתוף (FileProvider ו-androidx) וגשר ההדפסה — בכל האפליקציות, אחידים
     share: { chooser: 'שיתוף השיעור', print: true }
   },
