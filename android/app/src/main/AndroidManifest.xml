@@ -32,11 +32,6 @@
         </intent>
     </queries>
 
-    <!-- מ-API 30 המעטפת רואה רק אפליקציה שמוצהרת כאן — בלעדיה מותקנת נראית חסרה, והקישור נופל לחנות -->
-    <queries>
-        <package android:name="app.mafteiach.app" />
-    </queries>
-
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"

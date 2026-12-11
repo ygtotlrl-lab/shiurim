@@ -23,11 +23,10 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'השיעורים לא הצליחו להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 53,
-    versionName: '4.3',
+    versionCode: 54,
+    versionName: '4.4',
     launcherBg: { kind: 'solid', color: '#96693F' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
-    launch: { mafteach: 'app.mafteiach.app' },
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
     exit: false,
     // ההתראות — FCM במעטפת; google-services.json שב-android/app — של האפליקציה הזו בלבד
