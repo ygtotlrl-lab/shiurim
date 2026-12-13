@@ -3,7 +3,8 @@
 // העתק של העמוד הנוכחי מונח מעל הרצועה, הרצועה עוברת מיד לעמוד הבא, וההעתק מתקפל סביב הקצה הנגדי ונעלם — ומתחתיו כבר העמוד החדש;
 // וכך גם בגרירה לצד — הנייר מתקפל אחרי האצבע; ורחש דפדוף קצר (app/sound.js). כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
-import { lsGet, lsSet } from '../core/storage.js';
+import { KEY_LAST_PAGE } from './constants.js';
+import { sPickRawAny, sPickSet } from './domain.js';
 import { FLIP_FILE, soundPlay } from './sound.js';
 import { dayToday } from '../core/util.js';
 
@@ -123,15 +124,15 @@ function _onScroll(e) {
 
 // ── העמוד האחרון בשיעור ──
 // לכל לימוד — העמוד שבו עזבנו את השיעור, ובחזרה אליו באותו יום — שם; ולמחרת, או בשיעור אחר — מתחילתו.
+// לכל משתמש, בטבלת ההגדרות (`last_page@<מייל>`), ומסתנכרן בין המכשירים שלו — כמו הבחירה.
 // המפתח — המסך והבחירה (body.dataset.pgkey, מ-sRender).
-var PG_KEY = 'shiurim_last_page';
-function _pgAll() { try { return JSON.parse(lsGet(PG_KEY) || '{}') || {}; } catch (e) { return {}; } }
+function _pgAll() { var v = sPickRawAny(KEY_LAST_PAGE); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
 function pageSave(idx) {
   var key = document.body.dataset.pgkey;
   if (!key) return;
   var all = _pgAll(), scr = key.split('|')[0];
   all[scr] = { k: key, i: idx, d: dayToday() };
-  lsSet(PG_KEY, JSON.stringify(all));
+  sPickSet(KEY_LAST_PAGE, all);
 }
 function pageRestore() {
   var key = document.body.dataset.pgkey, box = document.querySelector('#now-body > .pages');
@@ -150,4 +151,4 @@ function flipInit() {
   document.addEventListener('touchcancel', _touchEnd, { passive: true });
 }
 
-export { PG_KEY, flipInit, flipSound, flipTap, pageRestore };
+export { flipInit, flipSound, flipTap, pageRestore };
