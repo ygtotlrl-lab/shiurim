@@ -8,7 +8,7 @@
 import { lsGet } from '../core/storage.js';
 
 var SOUND_KEY = 's_flip_sound';
-var FLIP_FILE = 'flip2.mp3', CLOSE_FILE = 'book-close.mp3', SOUND_FILES = [FLIP_FILE, CLOSE_FILE];
+var FLIP_FILE = 'flip3.mp3', CLOSE_FILE = 'book-close.mp3', SOUND_FILES = [FLIP_FILE, CLOSE_FILE];
 var _ac = null, _buf = {}, _loading = {};
 
 function _inApp() { return /\bwv\b/.test(navigator.userAgent); }
