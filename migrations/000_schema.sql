@@ -40,7 +40,7 @@ grant execute on function public.s_is_user() to authenticated, service_role;
 
 -- revoke לפני grant — GRANT מוסיף ואינו מחליף, וטבלה חדשה ב-Supabase נולדת עם DELETE ו-TRUNCATE ל-anon.
 revoke all on table public.s_settings from anon, authenticated;
-grant select, insert, update on table public.s_settings to anon, authenticated;
+grant select, insert, update on table public.s_settings to authenticated;
 grant all on table public.s_settings to service_role;
 revoke all on table public.s_users from anon, authenticated;
 grant select on table public.s_users to authenticated;
