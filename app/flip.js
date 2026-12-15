@@ -123,22 +123,23 @@ function _onScroll(e) {
 }
 
 // ── העמוד האחרון בשיעור ──
-// לכל לימוד — העמוד שבו עזבנו את השיעור, ובחזרה אליו באותו יום — שם; ולמחרת, או בשיעור אחר — מתחילתו.
-// לכל משתמש, בטבלת ההגדרות (`last_page@<מייל>`), ומסתנכרן בין המכשירים שלו — כמו הבחירה.
+// לכל בחירה (תפילה בסידור, פרק, שיעור) — העמוד שבו עזבנו אותה, ובחזרה אליה באותו יום — שם; ולמחרת — מתחילתה.
+// לכל משתמש, בטבלת ההגדרות (`last_page@<מייל>`), ומסתנכרן בין המכשירים שלו — כמו הבחירה; ימים אחרים יורדים בכל שמירה.
 // המפתח — המסך והבחירה (body.dataset.pgkey, מ-sRender).
 function _pgAll() { var v = sPickRawAny(KEY_LAST_PAGE); return (v && typeof v === 'object' && !Array.isArray(v)) ? v : {}; }
 function pageSave(idx) {
   var key = document.body.dataset.pgkey;
   if (!key) return;
-  var all = _pgAll(), scr = key.split('|')[0];
-  all[scr] = { k: key, i: idx, d: dayToday() };
-  sPickSet(KEY_LAST_PAGE, all);
+  var all = _pgAll(), day = dayToday(), out = {};
+  Object.keys(all).forEach(function (k) { if (all[k] && all[k].d === day) out[k] = all[k]; });
+  out[key] = { i: idx, d: day };
+  sPickSet(KEY_LAST_PAGE, out);
 }
 function pageRestore() {
   var key = document.body.dataset.pgkey, box = document.querySelector('#now-body > .pages');
   if (!key || !box) return;
-  var s = _pgAll()[key.split('|')[0]];
-  if (!s || s.k !== key || s.d !== dayToday() || !(s.i > 0) || s.i >= box.children.length) return;
+  var s = _pgAll()[key];
+  if (!s || s.d !== dayToday() || !(s.i > 0) || s.i >= box.children.length) return;
   _last.set(box, s.i);
   box.scrollLeft = -s.i * box.clientWidth;
 }
