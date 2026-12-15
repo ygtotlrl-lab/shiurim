@@ -231,6 +231,8 @@ var AUTO = {
   'bk-thd': function () { return ['bk_thd', todayTehillimDay()]; },
   'bk-thw': function () { return ['bk_thw', todayDow()]; },
   'bk-sidk': function () { return ['bk_sidk', todayKria()]; },
+  // סידור — כל בוקר מתחילים להתפלל מחדש: ברכות השחר וקרבנות
+  'bk-sid': function () { return ['bk_sid', 0]; },
   // ספר המצוות — מחזור של 339 ימים שרץ עם שלושת הפרקים, מאותו יום (כ״ז ניסן תשמ״ד)
   'bk-shm': function () { return ['bk_shm', todayRambam()]; },
   'bk-chassidus': function () { var i = bkIndexByGroup('chassidus', PARSHIOT[weekParasha()[0]]); return i === null ? null : ['bk_chassidus', i]; }
