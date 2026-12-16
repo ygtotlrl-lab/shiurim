@@ -1,26 +1,36 @@
 {
   "project_info": {
-    "project_number": "1083124359240",
-    "project_id": "ygtotlrl-apps",
-    "storage_bucket": "ygtotlrl-apps.firebasestorage.app"
+    "project_number": "372489570486",
+    "project_id": "ygtotlrl-shiurim",
+    "storage_bucket": "ygtotlrl-shiurim.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1083124359240:android:d4ae17bde51b8a1a1fb87d",
+        "mobilesdk_app_id": "1:372489570486:android:96ec62d85d2a87c6e83e17",
         "android_client_info": {
           "package_name": "com.shiurim.app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "372489570486-r5cnpqfurpqdlutl0qiq176f1s7anodb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyC9RqoTsLJ3CW7a54OdQbzbiqMc5ZdzvOk"
+          "current_key": "AIzaSyAh_uCVf9PaGZzvM93DEk97KahRfS_45_4"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "372489570486-r5cnpqfurpqdlutl0qiq176f1s7anodb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }
