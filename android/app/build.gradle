@@ -13,7 +13,7 @@ android {
         applicationId "com.shiurim.app"
         minSdk 21
         targetSdk 34
-        versionCode 57
+        versionCode 58
         versionName "4.6"
     }
 
