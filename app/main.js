@@ -300,6 +300,17 @@ var DOM_ACTIONS = {
   'books-open': function () { booksPick(view.screen); },
   'chart-open': function () { chartPick(view.screen); },
   'chart-close': function () { chartClose(); },
+  // מהתרשים — לתחילת חלק בתוך ספר: בחומש — העלייה הראשונה של הפרשה, ובמנוע הספרים — הפריט הראשון של הקבוצה; השיעור של היום אינו גובר עליו.
+  'chart-at': function (el) {
+    var s = el.dataset.s, g = el.dataset.g, kv = s === 'chumash' ? [KEY_CHUMASH, PARSHIOT.indexOf(g) * 7] : ['bk_' + s.slice(3), bkIndexByGroup(s.slice(3), g)];
+    if (kv[1] === null || kv[1] < 0) { uiNoDialog('chart-at', g); return; }
+    autoPick(s);
+    sPickSet(kv[0], kv[1]);
+    view.screen = s;
+    sRender();
+    navPush();
+    navTop();
+  },
   'chart-go': function (el) { var a = el.dataset.a; chartTap(a ? function () { chartClose(); DOM_ACTIONS[a](el); } : null); },
   'lesson-share': function () { lessonShare(); },
   'go-home': function () { go('home'); },

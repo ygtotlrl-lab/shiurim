@@ -53,13 +53,21 @@ function booksPick(screen) {
 // ── תרשים הספרים ──
 // «תורה צוה לנו משה» שבסוף הסידור — העמוד הסרוק עצמו (sid/747), חתוך לתרשים, על כל המסך: שתי אצבעות והקשה כפולה מגדילות,
 // כמו עמוד בשיעור. כל תיבה לחיצה, ושוליה מעומעמים: ספר שיש לו מסך — נפתח, כמו שדרה בגיליון «החלפת ספר», והפתוח בטבעת זהב;
-// ספר שאין — הלחיצה אינה עושה דבר. החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1]; ספר בלי מפתח — עוד אין לו מסך.
+// ספר שאין — הלחיצה אינה עושה דבר; וחלק בתוך ספר — לתחילתו: חומש — לפרשה הראשונה, נביאים — ליהושע, כתובים — לתהלים, סדר במשנה — למסכת הראשונה.
+// החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1]; ספר בלי מפתח — עוד אין לו מסך; ויעד — [המסך, הקבוצה שבו].
 var CHART_PAGE = 'sid/747.png', CHART_W = 1600, CHART_H = 2400;
 var CHART_CROP = [282, 250, 1334, 2130];
 var CHART = [
-  ['chumash', [975, 540, 1308, 702]], ['tanach', [640, 540, 975, 725]], ['tanach', [308, 540, 640, 700]],
+  ['chumash', [975, 540, 1308, 640]],
+  ['chumash', [1242, 640, 1308, 702], ['chumash', 'בראשית']], ['chumash', [1173, 640, 1242, 702], ['chumash', 'שמות']],
+  ['chumash', [1108, 640, 1173, 702], ['chumash', 'ויקרא']], ['chumash', [1040, 640, 1108, 702], ['chumash', 'במדבר']],
+  ['chumash', [975, 640, 1040, 702], ['chumash', 'דברים']],
+  ['tanach', [640, 540, 975, 725], ['bk-tanach', 'יהושע']], ['tanach', [308, 540, 640, 700], ['bk-tanach', 'תהלים']],
   ['', [1175, 718, 1242, 752]], ['', [1108, 718, 1168, 752]], ['', [1007, 718, 1075, 752]],
-  ['midrash', [475, 783, 810, 847]], ['zohar', [1075, 798, 1210, 847]], ['mishnayot', [475, 925, 1145, 1022]],
+  ['midrash', [475, 783, 810, 847]], ['zohar', [1075, 798, 1210, 847]], ['mishnayot', [475, 925, 1145, 990]],
+  ['mishnayot', [1045, 990, 1145, 1022], ['bk-mishnayot', 'ברכות']], ['mishnayot', [920, 990, 1045, 1022], ['bk-mishnayot', 'שבת']],
+  ['mishnayot', [810, 990, 920, 1022], ['bk-mishnayot', 'יבמות']], ['mishnayot', [700, 990, 810, 1022], ['bk-mishnayot', 'בבא קמא']],
+  ['mishnayot', [590, 990, 700, 1022], ['bk-mishnayot', 'זבחים']], ['mishnayot', [475, 990, 590, 1022], ['bk-mishnayot', 'כלים']],
   ['', [642, 1058, 978, 1102]], ['', [642, 1102, 978, 1152]],
   ['shas-yerushalmi', [475, 1193, 808, 1280]], ['shas-bavli', [808, 1193, 1145, 1280]],
   ['', [645, 1315, 968, 1383]], ['', [645, 1418, 968, 1483]],
@@ -82,7 +90,8 @@ function chartHTML(cur) {
   var spots = CHART.map(function (e) {
     var l = chartLesson(e[0]), b = e[1], go = l && lessonOpen(l);
     var st = ' style="left:' + pc(b[0] - c[0], cw) + ';top:' + pc(b[1] - c[1], ch) + ';width:' + pc(b[2] - b[0], cw) + ';height:' + pc(b[3] - b[1], ch) + '"';
-    var to = go ? ' data-a="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '" aria-label="' + esc(l.lab) + '"' : ' aria-disabled="true"';
+    var t = e[2], to = !go ? ' aria-disabled="true"' : t ? ' data-a="chart-at" data-s="' + esc(t[0]) + '" data-g="' + esc(t[1]) + '" aria-label="' + esc(t[1]) + '"' :
+      ' data-a="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '" aria-label="' + esc(l.lab) + '"';
     return '<button class="ch-spot' + (go && lessonHas(l, cur) ? ' cur' : '') + '" data-act="chart-go"' + to + st + '></button>';
   }).join('');
   return '<div class="ch-top"><span>' + esc(MSG_CHART_TITLE) + '</span><button class="ch-x" data-act="chart-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
