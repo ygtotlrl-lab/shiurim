@@ -253,7 +253,6 @@ body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-t
   display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-4);background:var(--bg);
   color:var(--gold);cursor:pointer;padding:0}
 .rb-books .ico{width:20px;height:20px}
-.rb-chart{inset-inline-end:auto;inset-inline-start:var(--sp-3)}
 /* תרשים הספרים — העמוד הסרוק, חתוך לתרשים ובגובה הגיליון; התיבות שיש להן ספר — מסגרת זהב דקה, והספר הפתוח — טבעת זהב ומילוי רך. */
 .chart{position:relative;overflow:hidden;height:min(calc(78dvh - 90px),720px);max-width:100%;margin:0 auto;background:#fff;
   border-radius:var(--r-4)}

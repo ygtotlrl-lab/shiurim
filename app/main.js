@@ -7,7 +7,7 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_BACK, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
@@ -200,7 +200,6 @@ window.addEventListener('popstate', function (e) {
   sRender();
   navTop();
 });
-function navBack() { if (navDepth() > 0) history.back(); else go('home'); }
 
 // מסך חדש עולה לראשו, והשורות גלויות.
 function navTop() {
@@ -267,10 +266,10 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — בכל המסכים, גם בבית: חזור · בית · הגדרות · ובשיעור — «שיתוף» (עמודי השיעור שבמסך, lessonShare).
+// השורה התחתונה — בכל המסכים, גם בבית: תרשים הספרים · בית · הגדרות · ובשיעור — «שיתוף» (עמודי השיעור שבמסך, lessonShare).
 function botBarHTML() {
   var it = function (act, ico, lab, cls) { return '<button class="bb-it' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  return '<div class="in">' + it('nav-back', 'back', MSG_NAV_BACK) + it('go-home', 'home', MSG_NAV_HOME) +
+  return '<div class="in">' + it('chart-open', 'chart', MSG_NAV_CHART) + it('go-home', 'home', MSG_NAV_HOME) +
     it('settings-open', 'settings', MSG_NAV_SETTINGS) + it('lesson-share', 'share', MSG_NAV_SHARE, 'bb-share') + '</div>';
 }
 
@@ -301,7 +300,6 @@ var DOM_ACTIONS = {
   'chart-open': function () { chartPick(view.screen); },
   'lesson-share': function () { lessonShare(); },
   'go-home': function () { go('home'); },
-  'nav-back': function () { navBack(); },
   'lesson-pick': function (el) { lessonPickOpen(el.dataset.id); },
   // ספר במדף — יוצא מהמדף; לשיעור בעל חלקים נפתח הגיליון, ובחירת החלק ממשיכה את הפתיחה.
   'shelf-open': function (el) {
