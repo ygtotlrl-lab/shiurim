@@ -253,6 +253,15 @@ body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-t
   display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-4);background:var(--bg);
   color:var(--gold);cursor:pointer;padding:0}
 .rb-books .ico{width:20px;height:20px}
+.rb-chart{inset-inline-end:auto;inset-inline-start:var(--sp-3)}
+/* תרשים הספרים — העמוד הסרוק, חתוך לתרשים ובגובה הגיליון; התיבות שיש להן ספר — מסגרת זהב דקה, והספר הפתוח — טבעת זהב ומילוי רך. */
+.chart{position:relative;overflow:hidden;height:min(calc(78dvh - 90px),720px);max-width:100%;margin:0 auto;background:#fff;
+  border-radius:var(--r-4)}
+.chart img{position:absolute;max-width:none;pointer-events:none}
+.ch-spot{position:absolute;padding:0;border:2px solid color-mix(in srgb,var(--gold) 70%,transparent);border-radius:3px;
+  background:color-mix(in srgb,var(--gold) 8%,transparent);cursor:pointer}
+.ch-spot:hover,.ch-spot:focus-visible{background:color-mix(in srgb,var(--gold) 22%,transparent)}
+.ch-spot.cur{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold);background:color-mix(in srgb,var(--gold) 26%,transparent)}
 .rb-pick{flex:0 1 auto;min-width:0;max-width:100%;display:flex;align-items:center;gap:var(--sp-3);background:var(--bg);
   border:1px solid var(--border);border-radius:var(--r-5);padding:var(--sp-3) var(--sp-5);cursor:pointer;text-align:start}
 div.rb-pick{cursor:default}

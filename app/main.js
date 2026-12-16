@@ -13,7 +13,7 @@ import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, spFit, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
 import { SOUND_KEY, soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
@@ -298,6 +298,7 @@ function secOpen(id, fill) {
 var DOM_ACTIONS = {
   'tab-go': function (el) { closeModal(); go(el.dataset.id); },
   'books-open': function () { booksPick(view.screen); },
+  'chart-open': function () { chartPick(view.screen); },
   'lesson-share': function () { lessonShare(); },
   'go-home': function () { go('home'); },
   'nav-back': function () { navBack(); },

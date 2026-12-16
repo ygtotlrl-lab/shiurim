@@ -2,8 +2,8 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
-import { lessonAppHref, lessonOpen } from '../domain.js';
+import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { fileUrl, lessonAppHref, lessonOpen } from '../domain.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
 // ── המדף ──
@@ -47,6 +47,43 @@ function lessonHas(l, screen) {
 function booksPick(screen) {
   openModal(MSG_BOOKS_TITLE, shelvesHTML(screen || 'home'), '');
   spFit();
+}
+
+// ── תרשים הספרים ──
+// «תורה צוה לנו משה» שבסוף הסידור — העמוד הסרוק עצמו (sid/747), חתוך לתרשים, ומעליו תיבה לחיצה לכל ספר שיש לו מסך:
+// הלחיצה — כמו שדרה בגיליון «החלפת ספר», והספר הפתוח בטבעת זהב. השאר — בלי לחיצה, עד שיהיו להם ספרים.
+// החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1].
+var CHART_PAGE = 'sid/747.png', CHART_W = 1600, CHART_H = 2400;
+var CHART_CROP = [296, 255, 1368, 2125];
+var CHART = [
+  ['chumash', [975, 541, 1308, 701]], ['tanach', [641, 541, 975, 724]], ['tanach', [306, 541, 641, 704]],
+  ['midrash', [475, 784, 808, 847]], ['zohar', [1074, 798, 1210, 847]], ['mishnayot', [475, 923, 1147, 1022]],
+  ['shas-yerushalmi', [475, 1189, 809, 1282]], ['shas-bavli', [809, 1189, 1147, 1282]], ['rambam', [699, 1517, 923, 1585]]
+];
+// ספר מהמדף לפי המפתח — שיעור, או חלק של שיעור (ש״ס).
+function chartLesson(k) {
+  var hit = null;
+  LESSONS.forEach(function (l) {
+    if (l.k === k) hit = l;
+    (l.subs || []).forEach(function (s) { if (s.k === k) hit = s; });
+  });
+  return hit;
+}
+function chartHTML(cur) {
+  var c = CHART_CROP, cw = c[2] - c[0], ch = c[3] - c[1];
+  var pc = function (v, d) { return (v * 100 / d).toFixed(3) + '%'; };
+  var spots = CHART.map(function (e) {
+    var l = chartLesson(e[0]), b = e[1];
+    if (!l || !lessonOpen(l)) return '';
+    var st = ' style="left:' + pc(b[0] - c[0], cw) + ';top:' + pc(b[1] - c[1], ch) + ';width:' + pc(b[2] - b[0], cw) + ';height:' + pc(b[3] - b[1], ch) + '"';
+    var act = l.subs ? 'lesson-pick' : 'tab-go', id = l.subs ? l.k : l.screen;
+    return '<button class="ch-spot' + (lessonHas(l, cur) ? ' cur' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" aria-label="' + esc(l.lab) + '"' + st + '></button>';
+  }).join('');
+  return '<div class="chart" style="aspect-ratio:' + cw + '/' + ch + '"><img alt="" src="' + esc(fileUrl(CHART_PAGE)) + '" style="width:' + pc(CHART_W, cw) +
+    ';left:' + pc(-c[0], cw) + ';top:' + pc(-c[1], ch) + ';height:' + pc(CHART_H, ch) + '">' + spots + '</div>';
+}
+function chartPick(screen) {
+  openModal(MSG_CHART_TITLE, chartHTML(screen || 'home'), '');
 }
 
 // שם הספר על השדרה — מילה בשורה, לרוחב: הגופן קטן מגודל הבסיס (מה-CSS) עד שהמילה הארוכה נכנסת לרוחב השדרה
@@ -317,4 +354,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };

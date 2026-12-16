@@ -25,6 +25,7 @@ var PATHS = {
   search: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/>',
   close:  '<path d="M6 6l12 12M18 6L6 18"/>',
   share:  '<path d="M12 3.5v11"/><path d="M7.5 8 12 3.5 16.5 8"/><path d="M8.5 11H5.5v9h13v-9h-3"/>',
+  chart:  '<rect x="8" y="3" width="8" height="5" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M12 8v4M6.5 16v-4h11v4"/>',
   books:  '<path d="M16 4h4v16h-4z"/><path d="M10 4h4v16h-4z"/><path d="M8.5 5.5l-3.6-.9-3 14.6 3.6.9z"/>',
   edit:   '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
