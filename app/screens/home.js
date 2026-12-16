@@ -2,8 +2,9 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { fileUrl, lessonAppHref, lessonOpen } from '../domain.js';
+import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
 // ── המדף ──
@@ -50,15 +51,21 @@ function booksPick(screen) {
 }
 
 // ── תרשים הספרים ──
-// «תורה צוה לנו משה» שבסוף הסידור — העמוד הסרוק עצמו (sid/747), חתוך לתרשים, ומעליו תיבה לחיצה לכל ספר שיש לו מסך:
-// הלחיצה — כמו שדרה בגיליון «החלפת ספר», והספר הפתוח בטבעת זהב. השאר — בלי לחיצה, עד שיהיו להם ספרים.
-// החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1].
+// «תורה צוה לנו משה» שבסוף הסידור — העמוד הסרוק עצמו (sid/747), חתוך לתרשים, על כל המסך: שתי אצבעות והקשה כפולה מגדילות,
+// כמו עמוד בשיעור. כל תיבה לחיצה, ושוליה מעומעמים: ספר שיש לו מסך — נפתח, כמו שדרה בגיליון «החלפת ספר», והפתוח בטבעת זהב;
+// ספר שאין — הלחיצה אינה עושה דבר. החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1]; ספר בלי מפתח — עוד אין לו מסך.
 var CHART_PAGE = 'sid/747.png', CHART_W = 1600, CHART_H = 2400;
-var CHART_CROP = [296, 255, 1368, 2125];
+var CHART_CROP = [282, 250, 1334, 2130];
 var CHART = [
-  ['chumash', [975, 541, 1308, 701]], ['tanach', [641, 541, 975, 724]], ['tanach', [306, 541, 641, 704]],
-  ['midrash', [475, 784, 808, 847]], ['zohar', [1074, 798, 1210, 847]], ['mishnayot', [475, 923, 1147, 1022]],
-  ['shas-yerushalmi', [475, 1189, 809, 1282]], ['shas-bavli', [809, 1189, 1147, 1282]], ['rambam', [699, 1517, 923, 1585]]
+  ['chumash', [975, 540, 1308, 702]], ['tanach', [640, 540, 975, 725]], ['tanach', [308, 540, 640, 700]],
+  ['', [1175, 718, 1242, 752]], ['', [1108, 718, 1168, 752]], ['', [1007, 718, 1075, 752]],
+  ['midrash', [475, 783, 810, 847]], ['zohar', [1075, 798, 1210, 847]], ['mishnayot', [475, 925, 1145, 1022]],
+  ['', [642, 1058, 978, 1102]], ['', [642, 1102, 978, 1152]],
+  ['shas-yerushalmi', [475, 1193, 808, 1280]], ['shas-bavli', [808, 1193, 1145, 1280]],
+  ['', [645, 1315, 968, 1383]], ['', [645, 1418, 968, 1483]],
+  ['', [923, 1518, 1145, 1583]], ['rambam', [698, 1518, 923, 1583]], ['', [478, 1518, 698, 1583]],
+  ['', [478, 1615, 1145, 1680]], ['', [478, 1715, 1148, 1840]],
+  ['', [1002, 1875, 1125, 1925]], ['', [835, 1875, 955, 1925]], ['', [667, 1875, 785, 1925]], ['', [498, 1875, 618, 1925]]
 ];
 // ספר מהמדף לפי המפתח — שיעור, או חלק של שיעור (ש״ס).
 function chartLesson(k) {
@@ -73,18 +80,86 @@ function chartHTML(cur) {
   var c = CHART_CROP, cw = c[2] - c[0], ch = c[3] - c[1];
   var pc = function (v, d) { return (v * 100 / d).toFixed(3) + '%'; };
   var spots = CHART.map(function (e) {
-    var l = chartLesson(e[0]), b = e[1];
-    if (!l || !lessonOpen(l)) return '';
+    var l = chartLesson(e[0]), b = e[1], go = l && lessonOpen(l);
     var st = ' style="left:' + pc(b[0] - c[0], cw) + ';top:' + pc(b[1] - c[1], ch) + ';width:' + pc(b[2] - b[0], cw) + ';height:' + pc(b[3] - b[1], ch) + '"';
-    var act = l.subs ? 'lesson-pick' : 'tab-go', id = l.subs ? l.k : l.screen;
-    return '<button class="ch-spot' + (lessonHas(l, cur) ? ' cur' : '') + '" data-act="' + act + '" data-id="' + esc(id) + '" aria-label="' + esc(l.lab) + '"' + st + '></button>';
+    var to = go ? ' data-a="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '" aria-label="' + esc(l.lab) + '"' : ' aria-disabled="true"';
+    return '<button class="ch-spot' + (go && lessonHas(l, cur) ? ' cur' : '') + '" data-act="chart-go"' + to + st + '></button>';
   }).join('');
-  return '<div class="chart" style="aspect-ratio:' + cw + '/' + ch + '"><img alt="" src="' + esc(fileUrl(CHART_PAGE)) + '" style="width:' + pc(CHART_W, cw) +
-    ';left:' + pc(-c[0], cw) + ';top:' + pc(-c[1], ch) + ';height:' + pc(CHART_H, ch) + '">' + spots + '</div>';
+  return '<div class="ch-top"><span>' + esc(MSG_CHART_TITLE) + '</span><button class="ch-x" data-act="chart-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
+    '<div class="ch-box"><div class="ch-leaf" data-act="chart-go" style="--ar:' + (cw / ch).toFixed(5) + '"><img alt="" src="' + esc(fileUrl(CHART_PAGE)) +
+    '" style="width:' + pc(CHART_W, cw) + ';left:' + pc(-c[0], cw) + ';top:' + pc(-c[1], ch) + ';height:' + pc(CHART_H, ch) + '">' + spots + '</div></div>';
 }
+function chartBox() { return document.querySelector('#chart.open .ch-box'); }
 function chartPick(screen) {
-  openModal(MSG_CHART_TITLE, chartHTML(screen || 'home'), '');
+  var w = document.getElementById('chart');
+  if (!w) { w = document.createElement('div'); w.id = 'chart'; w.className = 'ch-full'; document.body.appendChild(w); }
+  w.innerHTML = chartHTML(screen || 'home');
+  w.classList.add('open');
+  document.body.classList.add('locked');
 }
+function chartClose() {
+  var w = document.getElementById('chart');
+  if (!w || !w.classList.contains('open')) return;
+  w.classList.remove('open');
+  w.innerHTML = '';
+  document.body.classList.remove('locked');
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') chartClose(); });
+
+// הגדלה — הרוחב בהגדלה z (--z), והנקודה (fx · fy, חלק מהתרשים) נשארת מתחת ל-(mx · my).
+var CH_MAX = 4, CH_TAP_MS = 280, CH_TAP_PX = 40;
+function chartZoom(z, fx, fy, mx, my) {
+  var box = chartBox(), leaf = box && box.querySelector('.ch-leaf');
+  if (!leaf) return;
+  leaf.style.setProperty('--z', String(z));
+  leaf.dataset.z = String(z);
+  var B = box.getBoundingClientRect(), L = leaf.getBoundingClientRect();
+  box.scrollLeft += (L.left + fx * L.width) - mx;
+  box.scrollTop += (L.top + fy * L.height) - my;
+}
+function chartAt(x, y) {
+  var leaf = chartBox().querySelector('.ch-leaf'), L = leaf.getBoundingClientRect();
+  return [(x - L.left) / L.width, (y - L.top) / L.height, +leaf.dataset.z || 1];
+}
+// הקשה בודדת ממתינה רגע, כדי שלא תבלבל הקשה כפולה: כפולה — פעימה של הגדלה (1 ⟵ 2 ⟵ 3 ⟵ 4, ומשם חזרה); בודדת — התיבה.
+var chTap = { x: 0, y: 0, t: 0, timer: null, lx: 0, ly: 0, zd: 1 };
+document.addEventListener('pointerdown', function (e) { chTap.lx = e.clientX; chTap.ly = e.clientY; }, true);
+function chartTap(go) {
+  var now = Date.now(), x = chTap.lx, y = chTap.ly;
+  if (chTap.timer && now - chTap.t < CH_TAP_MS + 120 && Math.hypot(x - chTap.x, y - chTap.y) < CH_TAP_PX) {
+    clearTimeout(chTap.timer); chTap.timer = null;
+    var a = chartAt(x, y), z = a[2];
+    if (z >= CH_MAX) chTap.zd = -1; else if (z <= 1) chTap.zd = 1;
+    chartZoom(Math.min(CH_MAX, Math.max(1, Math.round(z) + chTap.zd)), a[0], a[1], x, y);
+    return;
+  }
+  chTap.x = x; chTap.y = y; chTap.t = now;
+  clearTimeout(chTap.timer);
+  chTap.timer = setTimeout(function () { chTap.timer = null; if (go) go(); }, CH_TAP_MS);
+}
+// שתי אצבעות — בזמן הצביטה transform בלבד, ובסופה הרוחב והגלילה לאותו מקום.
+var chPz = null;
+function chDist(t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); }
+document.addEventListener('touchstart', function (e) {
+  var box = chartBox();
+  if (!box || e.touches.length !== 2 || !box.contains(e.target)) return;
+  var t = e.touches, mx = (t[0].clientX + t[1].clientX) / 2, my = (t[0].clientY + t[1].clientY) / 2, a = chartAt(mx, my);
+  chPz = { leaf: box.querySelector('.ch-leaf'), d0: chDist(t), z0: a[2], z: a[2], fx: a[0], fy: a[1], mx: mx, my: my };
+  chPz.leaf.style.transformOrigin = (a[0] * 100) + '% ' + (a[1] * 100) + '%';
+}, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  if (!chPz || e.touches.length !== 2) return;
+  e.preventDefault();
+  chPz.z = Math.min(CH_MAX, Math.max(1, chPz.z0 * chDist(e.touches) / chPz.d0));
+  chPz.leaf.style.transform = 'scale(' + (chPz.z / chPz.z0) + ')';
+}, { passive: false });
+document.addEventListener('touchend', function () {
+  if (!chPz) return;
+  var p = chPz;
+  chPz = null;
+  p.leaf.style.transform = '';
+  chartZoom(p.z < 1.05 ? 1 : p.z, p.fx, p.fy, p.mx, p.my);
+});
 
 // שם הספר על השדרה — מילה בשורה, לרוחב: הגופן קטן מגודל הבסיס (מה-CSS) עד שהמילה הארוכה נכנסת לרוחב השדרה
 // והשורות לגובה האזור, וכך גם במסך קטן. מתעדכן בשינוי גודל ואחרי טעינת הגופנים.
@@ -354,4 +429,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
