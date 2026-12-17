@@ -298,7 +298,7 @@ function secOpen(id, fill) {
 var DOM_ACTIONS = {
   'tab-go': function (el) { closeModal(); go(el.dataset.id); },
   'books-open': function () { booksPick(view.screen); },
-  'chart-open': function () { chartPick(view.screen); },
+  'chart-open': function () { chartPick(); },
   'chart-close': function () { chartClose(); },
   // מהתרשים — לתחילת חלק בתוך ספר: בחומש — העלייה הראשונה של הפרשה, ובמנוע הספרים — הפריט הראשון של הקבוצה; השיעור של היום אינו גובר עליו.
   'chart-at': function (el) {
@@ -311,7 +311,8 @@ var DOM_ACTIONS = {
     navPush();
     navTop();
   },
-  'chart-go': function (el) { var a = el.dataset.a; chartTap(a ? function () { chartClose(); DOM_ACTIONS[a](el); } : null); },
+  // ספר שנפתח בבורר — הבורר עולה מעל התרשים, והתרשים נסגר רק כשנבחר חלק; ספר שנפתח ישר — התרשים נסגר.
+  'chart-go': function (el) { var a = el.dataset.a; chartTap(a ? function () { if (a !== 'lesson-pick') chartClose(); DOM_ACTIONS[a](el); } : null); },
   'lesson-share': function () { lessonShare(); },
   'go-home': function () { go('home'); },
   'lesson-pick': function (el) { lessonPickOpen(el.dataset.id); },
@@ -321,7 +322,7 @@ var DOM_ACTIONS = {
       if (l.subs) { lessonPickOpen(l.k); shelfWatch(); } else shelfIn(function () { go(l.screen); });
     });
   },
-  'lesson-go': function (el) { var id = el.dataset.id, held = shelfHeld(); closeModal(); if (held) shelfIn(function () { go(id); }); else go(id); },
+  'lesson-go': function (el) { var id = el.dataset.id, held = shelfHeld(); closeModal(); chartClose(); if (held) shelfIn(function () { go(id); }); else go(id); },
   // הקשה בשוליים — דפדוף (flipTap); במרכז — איסוף השורות והחזרתן
   'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; if (flipTap(x, y)) return; document.body.classList.toggle('calm'); }); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },

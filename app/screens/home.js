@@ -52,28 +52,29 @@ function booksPick(screen) {
 
 // ── תרשים הספרים ──
 // «תורה צוה לנו משה» שבסוף הסידור — העמוד הסרוק עצמו (sid/747), חתוך לתרשים, על כל המסך: שתי אצבעות והקשה כפולה מגדילות,
-// כמו עמוד בשיעור. כל תיבה לחיצה, ושוליה מעומעמים: ספר שיש לו מסך — נפתח, כמו שדרה בגיליון «החלפת ספר», והפתוח בטבעת זהב;
-// ספר שאין — הלחיצה אינה עושה דבר; וחלק בתוך ספר — לתחילתו: חומש — לפרשה הראשונה, נביאים — ליהושע, כתובים — לתהלים, סדר במשנה — למסכת הראשונה.
+// כמו עמוד בשיעור. כל תיבה של ספר לחיצה, ושוליה מעומעמים — בלחיצה מתכהים ומשתחררים מיד: ספר שיש לו מסך — נפתח, כמו שדרה בגיליון
+// «החלפת ספר», ובעל חלקים — הבורר עולה מעל התרשים; ספר שאין — הלחיצה אינה עושה דבר; וכותרת כללית או חלק בתוך ספר — לתחילתו:
+// תורה ובראשית — לבראשית, וכל חומש — לפרשה הראשונה שבו, נביאים — ליהושע, כתובים — לרות, ששה סדרי משנה — לברכות, וכל סדר — למסכת הראשונה.
 // החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1]; ספר בלי מפתח — עוד אין לו מסך; ויעד — [המסך, הקבוצה שבו].
 var CHART_PAGE = 'sid/747.png', CHART_W = 1600, CHART_H = 2400;
 var CHART_CROP = [282, 250, 1334, 2130];
 var CHART = [
-  ['chumash', [975, 540, 1308, 640]],
-  ['chumash', [1242, 640, 1308, 702], ['chumash', 'בראשית']], ['chumash', [1173, 640, 1242, 702], ['chumash', 'שמות']],
+  ['chumash', [973, 541, 1307, 640], ['chumash', 'בראשית']],
+  ['chumash', [1242, 640, 1307, 702], ['chumash', 'בראשית']], ['chumash', [1173, 640, 1242, 702], ['chumash', 'שמות']],
   ['chumash', [1108, 640, 1173, 702], ['chumash', 'ויקרא']], ['chumash', [1040, 640, 1108, 702], ['chumash', 'במדבר']],
-  ['chumash', [975, 640, 1040, 702], ['chumash', 'דברים']],
-  ['tanach', [640, 540, 975, 725], ['bk-tanach', 'יהושע']], ['tanach', [308, 540, 640, 700], ['bk-tanach', 'תהלים']],
-  ['', [1175, 718, 1242, 752]], ['', [1108, 718, 1168, 752]], ['', [1007, 718, 1075, 752]],
-  ['midrash', [475, 783, 810, 847]], ['zohar', [1075, 798, 1210, 847]], ['mishnayot', [475, 925, 1145, 990]],
-  ['mishnayot', [1045, 990, 1145, 1022], ['bk-mishnayot', 'ברכות']], ['mishnayot', [920, 990, 1045, 1022], ['bk-mishnayot', 'שבת']],
+  ['chumash', [973, 640, 1040, 702], ['chumash', 'דברים']],
+  ['tanach', [641, 542, 973, 724], ['bk-tanach', 'יהושע']], ['tanach', [307, 543, 641, 703], ['bk-tanach', 'רות']],
+  ['', [1175, 719, 1241, 750]], ['', [1108, 718, 1169, 750]], ['', [1007, 720, 1074, 751]],
+  ['midrash', [474, 783, 806, 847]], ['zohar', [1074, 797, 1209, 846]],
+  ['mishnayot', [474, 922, 1144, 990], ['bk-mishnayot', 'ברכות']],
+  ['mishnayot', [1045, 990, 1144, 1022], ['bk-mishnayot', 'ברכות']], ['mishnayot', [920, 990, 1045, 1022], ['bk-mishnayot', 'שבת']],
   ['mishnayot', [810, 990, 920, 1022], ['bk-mishnayot', 'יבמות']], ['mishnayot', [700, 990, 810, 1022], ['bk-mishnayot', 'בבא קמא']],
-  ['mishnayot', [590, 990, 700, 1022], ['bk-mishnayot', 'זבחים']], ['mishnayot', [475, 990, 590, 1022], ['bk-mishnayot', 'כלים']],
-  ['', [642, 1058, 978, 1102]], ['', [642, 1102, 978, 1152]],
-  ['shas-yerushalmi', [475, 1193, 808, 1280]], ['shas-bavli', [808, 1193, 1145, 1280]],
-  ['', [645, 1315, 968, 1383]], ['', [645, 1418, 968, 1483]],
-  ['', [923, 1518, 1145, 1583]], ['rambam', [698, 1518, 923, 1583]], ['', [478, 1518, 698, 1583]],
-  ['', [478, 1615, 1145, 1680]], ['', [478, 1715, 1148, 1840]],
-  ['', [1002, 1875, 1125, 1925]], ['', [835, 1875, 955, 1925]], ['', [667, 1875, 785, 1925]], ['', [498, 1875, 618, 1925]]
+  ['mishnayot', [590, 990, 700, 1022], ['bk-mishnayot', 'זבחים']], ['mishnayot', [474, 990, 590, 1022], ['bk-mishnayot', 'כלים']],
+  ['', [642, 1058, 977, 1106]], ['', [641, 1106, 977, 1153]],
+  ['shas-yerushalmi', [476, 1188, 809, 1281]], ['shas-bavli', [809, 1188, 1144, 1281]],
+  ['', [644, 1316, 982, 1384]], ['', [644, 1417, 982, 1484]],
+  ['', [923, 1517, 1145, 1582]], ['rambam', [697, 1517, 923, 1583]], ['', [477, 1517, 697, 1582]],
+  ['', [478, 1617, 1146, 1682]], ['', [478, 1716, 1148, 1840]]
 ];
 // ספר מהמדף לפי המפתח — שיעור, או חלק של שיעור (ש״ס).
 function chartLesson(k) {
@@ -84,7 +85,7 @@ function chartLesson(k) {
   });
   return hit;
 }
-function chartHTML(cur) {
+function chartHTML() {
   var c = CHART_CROP, cw = c[2] - c[0], ch = c[3] - c[1];
   var pc = function (v, d) { return (v * 100 / d).toFixed(3) + '%'; };
   var spots = CHART.map(function (e) {
@@ -92,17 +93,17 @@ function chartHTML(cur) {
     var st = ' style="left:' + pc(b[0] - c[0], cw) + ';top:' + pc(b[1] - c[1], ch) + ';width:' + pc(b[2] - b[0], cw) + ';height:' + pc(b[3] - b[1], ch) + '"';
     var t = e[2], to = !go ? ' aria-disabled="true"' : t ? ' data-a="chart-at" data-s="' + esc(t[0]) + '" data-g="' + esc(t[1]) + '" aria-label="' + esc(t[1]) + '"' :
       ' data-a="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '" aria-label="' + esc(l.lab) + '"';
-    return '<button class="ch-spot' + (go && lessonHas(l, cur) ? ' cur' : '') + '" data-act="chart-go"' + to + st + '></button>';
+    return '<button class="ch-spot" data-act="chart-go"' + to + st + '></button>';
   }).join('');
   return '<div class="ch-top"><span>' + esc(MSG_CHART_TITLE) + '</span><button class="ch-x" data-act="chart-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
     '<div class="ch-box"><div class="ch-leaf" data-act="chart-go" style="--ar:' + (cw / ch).toFixed(5) + '"><img alt="" src="' + esc(fileUrl(CHART_PAGE)) +
     '" style="width:' + pc(CHART_W, cw) + ';left:' + pc(-c[0], cw) + ';top:' + pc(-c[1], ch) + ';height:' + pc(CHART_H, ch) + '">' + spots + '</div></div>';
 }
 function chartBox() { return document.querySelector('#chart.open .ch-box'); }
-function chartPick(screen) {
+function chartPick() {
   var w = document.getElementById('chart');
   if (!w) { w = document.createElement('div'); w.id = 'chart'; w.className = 'ch-full'; document.body.appendChild(w); }
-  w.innerHTML = chartHTML(screen || 'home');
+  w.innerHTML = chartHTML();
   w.classList.add('open');
   document.body.classList.add('locked');
 }
