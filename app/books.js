@@ -280,7 +280,7 @@ function rchSheets(ch, segs) {
   var map = TH_RCH[ch];
   if (!map) return segSheets(segs, false);
   return map.pages.map(function (pg) {
-    var keep = map.keep.filter(function (r) { return r[0] === pg[0] && r[1] === pg[1]; }).map(function (r) { return r.slice(2); });
+    var keep = map.keep.filter(function (r) { return r[0] === pg[0] && r[1] === pg[1]; }).map(function (r) { return r[2]; });
     return scanSheet(pg[0] + '/' + pg[1] + '.png', bookRatio(pg[0], pg[1]), rchWhite(keep), false);
   });
 }
