@@ -300,11 +300,14 @@ body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-i
 .read .pages{display:flex;flex-direction:row;direction:rtl;gap:0;height:var(--page-h);overflow-x:auto;overflow-y:hidden;
   scroll-snap-type:x mandatory;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none}
 .read .pages::-webkit-scrollbar{display:none}
-/* דפדוף כספר (app/flip.js) — הקשה בצד העמוד: העתק של העמוד מתקפל אל הצד השני, ומתחתיו כבר העמוד הבא */
-.flip-ov{position:fixed;z-index:var(--z-2);pointer-events:none;overflow:hidden;perspective:1800px}
+/* דפדוף כספר (app/flip.js) — פינת הדף מתקפלת לאורך קו אלכסוני: העתק העמוד, גב הדף והצל — מעל העמוד הבא */
+.flip-ov{position:fixed;z-index:var(--z-2);pointer-events:none;overflow:hidden}
 .flip-ov .pages{position:absolute;inset:0;width:100% !important;margin:0 !important;height:100% !important;overflow:hidden}
 .flip-ov .pages>*{background:var(--leaf);will-change:transform}
-.flip-ov .flip-sh{position:absolute;inset:0;pointer-events:none}
+.flip-ov .flip-clip{position:absolute;inset:0;overflow:hidden}
+.flip-ov .flip-band{position:absolute;pointer-events:none}
+.flip-ov .flip-back{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--leaf);overflow:hidden}
+.flip-ov .flip-through{opacity:.07}
 .read .pages>*{flex:0 0 100%;width:100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
 .read .pages .pg{display:flex;align-items:center;justify-content:center;overflow:hidden}
 /* רוחב העמוד — העמודה (--col), לא רוחב המסך: בטלפון רחב מ-390 הגובה מ-100vw מתח את העלה מעבר לתמונה, וההלבנה (באחוזים מהעלה) זזה מטה — השורה הראשונה הוסתרה והאחרונה נחתכה. */
