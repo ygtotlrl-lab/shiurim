@@ -179,7 +179,8 @@ function pageRestore() {
   var key = document.body.dataset.pgkey, box = document.querySelector('#now-body > .pages');
   if (!key || !box) return;
   var s = _pgAll()[key];
-  if (!s || s.d !== dayToday() || !(s.i > 0) || s.i >= box.children.length) return;
+  // בלי עמוד שמור — נקודת המוצא היא העמוד שבמסך, כדי שגם הדפדוף הראשון יישמר
+  if (!s || s.d !== dayToday() || !(s.i > 0) || s.i >= box.children.length) { _last.set(box, _idx(box)); return; }
   _last.set(box, s.i);
   box.scrollLeft = -s.i * box.clientWidth;
 }

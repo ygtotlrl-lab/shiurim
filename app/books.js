@@ -217,7 +217,8 @@ function thPeopleMount(b, now) {
     segSheets(TH_CHAPTERS[e.ch - 1], false).forEach(function (f) { pages.appendChild(f); });
   });
   now.appendChild(pages);
-  if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
+  // מיד, לפני שחזור העמוד האחרון (pageRestore) — עמוד שנשמר היום גובר על ראש הבחירה
+  if (to && to !== pages.firstChild) to.scrollIntoView({ block: 'nearest', inline: 'start' });
 }
 
 // ── תהלים — ראש חודש ──
@@ -282,7 +283,8 @@ function rchMount(now) {
     segSheets(tanach[e.ch - 1][1], false).forEach(function (f) { pages.appendChild(f); });
   });
   now.appendChild(pages);
-  if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
+  // מיד, לפני שחזור העמוד האחרון (pageRestore) — עמוד שנשמר היום גובר על ראש הבחירה
+  if (to && to !== pages.firstChild) to.scrollIntoView({ block: 'nearest', inline: 'start' });
 }
 
 // הגדרת האנשים — גיליון: שורה לכל אדם עם ידית גרירה — שם, ותאריך לידה עברי בשלוש בחירות; שורה להוספה בתחתית.
@@ -429,4 +431,4 @@ function bookPickers() {
   return out;
 }
 
-export { bookCur, bookMount, bookOf, bookPickers, bookScreenHTML, thChapterOf, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave };
+export { bookCur, bookMount, rchCur, bookOf, bookPickers, bookScreenHTML, thChapterOf, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave };
