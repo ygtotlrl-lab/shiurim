@@ -3,12 +3,12 @@
 // קטע — [תיקייה, עמוד, הלבנות] לעמוד אחד, או [תיקייה, מעמוד, עד עמוד] לטווח שלם בלי הלבנה.
 import { esc, openModal, toast } from '../core/ui.js';
 import { hebDate, hebGematria, hebIsLeap, hebMonthNames, hebToGreg, hebYearLabelFull } from '../core/hebrew.js';
-import { MSG_TH_ALL, MSG_TH_PEOPLE_TITLE, MSG_TH_PEOPLE_ADD, MSG_TH_PEOPLE_NAME, MSG_TH_PEOPLE_DATE, MSG_TH_DAY, MSG_TH_MONTH, MSG_TH_YEAR, MSG_TH_PEOPLE_NONE, MSG_TH_PEOPLE_DEL, MSG_TH_PEOPLE_SAVE, MSG_TH_PEOPLE_OPEN, MSG_PEREK, KEY_TH_PEOPLE, MSG_TH_FIX_NAME, MSG_TH_FIX_PH, MSG_TH_FIX_BAD, MSG_TH_KIND, MSG_TH_KIND_FIX, MSG_TH_KIND_BD, MSG_TH_PICK, MSG_SHM_NONE, MSG_MOREH, MSG_MOREH_OPEN } from './constants.js';
+import { MSG_TH_ALL, MSG_TH_PEOPLE_TITLE, MSG_TH_PEOPLE_ADD, MSG_TH_PEOPLE_NAME, MSG_TH_PEOPLE_DATE, MSG_TH_DAY, MSG_TH_MONTH, MSG_TH_YEAR, MSG_TH_PEOPLE_NONE, MSG_TH_PEOPLE_DEL, MSG_TH_PEOPLE_SAVE, MSG_TH_PEOPLE_OPEN, MSG_PEREK, KEY_TH_PEOPLE, MSG_TH_FIX_NAME, MSG_TH_FIX_PH, MSG_TH_FIX_BAD, MSG_TH_KIND, MSG_TH_KIND_FIX, MSG_TH_KIND_BD, MSG_TH_PICK, MSG_SHM_NONE, MSG_MOREH, MSG_MOREH_OPEN, MSG_RCH, MSG_RCH_V1, MSG_RCH_VN, MSG_RCH_OF, MSG_RCH_NONE } from './constants.js';
 
 import { tehillimAddThirty } from './calendar.js';
 import { el, readBarHTML, sPick, sPickRawAny, sPickSet, sQ, scanSheet, ttSheets, topSecHTML } from './domain.js';
 import { icon } from './icons.js';
-import { BOOKS, BOOK_SCAN, SCAN, TH_CHAPTERS } from './data.js';
+import { BOOKS, BOOK_SCAN, SCAN, TH_CHAPTERS, TH_VERSES } from './data.js';
 
 // ── מרשם ──
 function bookOf(screen) { var k = String(screen || '').replace(/^bk-/, ''); return BOOKS[k] || null; }
@@ -62,6 +62,7 @@ function segSheets(segs, shade) {
 function bookScreenHTML(screen) {
   var b = bookOf(screen);
   if (b.people) return thPeopleScreenHTML(b);
+  if (b.rch) return rchScreenHTML(b);
   var c = bookCur(b), n = bookItems(b).length;
   // פריט אחד (תהלים פרק כ׳) — בלי בורר ובלי «הקודם» ו«הבא»
   if (n === 1) return readBarHTML(screen, b.title, esc(bookLabel(b, c)), true) +
@@ -77,6 +78,7 @@ function bookMount(screen) {
   var b = bookOf(screen), now = sQ('#now-body');
   if (!now) return;
   if (b.people) { thPeopleMount(b, now); return; }
+  if (b.rch) { rchMount(now); return; }
   var it = bookItems(b)[+now.dataset.id], pages = el('div', 'pages');
   // יום שאין לו עמודים (ספר המצוות — עד שתיכנס סריקת הספר המלא) — הודעה במקום עמוד ריק
   if (!(it.segs || []).length) { now.appendChild(el('p', 'th-none', MSG_SHM_NONE)); return; }
@@ -218,6 +220,71 @@ function thPeopleMount(b, now) {
   if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
 }
 
+// ── תהלים — ראש חודש ──
+// מנהג עתיק (אגרות קודש אדמו״ר מוהריי״צ ח״ה, א׳שלט — י״ח טבת תש״א): בכל ראש חודש — פסוק אחד עם פרש״י מהפרק שמספרו כמספר
+// שנות חייו; פרק שפסוקיו רבים — שנים או יותר, ופרק שפסוקיו מעטים — כופלים שיעלה כמספר חדשי השנה.
+// השנה — מיום ההולדת העברי ועד הבא, וראשי החודשים שבה ממוספרים מהראשון שאחריו (ראש חודש שחל ביום ההולדת — הראשון);
+// פרק קצר — חוזרים עליו כולו לפי הסדר, ופרק ארוך — הפסוקים מתחלקים שווה בשווה על ראשי החודשים, והעודף בראשונים.
+// כך גם בפסוקים שפורסמו לפרק של הרבי: ר״ח טבת תשפ״ה — קכג (ארבעה פסוקים), החודש התשיעי — פסוק א׳; ר״ח שבט תשפ״ו — קכד, העשירי — ב׳.
+// העמודים — הפרק כולו ממקראות גדולות (תנ״ך), עם רש״י; ומי שבפרקים האישיים בפרק קבוע — אינו כאן: אין לו יום הולדת למנות ממנו.
+function rchDay(now) {
+  var d = thHebNow(now), t = hebDate(d);
+  if (!t.ok) return null;
+  // ל׳ בחודש — כבר ראש חודש של הבא
+  var r = t.day === 30 ? new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 12) : hebToGreg(t.year, t.monthIndex, 1);
+  var h = r && hebDate(r);
+  return h && h.ok ? { r: r, hy: h.year, name: h.monthName } : null;
+}
+function rchBirthday(p, hy) { var mi = thMonthIndex(p.hm, hy); return mi >= 0 ? hebToGreg(hy, mi, p.hd) : null; }
+function rchOf(p, day) {
+  var b0 = rchBirthday(p, day.hy);
+  if (!b0) return null;
+  var y0 = b0 > day.r ? day.hy - 1 : day.hy, from = rchBirthday(p, y0), to = rchBirthday(p, y0 + 1), ch = thChapterOf(p, day.r);
+  if (!from || !to || !ch) return null;
+  var k = 0, m = 0;
+  [y0, y0 + 1].forEach(function (hy) {
+    hebMonthNames(hy).forEach(function (n, mi) {
+      var g = hebToGreg(hy, mi, 1);
+      if (!g || g < from || g >= to) return;
+      m++;
+      if (g <= day.r) k = m;
+    });
+  });
+  var v = TH_VERSES[ch - 1], first, n;
+  if (v <= m) { first = (k - 1) % v + 1; n = 1; }
+  else { var base = Math.floor(v / m), extra = v % m; first = (k - 1) * base + Math.min(k - 1, extra) + 1; n = base + (k <= extra ? 1 : 0); }
+  return { p: p, ch: ch, k: k, m: m, first: first, n: n };
+}
+function rchEntries() {
+  var day = rchDay();
+  if (!day) return { day: null, es: [] };
+  return { day: day, es: thPeople().filter(function (p) { return p.t !== 'fix'; }).map(function (p) { return rchOf(p, day); }).filter(Boolean) };
+}
+function rchVerses(e) {
+  return e.n === 1 ? MSG_RCH_V1 + hebGematria(e.first) : MSG_RCH_VN + hebGematria(e.first) + '–' + hebGematria(e.first + e.n - 1);
+}
+function rchCur() { return sPick(bookKey(BOOKS.thr), Math.max(1, rchEntries().es.length)); }
+function rchScreenHTML(b) {
+  var day = rchDay();
+  return readBarHTML('bk-' + b.k, b.title, esc(day ? MSG_RCH + day.name : b.label)) +
+    '<div class="lesson read" id="now-body" data-id="' + rchCur() + '" data-act="read-toggle"></div>';
+}
+function rchMount(now) {
+  var x = rchEntries(), pages = el('div', 'pages'), to = null, tanach = BOOKS.tanach.groups.filter(function (g) { return g[0] === 'תהלים'; })[0][1];
+  if (!x.es.length) { now.appendChild(el('p', 'th-none', MSG_RCH_NONE)); return; }
+  x.es.forEach(function (e, i) {
+    var hd = el('div', 'sect');
+    hd.appendChild(el('h3', null, thEntryLabel(e)));
+    hd.appendChild(el('p', 'rch-v', MSG_RCH + x.day.name + ' — ' + rchVerses(e)));
+    hd.appendChild(el('span', null, MSG_RCH_OF.replace('{k}', e.k).replace('{m}', e.m)));
+    pages.appendChild(hd);
+    if (i === +now.dataset.id) to = hd;
+    segSheets(tanach[e.ch - 1][1], false).forEach(function (f) { pages.appendChild(f); });
+  });
+  now.appendChild(pages);
+  if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
+}
+
 // הגדרת האנשים — גיליון: שורה לכל אדם עם ידית גרירה — שם, ותאריך לידה עברי בשלוש בחירות; שורה להוספה בתחתית.
 function thOpts(vals, labs, cur) {
   return vals.map(function (v, i) { return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? ' selected' : '') + '>' + esc(labs[i]) + '</option>'; }).join('');
@@ -341,6 +408,17 @@ function bookPickers() {
         groups: function () {
         return [{ title: b.title, items: thEntries().map(function (e, i) {
           return { i: i, num: hebGematria(e.ch, ''), name: (e.p.n || (e.p.t === 'fix' ? MSG_TH_KIND_FIX : MSG_TH_KIND_BD)) };
+        }) }];
+      } };
+      return;
+    }
+    if (b.rch) {
+      out['bk-' + k] = { key: bookKey(b), cur: rchCur, title: MSG_TH_PICK,
+        foot: function () { return '<button class="btn ghost" data-act="th-people-open">' + esc(MSG_TH_PEOPLE_OPEN) + '</button>'; },
+        groups: function () {
+        var x = rchEntries();
+        return [{ title: b.title + (x.day ? ' ' + x.day.name : ''), items: x.es.map(function (e, i) {
+          return { i: i, num: hebGematria(e.ch, ''), name: (e.p.n ? e.p.n + ' · ' : '') + rchVerses(e) };
         }) }];
       } };
       return;

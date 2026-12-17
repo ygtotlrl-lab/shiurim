@@ -314,6 +314,7 @@ body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-i
 .read .pages .leaf{box-shadow:none;border-radius:0;width:auto;max-width:100%;flex:none;
   height:min(100%, calc(min(100vw, var(--col)) / var(--ratio,0.8)));aspect-ratio:var(--ratio,0.8)}
 .read .pages .sect{flex-direction:column;align-items:center;justify-content:center;text-align:center;border:0;padding:var(--sp-6)}
+.read .pages .sect .rch-v{margin:0;font-family:var(--f-display);font-weight:700;font-size:var(--fs-4);color:var(--text)}
 .read .pages .pg-end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5)}
 .read .pages .pg-end .read-end{padding:0 var(--sp-6)}
 /* הרצועה ברוחב המסך כולו, גם כשהעמודה צרה ממנו — העלה בגודלו נשאר ברוחב העמודה ובמרכז, והעמוד המוגדל מתפשט עד קצות המסך, בלי שוליים שמסתירים אותו.
