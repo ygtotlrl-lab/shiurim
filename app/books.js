@@ -8,7 +8,7 @@ import { MSG_TH_ALL, MSG_TH_PEOPLE_TITLE, MSG_TH_PEOPLE_ADD, MSG_TH_PEOPLE_NAME,
 import { tehillimAddThirty } from './calendar.js';
 import { el, readBarHTML, sPick, sPickRawAny, sPickSet, sQ, scanSheet, ttSheets, topSecHTML } from './domain.js';
 import { icon } from './icons.js';
-import { BOOKS, BOOK_SCAN, SCAN, TH_CHAPTERS, TH_RCH, TH_VERSES } from './data.js';
+import { BOOKS, BOOK_SCAN, SCAN, TH_CHAPTERS, TH_VERSES } from './data.js';
 
 // ── מרשם ──
 function bookOf(screen) { var k = String(screen || '').replace(/^bk-/, ''); return BOOKS[k] || null; }
@@ -226,7 +226,7 @@ function thPeopleMount(b, now) {
 // השנה — מיום ההולדת העברי ועד הבא, וראשי החודשים שבה ממוספרים מהראשון שאחריו (ראש חודש שחל ביום ההולדת — הראשון);
 // פרק קצר — חוזרים עליו כולו לפי הסדר, ופרק ארוך — הפסוקים מתחלקים שווה בשווה על ראשי החודשים, והעודף בראשונים.
 // כך גם בפסוקים שפורסמו לפרק של הרבי: ר״ח טבת תשפ״ה — קכג (ארבעה פסוקים), החודש התשיעי — פסוק א׳; ר״ח שבט תשפ״ו — קכד, העשירי — ב׳.
-// העמודים — הפרק כולו ממקראות גדולות (תנ״ך), עם רש״י וכל המפרשים, ומה שאינו מהפרק מולבן; הפסוקים של החודש — בכותרת; ומי שבפרקים האישיים בפרק קבוע — אינו כאן: אין לו יום הולדת למנות ממנו.
+// העמודים — הפרק כולו ממקראות גדולות (תנ״ך), עם רש״י וכל המפרשים, שלמים; הפסוקים של החודש — בכותרת; ומי שבפרקים האישיים בפרק קבוע — אינו כאן: אין לו יום הולדת למנות ממנו.
 function rchDay(now) {
   var d = thHebNow(now), t = hebDate(d);
   if (!t.ok) return null;
@@ -255,35 +255,6 @@ function rchOf(p, day) {
   else { var base = Math.floor(v / m), extra = v % m; first = (k - 1) * base + Math.min(k - 1, extra) + 1; n = base + (k <= extra ? 1 : 0); }
   return { p: p, ch: ch, k: k, m: m, first: first, n: n };
 }
-// העמודים של הפרק — מהמפה (TH_RCH): העמודים שהפרק באמת עליהם, וכל מה שאינו מהפרק — הפסוקים, התרגום וכל המפרשים עליו — מולבן;
-// פרק שלא מופה — העמודים שבתנ״ך, שלמים. ההלבנה — המשלים של המלבנים: רצועות לפי קצות המלבנים, ובכל רצועה — הפערים שביניהם.
-function rchWhite(keeps) {
-  var ys = [0, 100];
-  keeps.forEach(function (k) { ys.push(k[0], k[1]); });
-  ys = ys.filter(function (y, i, a) { return a.indexOf(y) === i; }).sort(function (a, b) { return a - b; });
-  var out = [];
-  for (var i = 0; i + 1 < ys.length; i++) {
-    var y0 = ys[i], y1 = ys[i + 1], x = 0;
-    keeps.filter(function (k) { return k[0] <= y0 && k[1] >= y1; }).map(function (k) { return [k[2], k[2] + k[3]]; })
-      .sort(function (a, b) { return a[0] - b[0]; })
-      .forEach(function (iv) { if (iv[0] > x) out.push([y0, y1, x, iv[0] - x]); x = Math.max(x, iv[1]); });
-    if (x < 100) out.push([y0, y1, x, 100 - x]);
-  }
-  // רצועות סמוכות באותו רוחב — מלבן אחד
-  return out.reduce(function (acc, r) {
-    var p = acc.filter(function (q) { return q[1] === r[0] && q[2] === r[2] && q[3] === r[3]; })[0];
-    if (p) p[1] = r[1]; else acc.push(r);
-    return acc;
-  }, []);
-}
-function rchSheets(ch, segs) {
-  var map = TH_RCH[ch];
-  if (!map) return segSheets(segs, false);
-  return map.pages.map(function (pg) {
-    var keep = map.keep.filter(function (r) { return r[0] === pg[0] && r[1] === pg[1]; }).map(function (r) { return r[2]; });
-    return scanSheet(pg[0] + '/' + pg[1] + '.png', bookRatio(pg[0], pg[1]), rchWhite(keep), false);
-  });
-}
 function rchEntries() {
   var day = rchDay();
   if (!day) return { day: null, es: [] };
@@ -308,7 +279,7 @@ function rchMount(now) {
     hd.appendChild(el('span', null, MSG_RCH_OF.replace('{k}', e.k).replace('{m}', e.m)));
     pages.appendChild(hd);
     if (i === +now.dataset.id) to = hd;
-    rchSheets(e.ch, tanach[e.ch - 1][1]).forEach(function (f) { pages.appendChild(f); });
+    segSheets(tanach[e.ch - 1][1], false).forEach(function (f) { pages.appendChild(f); });
   });
   now.appendChild(pages);
   if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
