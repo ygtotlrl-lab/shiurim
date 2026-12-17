@@ -226,7 +226,7 @@ function thPeopleMount(b, now) {
 // השנה — מיום ההולדת העברי ועד הבא, וראשי החודשים שבה ממוספרים מהראשון שאחריו (ראש חודש שחל ביום ההולדת — הראשון);
 // פרק קצר — חוזרים עליו כולו לפי הסדר, ופרק ארוך — הפסוקים מתחלקים שווה בשווה על ראשי החודשים, והעודף בראשונים.
 // כך גם בפסוקים שפורסמו לפרק של הרבי: ר״ח טבת תשפ״ה — קכג (ארבעה פסוקים), החודש התשיעי — פסוק א׳; ר״ח שבט תשפ״ו — קכד, העשירי — ב׳.
-// העמודים — הפרק כולו ממקראות גדולות (תנ״ך), עם רש״י; ומי שבפרקים האישיים בפרק קבוע — אינו כאן: אין לו יום הולדת למנות ממנו.
+// העמודים — הפרק כולו ממקראות גדולות (תנ״ך), עם רש״י וכל המפרשים, ומה שאינו מהפרק מולבן; הפסוקים של החודש — בכותרת; ומי שבפרקים האישיים בפרק קבוע — אינו כאן: אין לו יום הולדת למנות ממנו.
 function rchDay(now) {
   var d = thHebNow(now), t = hebDate(d);
   if (!t.ok) return null;
@@ -255,9 +255,9 @@ function rchOf(p, day) {
   else { var base = Math.floor(v / m), extra = v % m; first = (k - 1) * base + Math.min(k - 1, extra) + 1; n = base + (k <= extra ? 1 : 0); }
   return { p: p, ch: ch, k: k, m: m, first: first, n: n };
 }
-// העמודים של הפרק — בעמוד שמופה (TH_RCH) כל מה שאינו מהפסוקים של החודש מוצלל, ועמוד שאין בו מהם — יורד;
-// עמוד שלא מופה — שלם. ההצללה — המשלים של המלבנים: רצועות לפי קצות המלבנים, ובכל רצועה — הפערים שביניהם.
-function rchShade(keeps) {
+// העמודים של הפרק — מהמפה (TH_RCH): העמודים שהפרק באמת עליהם, וכל מה שאינו מהפרק — הפסוקים, התרגום וכל המפרשים עליו — מולבן;
+// פרק שלא מופה — העמודים שבתנ״ך, שלמים. ההלבנה — המשלים של המלבנים: רצועות לפי קצות המלבנים, ובכל רצועה — הפערים שביניהם.
+function rchWhite(keeps) {
   var ys = [0, 100];
   keeps.forEach(function (k) { ys.push(k[0], k[1]); });
   ys = ys.filter(function (y, i, a) { return a.indexOf(y) === i; }).sort(function (a, b) { return a - b; });
@@ -276,21 +276,13 @@ function rchShade(keeps) {
     return acc;
   }, []);
 }
-function rchSheets(e, segs) {
-  var map = TH_RCH[e.ch];
+function rchSheets(ch, segs) {
+  var map = TH_RCH[ch];
   if (!map) return segSheets(segs, false);
-  var keep = {}, out = [];
-  map.v.slice(e.first - 1, e.first - 1 + e.n).forEach(function (rs) {
-    rs.forEach(function (r) { var k = r[0] + '/' + r[1]; (keep[k] = keep[k] || []).push(r.slice(2)); });
+  return map.pages.map(function (pg) {
+    var keep = map.keep.filter(function (r) { return r[0] === pg[0] && r[1] === pg[1]; }).map(function (r) { return r.slice(2); });
+    return scanSheet(pg[0] + '/' + pg[1] + '.png', bookRatio(pg[0], pg[1]), rchWhite(keep), false);
   });
-  segs.forEach(function (s) {
-    for (var p = s[1]; p <= (typeof s[2] === 'number' ? s[2] : s[1]); p++) {
-      var k = s[0] + '/' + p, mapped = map.pages.indexOf(k) >= 0;
-      if (mapped && !keep[k]) continue;
-      out.push(scanSheet(k + '.png', bookRatio(s[0], p), mapped ? rchShade(keep[k]) : null, true));
-    }
-  });
-  return out;
 }
 function rchEntries() {
   var day = rchDay();
@@ -316,7 +308,7 @@ function rchMount(now) {
     hd.appendChild(el('span', null, MSG_RCH_OF.replace('{k}', e.k).replace('{m}', e.m)));
     pages.appendChild(hd);
     if (i === +now.dataset.id) to = hd;
-    rchSheets(e, tanach[e.ch - 1][1]).forEach(function (f) { pages.appendChild(f); });
+    rchSheets(e.ch, tanach[e.ch - 1][1]).forEach(function (f) { pages.appendChild(f); });
   });
   now.appendChild(pages);
   if (to && to !== pages.firstChild) requestAnimationFrame(function () { to.scrollIntoView({ block: 'nearest', inline: 'start' }); });
