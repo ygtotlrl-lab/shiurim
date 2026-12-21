@@ -13,7 +13,7 @@ import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { lessonMark, DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
 import { SOUND_KEY, soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
@@ -173,6 +173,7 @@ function sRender() {
     view.shown[view.screen] = cur;
     document.body.dataset.pgkey = home ? '' : view.screen + '|' + cur;
     pageRestore();
+    if (!home && view.screen !== 'settings') lessonMark(view.screen, document.body.dataset.pgkey);
   }
   document.body.classList.toggle('reading', !home);
   document.body.classList.toggle('shelf', home);
@@ -320,8 +321,10 @@ var DOM_ACTIONS = {
   'lesson-pick': function (el) { lessonPickOpen(el.dataset.id); },
   // ספר במדף — יוצא מהמדף; לשיעור בעל חלקים נפתח הגיליון, ובחירת החלק ממשיכה את הפתיחה.
   'shelf-open': function (el) {
+    var to = el.dataset.screen;
     shelfOpen(el, function (l) {
-      if (l.subs) { lessonPickOpen(l.k); shelfWatch(); } else shelfIn(function () { go(l.screen); });
+      if (to) shelfIn(function () { go(to); });
+      else if (l.subs) { lessonPickOpen(l.k); shelfWatch(); } else shelfIn(function () { go(l.screen); });
     });
   },
   'lesson-go': function (el) { var id = el.dataset.id, held = shelfHeld(); closeModal(); chartClose(); if (held) shelfIn(function () { go(id); }); else go(id); },
