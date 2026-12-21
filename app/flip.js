@@ -10,7 +10,7 @@ import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
-var FLIP_SIDE = 0.3, FLIP_MS = 480, FLIP_STILL = 6, FLIP_EASE = 0.35;
+var FLIP_SIDE = 0.3, FLIP_MS = 480;
 
 function flipSound() { soundPlay(FLIP_FILE); }
 
@@ -45,31 +45,40 @@ function foldStart(box, cur, to, dir, yRel) {
   _busy = true;
   var ov = _el('read flip-ov', document.body);
   ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
-  var front = _el('pages', ov), copy = page.cloneNode(true); copy.style.transform = ''; front.appendChild(copy);
-  var reveal = _el('flip-clip', ov), rsh = _el('flip-band', reveal);
-  var back = _el('flip-back', ov), through = _el('pages flip-through', back), bsh = _el('flip-band', back);
+  var W = r.width, H = r.height, D = 2 * Math.hypot(W, H);
+  var hFront = _half(ov, W, H, D), hReveal = _half(ov, W, H, D), hBack = _half(ov, W, H, D);
+  var front = _el('pages', hFront.inner), copy = page.cloneNode(true); copy.style.transform = ''; front.appendChild(copy);
+  var reveal = _el('flip-clip', hReveal.inner), rsh = _el('flip-band', reveal);
+  var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band', back);
   var copy2 = page.cloneNode(true); copy2.style.transform = ''; through.appendChild(copy2);
-  back.style.width = r.width + 'px'; back.style.height = r.height + 'px';
+  back.style.width = W + 'px'; back.style.height = H + 'px';
   box.scrollLeft = -to * box.clientWidth;
-  var W = r.width, H = r.height;
   var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, front: front, reveal: reveal, rsh: rsh, back: back, bsh: bsh,
+    hFront: hFront, hReveal: hReveal, hBack: hBack, D: D,
     W: W, H: H, C: { x: 0, y: yRel < 0.5 ? 0 : H }, t: 0 };
   f.P = { x: f.C.x, y: f.C.y };
   curlSet(f, f.P);
   return f;
 }
-function _real(f, p) { return f.dir > 0 ? p : { x: f.W - p.x, y: p.y }; }
-function _poly(pts) { return pts.length < 3 ? 'polygon(0 0,0 0,0 0)' : 'polygon(' + pts.map(function (p) { return p.x.toFixed(1) + 'px ' + p.y.toFixed(1) + 'px'; }).join(',') + ')'; }
-// חיתוך מלבן העמוד בחצי-מישור: side(p) > 0 — צד הפינה
-function _clip(f, side, keep) {
-  var R = [{ x: 0, y: 0 }, { x: f.W, y: 0 }, { x: f.W, y: f.H }, { x: 0, y: f.H }], out = [];
-  for (var i = 0; i < 4; i++) {
-    var a = R[i], b = R[(i + 1) % 4], sa = side(a) * keep, sb = side(b) * keep;
-    if (sa >= 0) out.push(a);
-    if ((sa >= 0) !== (sb >= 0)) { var k = sa / (sa - sb); out.push({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }); }
-  }
-  return out;
+// חצי-מישור בטרנספורם בלבד, בלי clip-path: מיכל ענק עם overflow:hidden, שקצהו על קו הקיפול ומסובב לכיוון הצד הנשמר,
+// ובתוכו המיכל ההפוך שמחזיר את התוכן למקומו. קיפול שזז משנה רק טרנספורם — בלי ציור מחדש של העמוד בכל פריים,
+// שבאנדרואיד השאיר פריים בלי הדף (הבהוב של העמוד החדש כשהאצבע נחה).
+function _half(parent, W, H, D) {
+  var outer = _el('flip-hp', parent), inner = _el('flip-hpi', outer);
+  outer.style.width = outer.style.height = 2 * D + 'px';
+  inner.style.width = W + 'px'; inner.style.height = H + 'px';
+  return { outer: outer, inner: inner };
 }
+function _halfSet(h, M, k, D) {
+  var a = Math.atan2(k.y, k.x);
+  h.outer.style.transform = 'translate(' + M.x.toFixed(2) + 'px,' + M.y.toFixed(2) + 'px) rotate(' + a.toFixed(5) + 'rad) translate(0,' + (-D) + 'px)';
+  h.inner.style.transform = 'translate(0,' + D + 'px) rotate(' + (-a).toFixed(5) + 'rad) translate(' + (-M.x).toFixed(2) + 'px,' + (-M.y).toFixed(2) + 'px)';
+}
+function _halfAll(h, D) {
+  h.outer.style.transform = 'translate(' + (-D) + 'px,' + (-D) + 'px)';
+  h.inner.style.transform = 'translate(' + D + 'px,' + D + 'px)';
+}
+function _real(f, p) { return f.dir > 0 ? p : { x: f.W - p.x, y: p.y }; }
 // רצועת הצללה: קו האפס על קו הקיפול, והצבעים לאורך הנורמל n (לכיוון הפינה)
 function _band(el, M, n, D, stops) {
   el.style.left = (M.x - D) + 'px'; el.style.top = (M.y - D) + 'px'; el.style.width = el.style.height = 2 * D + 'px';
@@ -85,13 +94,12 @@ function curlSet(f, P) {
   });
   f.P = P; f.t = Math.max(0, Math.min(1, (P.x - C.x) / (2 * W)));
   var L = Math.hypot(C.x - P.x, C.y - P.y) / 2;
-  if (L < 0.5) { f.front.style.clipPath = ''; f.reveal.style.clipPath = f.back.style.clipPath = _poly([]); return; }
+  if (L < 0.5) { _halfAll(f.hFront, f.D); f.hReveal.outer.hidden = f.hBack.outer.hidden = true; return; }
+  f.hReveal.outer.hidden = f.hBack.outer.hidden = false;
   var nN = { x: (C.x - P.x) / (2 * L), y: (C.y - P.y) / (2 * L) }, MN = { x: (C.x + P.x) / 2, y: (C.y + P.y) / 2 };
-  var M = _real(f, MN), n = f.dir > 0 ? nN : { x: -nN.x, y: nN.y };
-  var side = function (p) { return (p.x - M.x) * n.x + (p.y - M.y) * n.y; };
-  var flap = _poly(_clip(f, side, 1));
-  f.front.style.clipPath = _poly(_clip(f, side, -1));
-  f.reveal.style.clipPath = flap; f.back.style.clipPath = flap;
+  var M = _real(f, MN), n = f.dir > 0 ? nN : { x: -nN.x, y: nN.y }, nb = { x: -n.x, y: -n.y };
+  // העמוד שלא התקפל — בצד שמול הפינה; העמוד החדש שנחשף — בצד הפינה; וגב הדף, אחרי השיקוף — שוב בצד שמול הפינה
+  _halfSet(f.hFront, M, nb, f.D); _halfSet(f.hReveal, M, n, f.D); _halfSet(f.hBack, M, nb, f.D);
   // גב הדף — שיקוף העמוד סביב קו הקיפול
   var u = { x: -n.y, y: n.x }, a = u.x * u.x - u.y * u.y, b = 2 * u.x * u.y, d = -a;
   f.back.style.transform = 'matrix(' + [a, b, b, d, M.x - (a * M.x + b * M.y), M.y - (b * M.x + d * M.y)].map(function (v) { return v.toFixed(4); }).join(',') + ')';
@@ -146,24 +154,11 @@ function _touchMove(e) {
     if (!d.f) { d.dead = true; return; }
   }
   if (e.cancelable) e.preventDefault();
-  // אצבע שעומדת במקום אינה עומדת לגמרי — רעד של פיקסלים, ובציר האופקי מוכפל פי 2.2. תזוזת אצבע קטנה מסף — אינה מזיזה את הדף,
-  // והדף נע אל נקודת האצבע בהחלקה, פעם בפריים, ולא בכל אירוע מגע — כך הוא יציב כשהאצבע נחה, ורך כשהיא זזה.
-  if (d.fx !== undefined && Math.hypot(t.clientX - d.fx, t.clientY - d.fy) < FLIP_STILL) return;
-  d.fx = t.clientX; d.fy = t.clientY;
-  d.tg = { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy };
-  if (!d.raf) d.raf = requestAnimationFrame(function step() {
-    if (drag !== d || !d.f) { d.raf = 0; return; }
-    var P = d.f.P, q = { x: P.x + (d.tg.x - P.x) * FLIP_EASE, y: P.y + (d.tg.y - P.y) * FLIP_EASE };
-    if (Math.hypot(d.tg.x - q.x, d.tg.y - q.y) < 0.5) q = d.tg;
-    var was = d.f.P;
-    curlSet(d.f, q);
-    d.raf = Math.hypot(d.f.P.x - was.x, d.f.P.y - was.y) > 0.2 ? requestAnimationFrame(step) : 0;
-  });
+  curlSet(d.f, { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy });
 }
 function _touchEnd() {
   var d = drag; drag = null;
   if (!d || !d.f) return;
-  if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
   var v = d.f.t / Math.max(1, Date.now() - d.t0) * 1000;
   foldEnd(d.f, d.f.t > 0.25 || v > 1.2);
 }

@@ -304,6 +304,8 @@ body[data-scr="home"] .bb-it[data-act="go-home"],body[data-scr="settings"] .bb-i
 .flip-ov{position:fixed;z-index:var(--z-2);pointer-events:none;overflow:hidden}
 .flip-ov .pages{position:absolute;inset:0;width:100% !important;margin:0 !important;height:100% !important;overflow:hidden}
 .flip-ov .pages>*{background:var(--leaf);will-change:transform}
+.flip-ov .flip-hp{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;contain:strict}
+.flip-ov .flip-hpi{position:absolute;left:0;top:0;transform-origin:0 0;contain:strict}
 .flip-ov .flip-clip{position:absolute;inset:0;overflow:hidden}
 .flip-ov .flip-band{position:absolute;pointer-events:none}
 .flip-ov .flip-back{position:absolute;left:0;top:0;transform-origin:0 0;background:var(--leaf);overflow:hidden}
