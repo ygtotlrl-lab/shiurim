@@ -169,6 +169,7 @@ var LESSONS = [
   ] },
   { k: 'rambam', lab: MSG_RAMBAM, subs: [
     { k: 'rambam-mt', lab: 'משנה תורה', screen: 'rambam' },
+    { k: 'rambam-1', lab: 'פרק אחד', screen: 'bk-r1' },
     { k: 'rambam-shm', lab: 'ספר המצוות', screen: 'bk-shm' }
   ] },
   { k: 'hayom-yom', lab: MSG_HAYOM_YOM, screen: 'hayom' },

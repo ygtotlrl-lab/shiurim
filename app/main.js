@@ -22,7 +22,7 @@ import { minhagFill, shnayimMount, shnayimScreenHTML, specialFill, specialPick }
 import { hayomMount, hayomScreenHTML } from './screens/hayom.js';
 import { tanyaMount, tanyaScreenHTML } from './screens/tanya.js';
 import { icon } from './icons.js';
-import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from './calendar.js';
+import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from './calendar.js';
 import { bookCur, bookMount, bookOf, bookPickers, bookScreenHTML, rchCur, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave } from './books.js';
 import { BOOKS } from './data.js';
 
@@ -235,6 +235,8 @@ var AUTO = {
   'bk-sid': function () { return ['bk_sid', 0]; },
   // ספר המצוות — מחזור של 339 ימים שרץ עם שלושת הפרקים, מאותו יום (כ״ז ניסן תשמ״ד)
   'bk-shm': function () { return ['bk_shm', todayRambam()]; },
+  // פרק אחד — מחזור של 1017 ימים, מאותו יום
+  'bk-r1': function () { return ['bk_r1', todayRambam1()]; },
   'bk-chassidus': function () { var i = bkIndexByGroup('chassidus', PARSHIOT[weekParasha()[0]]); return i === null ? null : ['bk_chassidus', i]; }
 };
 function autoPick(screen) {

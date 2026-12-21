@@ -99,6 +99,8 @@ function todayTanyaWeek(d) { d = noon(d || new Date()); var w = weekParasha(d); 
 // רמב״ם, שלושה פרקים ליום — המחזור התחיל בכ״ז ניסן תשמ״ד (29.4.1984), ו-339 שיעורים בכל מחזור.
 var RAMBAM_START = new Date(1984, 3, 29, 12);
 function todayRambam(d) { return ((Math.round((noon(d || new Date()) - RAMBAM_START) / DAY) % 339) + 339) % 339; }
+// רמב״ם, פרק אחד ליום — מאותו יום, ו-1017 ימים בכל מחזור.
+function todayRambam1(d) { return ((Math.round((noon(d || new Date()) - RAMBAM_START) / DAY) % 1017) + 1017) % 1017; }
 
 function tyMonthOf(h) {
   var n = h.monthName === 'מנחם אב' ? 'אב' : h.monthName;
@@ -152,5 +154,5 @@ function todayDow(d) { return noon(d || new Date()).getDay(); }
 // קריאת התורה — של השבת הקרובה, ובשבת עצמה (במנחה) — של השבוע הבא.
 function todayKria(d) { d = noon(d || new Date()); return parashaOf(d.getDay() === 6 ? addDays(d, 1) : d)[0]; }
 
-export { cycle, hayomAdarTwin, parashaOf, partnerOf, tehillimAddThirty, todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayShnayim, todayTanyaDay,
+export { cycle, hayomAdarTwin, parashaOf, partnerOf, tehillimAddThirty, todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayRambam1, todayShnayim, todayTanyaDay,
   todayTanyaWeek, todayTehillimDay, weekParasha };
