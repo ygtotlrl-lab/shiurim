@@ -250,7 +250,7 @@ var MSG_HOME_CONT = 'המשך מאיפה שעצרת', MSG_HOME_GO = 'להמשך'
 var HOME_ROWS = [
   ['תורה ותפילה', ['siddur', 'tehillim', 'chumash', 'tanach']],
   ['תורה שבעל פה', ['midrash', 'zohar', 'mishnayot', 'shas', 'ein-yaakov', 'rambam', 'shulchan-aruch']],
-  ['חסידות', ['chassidishe-parsha', 'tanya', 'hayom-yom', 'igrot', 'mafteach']]
+  ['חסידות', ['tanya', 'chassidishe-parsha', 'hayom-yom', 'igrot', 'mafteach']]
 ];
 var MSG_TH_ALL = 'כל הפרקים';
 var MSG_TH_PEOPLE_TITLE = 'פרקים אישיים';
