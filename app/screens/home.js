@@ -27,6 +27,24 @@ function spineHTML(l, cur) {
   var act = !cur ? 'shelf-open' : l.subs ? 'lesson-pick' : 'tab-go', id = !cur || l.subs ? l.k : l.screen;
   return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '></button>';
 }
+// המסך הראשי — הכריכה הקדמית של כל ספר, ארבעה בשורה, והשם הקצר מתחתיה; ובאפור ו«בקרוב» כשאין לספר תוכן.
+// שיעור עם מסך או עם חלקים יוצא מהכריכה, ואפליקציה אחרת או אתר — קישור. המדף בשדרות — בגיליון «החלפת ספר».
+function coverHTML(l) {
+  var t = '<img src="' + coverUrl(l, 'front') + '" alt="" decoding="async"><span>' + esc(l.lab) + '</span>';
+  if (!lessonOpen(l) && !l.url) return '<div class="cvr off" aria-disabled="true">' + t + '<small>' + esc(MSG_SOON) + '</small></div>';
+  if (l.app || l.url) return '<a class="cvr" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '">' + t + '</a>';
+  return '<button class="cvr" data-act="shelf-open" data-id="' + esc(l.k) + '">' + t + '</button>';
+}
+function coversHTML() {
+  return '<div class="cvrs">' + LESSONS.concat(LINKS).map(coverHTML).join('') + '</div>';
+}
+// המלבן שהספר עף ממנו — השדרה כולה, או הכריכה כפי שהיא מצוירת בתוך התמונה (object-fit: contain).
+function srcRect(el) {
+  var img = el.querySelector && el.querySelector('img'), r = (img || el).getBoundingClientRect();
+  if (!img || !img.naturalWidth) return boxOf(r);
+  var k = img.naturalWidth / img.naturalHeight, w = Math.min(r.width, r.height * k), h = w / k;
+  return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
+}
 // הכריכות הקדמיות נטענות מראש, ברקע, כדי שתהיינה מוכנות כשהספר עף מהמדף.
 var _coversWarm = false;
 function coversWarm() {
@@ -239,7 +257,7 @@ function keepWeb() {
 document.addEventListener('visibilitychange', keepWeb);
 
 function homeScreenHTML() {
-  return '<section class="shelf-pg"><header class="shelf-hd"><h1>' + esc(MSG_HOME_TITLE) + '</h1>' + todayHTML() + '</header>' + shelvesHTML() + '</section>';
+  return '<section class="shelf-pg"><header class="shelf-hd"><h1>' + esc(MSG_HOME_TITLE) + '</h1>' + todayHTML() + '</header>' + coversHTML() + '</section>';
 }
 
 // ── הספר יוצא מהמדף ──
@@ -296,7 +314,7 @@ function ovMake(l) {
 // השלבים — כל אחד הפוך לעצמו (back), כך שהחזרה היא אותה תנועה.
 // יציאה: מהשדרה אל המרכז, עם נטייה עדינה ב-75% מהדרך; הרקע מתכהה, ותמונת הכריכה עולה כשהספר עוד בדרך.
 function stFly(o, sp, back, f) {
-  var s = flip(boxOf(sp.getBoundingClientRect()), o.m), z = 'translate(0px,0px) scale(1,1)';
+  var s = flip(srcRect(sp), o.m), z = 'translate(0px,0px) scale(1,1)';
   var pos = back ? [{ transform: z }, { transform: s }] : [{ transform: s }, { transform: z }];
   var a = anim(o.box, pos, T_FLY, E_FLY);
   anim(o.rot, [{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(-10deg)', offset: back ? 0.25 : 0.75 }, { transform: 'perspective(900px) rotateY(0deg)' }], T_FLY, E_FLY);
@@ -395,7 +413,7 @@ function shelfWatch() {
 function shelfReturn(from) {
   if (!from || still()) return;
   var l = LESSONS.filter(function (x) { return lessonHas(x, from); })[0];
-  var sp = l && document.querySelector('.spine[data-id="' + l.k + '"]');
+  var sp = l && document.querySelector('.cvr[data-id="' + l.k + '"]');
   if (!l || !sp || !sp.animate) return;
   var o = ovMake(l);
   sp.classList.add('up', 'gone');

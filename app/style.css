@@ -101,14 +101,27 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
 
 
-/* מדף הספרים — שתי קומות, ובכל קומה תא שמנת רך ומדף דק בחום האייקון; השדרות — עור חום כהה, כולן באותו גובה ובאותו מבנה,
-   ופסי הזהב, אזור השם והסמל באותו גובה בכולן; ובד בהיר כשהספר «בקרוב». */
+/* המסך הראשי — הכריכות הקדמיות, ארבע בשורה, ממלאות את הגובה שבין הכותרת לתחתית בלי גלילה; והמדף בשתי קומות — בגיליון «החלפת ספר». */
 body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
 .shelf-pg{padding:var(--sp-7) 0 var(--sp-5);display:flex;flex-direction:column;
   height:calc(100dvh - var(--sp-6) - var(--readbar-h) - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px));min-height:420px}
 .shelf-hd{flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--sp-3);text-align:center}
 .shelf-hd h1{font-family:var(--f-display);font-weight:900;font-size:40px;line-height:1;color:var(--home-ink)}
 .shelf-date{font-size:var(--fs-3);color:var(--text-2);line-height:var(--lh-2)}
+.cvrs{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(4,minmax(0,1fr));gap:var(--sp-6) var(--sp-5);padding:clamp(24px,6dvh,56px) var(--sp-6) 0}
+.cvr{min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);border:0;margin:0;padding:0;background:none;
+  cursor:pointer;text-decoration:none;color:var(--home-ink);transform-origin:bottom center;transition:transform .13s ease-out}
+.cvr img{flex:1;min-height:0;width:100%;object-fit:contain;filter:drop-shadow(0 4px 7px rgba(60,35,15,.28))}
+/* השם — עד שתי שורות, בגובה קבוע בכולן, כדי שהכריכות יעמדו באותו גודל */
+.cvr span{flex:none;max-width:100%;height:2.4em;font-size:var(--fs-2);font-weight:500;line-height:1.2;text-align:center;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cvr:not(.off):active img{filter:drop-shadow(0 4px 7px rgba(60,35,15,.28)) brightness(1.08)}
+.cvr.up{transform:translateY(-6px)}
+.cvr.gone img{visibility:hidden}
+.cvr.off{cursor:default}
+.cvr.off img{filter:grayscale(1) brightness(.8)}
+.cvr small{flex:none;font-size:var(--fs-1);color:var(--text-3)}
 /* הקומות ממלאות את הגובה שבין הכותרת לתחתית — בלי גלילה; ובמסך גבוה הן נעצרות ומתמרכזות. */
 .shelves{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,4dvh,40px);padding-top:var(--sp-6)}
 .shelf-unit{flex:1;min-height:0;max-height:300px;display:flex;flex-direction:column}
@@ -171,9 +184,8 @@ body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
   .shelf-hd{gap:2px}
   .shelf-hd h1{font-size:24px}
   .shelf-date{font-size:11px}
-  .shelves:not(.in-sheet){gap:10px;padding-top:8px}
-  .shelves:not(.in-sheet) .shelf-unit{width:min(100%,252px);margin:0 auto}
-  .shelves:not(.in-sheet) .cubby{padding:6px 5px 0}
+  .cvrs{gap:6px 8px;padding-top:12px}
+  .cvr span{font-size:10px}
   .shelves .plank{height:4px}
   .shelf-dnd{padding-top:4px;font-size:10.5px}
   .dnd-sw{width:30px;height:17px}
