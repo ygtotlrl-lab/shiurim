@@ -1,12 +1,12 @@
 // app/screens/rambam.js — רמב״ם: שלושה פרקים ליום, לפי מורה השיעור
 import { esc } from '../../core/ui.js';
-import { MSG_MOREH, MSG_NEXT_LESSON, MSG_PREV_LESSON, MSG_RAMBAM, MSG_VIL_OPEN, MSG_VIL_TITLE } from '../constants.js';
+import { MSG_MOREH, MSG_NEXT_LESSON, MSG_PREV_LESSON, MSG_RAMBAM_3, MSG_VIL_OPEN, MSG_VIL_TITLE } from '../constants.js';
 import { el, rambamCur, rambamInto, rambamLabel, readBarHTML, scanInto, sQ, topSecHTML } from '../domain.js';
 import { RAMBAM_LESSONS, VILNA } from '../data.js';
 
 function rambamScreenHTML() {
   var c = rambamCur();
-  return readBarHTML('rambam', MSG_RAMBAM, esc(rambamLabel(c))) +
+  return readBarHTML('rambam', MSG_RAMBAM_3, esc(rambamLabel(c))) +
     topSecHTML('moreh', MSG_MOREH) + topSecHTML('vil', MSG_VIL_TITLE) +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +
     '<div class="read-end">' +

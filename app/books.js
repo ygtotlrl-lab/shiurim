@@ -38,7 +38,10 @@ function bookGroups(b) {
 
 function bookLabel(b, i) {
   var it = bookItems(b)[i];
-  return it ? (b.solo ? it.lab : it.g + ' · ' + it.lab) : '';
+  if (!it) return '';
+  // 'join' — פרק אחד: כמו שם השיעור בשלושה פרקים, «הל' שבועות פרק י».
+  if (b.join) return /^(פרק|חלק) /.test(it.lab) ? it.g + ' ' + it.lab : it.lab;
+  return b.solo ? it.lab : it.g + ' · ' + it.lab;
 }
 
 // ── העמודים ──
