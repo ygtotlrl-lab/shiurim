@@ -163,8 +163,33 @@ public abstract class ShellActivity extends Activity {
         // תמיד טוענים את האתר — גם כשהמערכת סגרה את האפליקציה ברקע ובנתה אותה מחדש: restoreState אינו משחזר
         // את התצוגה, והחזרה מהרקע הייתה נפתחת על מסך לבן. האתר עצמו זוכר את המסך ואת הבחירה.
         // קישור לכתובת האפליקציה מאפליקציה אחרת — נפתח בדף שלו.
+        // לחיצה על התראה — נפתח במקום שלה (?go=…, goTake בליבה).
         Uri link = getIntent().getData();
-        webView.loadUrl(link != null && link.toString().startsWith(appUrl()) ? link.toString() : appUrl());
+        String go = goOf(getIntent());
+        webView.loadUrl(go != null ? appUrl() + "?go=" + go
+            : link != null && link.toString().startsWith(appUrl()) ? link.toString() : appUrl());
+    }
+
+    // המקום שההתראה מובילה אליו (url = ?go=…) — רק בצורה שהשער מתיר; אחרת null
+    private static String goOf(Intent i) {
+        String u = i == null ? null : i.getStringExtra("url");
+        return u != null && u.matches("\\?go=[\\w:.-]{1,80}") ? u.substring(4) : null;
+    }
+
+    // האפליקציה כבר פתוחה (singleTask): לחיצה על התראה — המקום בדף הפתוח (window.shellGo), ובלעדיו טעינה במקום;
+    // וקישור לכתובת האפליקציה מאפליקציה אחרת — נפתח בדף שלו
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView == null) return;
+        final String go = goOf(intent);
+        Uri link = intent.getData();
+        if (go != null) {
+            webView.evaluateJavascript("window.shellGo ? (window.shellGo('" + go + "'), 1) : 0", new ValueCallback<String>() {
+                @Override public void onReceiveValue(String r) { if (!"1".equals(r)) webView.loadUrl(appUrl() + "?go=" + go); }
+            });
+        } else if (link != null && link.toString().startsWith(appUrl())) webView.loadUrl(link.toString());
     }
 
     private class ShellWebViewClient extends WebViewClient {
@@ -255,12 +280,15 @@ public abstract class ShellActivity extends Activity {
         }
     }
 
-    // מסך מלא (android.immersive) — בלי שורת המצב, ומשיכה מהקצה מגלה אותה לרגע · שורת הניווט נשארת, כדי שאפשר לצאת.
+    // מסך מלא (android.immersive) — בלי שורת המצב ובלי שורת הניווט; משיכה מהקצה העליון או התחתון מגלה אותן לרגע, והן נעלמות שוב מעצמן.
+    // התוכן פרוס תחתיהן (LAYOUT_*), כדי שהדף לא יקפוץ כשהן מופיעות ונעלמות.
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-            | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
     }
 
     // רץ רק בהפעלה קרה בלי רשת ובלי מטמון ה-SW — אחרי טעינה ראשונה ה-SW עונה אופליין.

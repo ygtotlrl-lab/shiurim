@@ -10,7 +10,7 @@ import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
-var FLIP_SIDE = 0.3, FLIP_MS = 480;
+var FLIP_SIDE = 0.3, FLIP_MS = 480, FLIP_STILL = 6, FLIP_EASE = 0.35;
 
 function flipSound() { soundPlay(FLIP_FILE); }
 
@@ -146,11 +146,24 @@ function _touchMove(e) {
     if (!d.f) { d.dead = true; return; }
   }
   if (e.cancelable) e.preventDefault();
-  curlSet(d.f, { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy });
+  // אצבע שעומדת במקום אינה עומדת לגמרי — רעד של פיקסלים, ובציר האופקי מוכפל פי 2.2. תזוזת אצבע קטנה מסף — אינה מזיזה את הדף,
+  // והדף נע אל נקודת האצבע בהחלקה, פעם בפריים, ולא בכל אירוע מגע — כך הוא יציב כשהאצבע נחה, ורך כשהיא זזה.
+  if (d.fx !== undefined && Math.hypot(t.clientX - d.fx, t.clientY - d.fy) < FLIP_STILL) return;
+  d.fx = t.clientX; d.fy = t.clientY;
+  d.tg = { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy };
+  if (!d.raf) d.raf = requestAnimationFrame(function step() {
+    if (drag !== d || !d.f) { d.raf = 0; return; }
+    var P = d.f.P, q = { x: P.x + (d.tg.x - P.x) * FLIP_EASE, y: P.y + (d.tg.y - P.y) * FLIP_EASE };
+    if (Math.hypot(d.tg.x - q.x, d.tg.y - q.y) < 0.5) q = d.tg;
+    var was = d.f.P;
+    curlSet(d.f, q);
+    d.raf = Math.hypot(d.f.P.x - was.x, d.f.P.y - was.y) > 0.2 ? requestAnimationFrame(step) : 0;
+  });
 }
 function _touchEnd() {
   var d = drag; drag = null;
   if (!d || !d.f) return;
+  if (d.raf) { cancelAnimationFrame(d.raf); d.raf = 0; }
   var v = d.f.t / Math.max(1, Date.now() - d.t0) * 1000;
   foldEnd(d.f, d.f.t > 0.25 || v > 1.2);
 }
