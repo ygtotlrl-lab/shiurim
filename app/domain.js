@@ -198,7 +198,7 @@ function tyHead() {
 }
 
 // ── תוויות ──
-function rambamLabel(i) { return hebGematria(i + 1, '') + '. ' + RAMBAM_LESSONS[i][0]; }
+function rambamLabel(i) { return RAMBAM_LESSONS[i][0]; }
 
 function tanyaChapName(c) { return c === 0 ? MSG_HAKDAMA : MSG_PEREK + hebGematria(c, ''); }
 
@@ -317,7 +317,7 @@ function rambamGroups() {
     var m = /^(הל' .+?) (פרק .+)$/.exec(x[0].split(' · ')[0]);
     var g = m ? m[1] : MSG_RAMBAM_OPENING;
     if (!last || last.title !== g) { last = { title: g, items: [] }; out.push(last); }
-    last.items.push({ i: i, num: hebGematria(i + 1, ''), name: m ? x[0].slice(m[1].length + 1) : x[0] });
+    last.items.push({ i: i, num: '', name: m ? x[0].slice(m[1].length + 1) : x[0] });
   });
   return out;
 }
