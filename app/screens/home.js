@@ -11,23 +11,29 @@ import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../soun
 // שתי קומות: בעליונה השיעורים הראשונים של LESSONS, ובתחתונה השאר ואחריהם הקישורים — הסדר מימין לשמאל.
 var TOP_N = 8;
 
-// שדרה לכל ספר — עור חום כהה, כולן באותו גובה ובאותו מבנה: פס זהב כפול · השם, מילה בשורה, באזור בגובה קבוע ובאמצעו ·
-// פס כפול · רווח · פס כפול · סמל — ספר עברי, השדרה מימין — בעיגול · פס כפול; ובד בהיר ו«בקרוב» כשאין לספר תוכן.
-// הרוחב — sp, והשם — sl (הקצר) או lab. שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
+// שדרה לכל ספר — תמונת השדרה של הכריכה (app/covers/<k>-spine.webp), כולן באותו גובה וביחס של התמונה; ובאפור ו«בקרוב» כשאין לספר תוכן.
+// שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
 // cur — המסך הפתוח, כשהמדף בגיליון «החלפת ספר»: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
+function coverUrl(l, part) { return 'app/covers/' + l.k + '-' + part + '.webp'; }
 function spineHTML(l, cur) {
-  var st = ' style="--w:' + l.sp + 'px"';
-  var t = '<span class="sp-b"></span><span class="sp-t">' + (l.sl || l.lab).split(' ').map(function (w) { return '<span>' + esc(w) + '</span>'; }).join('') + '</span><span class="sp-b"></span><span class="sp-gap"></span>';
+  var st = ' style="background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
   if (!lessonOpen(l) && !l.url) {
-    return '<div class="spine off" aria-disabled="true"' + st + '>' + t + '<span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
+    return '<div class="spine off" aria-disabled="true"' + st + '><span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
   var cls = 'spine' + (cur && lessonHas(l, cur) ? ' cur' : '');
-  t += '<span class="sp-b"></span><span class="sp-e"><i></i></span><span class="sp-b end"></span>';
   if (l.app || l.url) {
-    return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '>' + t + '</a>';
+    return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '></a>';
   }
   var act = !cur ? 'shelf-open' : l.subs ? 'lesson-pick' : 'tab-go', id = !cur || l.subs ? l.k : l.screen;
-  return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '>' + t + '</button>';
+  return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '></button>';
+}
+// הכריכות הקדמיות נטענות מראש, ברקע, כדי שתהיינה מוכנות כשהספר עף מהמדף.
+var _coversWarm = false;
+function coversWarm() {
+  if (_coversWarm) return;
+  _coversWarm = true;
+  var go = function () { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, 'front'); }); };
+  if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
 }
 
 function shelfHTML(list, cur) {
@@ -47,7 +53,6 @@ function lessonHas(l, screen) {
 }
 function booksPick(screen) {
   openModal(MSG_BOOKS_TITLE, shelvesHTML(screen || 'home'), '');
-  spFit();
 }
 
 // ── תרשים הספרים ──
@@ -171,21 +176,6 @@ document.addEventListener('touchend', function () {
   chartZoom(p.z < 1.05 ? 1 : p.z, p.fx, p.fy, p.mx, p.my);
 });
 
-// שם הספר על השדרה — מילה בשורה, לרוחב: הגופן קטן מגודל הבסיס (מה-CSS) עד שהמילה הארוכה נכנסת לרוחב השדרה
-// והשורות לגובה האזור, וכך גם במסך קטן. מתעדכן בשינוי גודל ואחרי טעינת הגופנים.
-var SP_MIN = 7;
-function spFit() {
-  document.querySelectorAll('.sp-t').forEach(function (t) {
-    t.style.fontSize = '';
-    var f = parseFloat(getComputedStyle(t).fontSize) || 15;
-    while (f > SP_MIN && (t.scrollWidth > t.clientWidth + 0.5 || t.scrollHeight > t.clientHeight + 0.5)) {
-      f -= 0.5;
-      t.style.fontSize = f + 'px';
-    }
-  });
-}
-addEventListener('resize', spFit);
-try { document.fonts.ready.then(spFit); } catch (e) {}
 
 // התאריך העברי של היום — מתחת לכותרת: היום בשבוע, התאריך והשנה.
 // התאריך הוא של היום האזרחי — אינו מתחלף בשקיעה.
@@ -291,29 +281,20 @@ function done(a, f) { a.onfinish = f; }
 
 // הכריכה — מסגרת כפולה בלחיצה, ארבעה עיטורי פינה בגוון הכריכה (אור וצל, כמו הטבעה), והשם בזהב בתווית שקועה.
 // העיטור מצויר לפינה השמאלית העליונה, ומשתקף לשאר.
-var ORN_D = ['M78 6H24Q10 6 10 20V78', 'M70 14H34Q18 14 18 30V70', 'M58 14q-8 10-18 6q-8-4-2-10q6-5 10 2', 'M18 58q10-8 6-18q-4-8-10-2q-5 6 2 10',
-  'M30 30q6-10 14-6q6 4 0 9q-5 3-7-2', 'M44 6q4-4 8 0', 'M6 44q-4 4 0 8'];
-var ORN = ['tr', 'tl', 'br', 'bl'];
-function ornHTML(c) {
-  var p = ORN_D.map(function (d) { return '<path d="' + d + '"/>'; }).join('') + '<circle cx="26" cy="26" r="3"/>';
-  return '<svg class="bk3-orn ' + c + '" viewBox="0 0 80 80" aria-hidden="true"><g class="o-sh" transform="translate(.9 .9)">' + p +
-    '</g><g class="o-hi" transform="translate(-.7 -.7)">' + p + '</g><g class="o-in">' + p + '</g></svg>';
-}
 function ovMake(l) {
   var ov = document.createElement('div'), m = midBox();
   ov.className = 'bk3';
   ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<div class="bk3-dim"></div><div class="bk3-in" style="left:' + m.l + 'px;top:' + m.t + 'px;width:' + m.w + 'px;height:' + m.h + 'px">' +
     '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover">' +
-    '<div class="bk3-lbl"><span class="bk3-fr"></span><span class="bk3-fr in"></span>' + ORN.map(ornHTML).join('') +
-    '<h2>' + esc(l.lab) + '</h2></div></div></div></div>';
+    '<div class="bk3-lbl" style="background-image:url(' + coverUrl(l, 'front') + ')"></div></div></div></div>';
   document.body.appendChild(ov);
   return { el: ov, m: m, dim: ov.querySelector('.bk3-dim'), box: ov.querySelector('.bk3-in'), rot: ov.querySelector('.bk3-rot'),
     shade: ov.querySelector('.bk3-shade'), cover: ov.querySelector('.bk3-cover'), lbl: ov.querySelector('.bk3-lbl') };
 }
 
 // השלבים — כל אחד הפוך לעצמו (back), כך שהחזרה היא אותה תנועה.
-// יציאה: מהשדרה אל המרכז, עם נטייה עדינה ב-75% מהדרך; הרקע מתכהה, והשם והמסגרת עולים כשהספר עוד בדרך.
+// יציאה: מהשדרה אל המרכז, עם נטייה עדינה ב-75% מהדרך; הרקע מתכהה, ותמונת הכריכה עולה כשהספר עוד בדרך.
 function stFly(o, sp, back, f) {
   var s = flip(boxOf(sp.getBoundingClientRect()), o.m), z = 'translate(0px,0px) scale(1,1)';
   var pos = back ? [{ transform: z }, { transform: s }] : [{ transform: s }, { transform: z }];
@@ -327,15 +308,12 @@ function stFly(o, sp, back, f) {
   }
   done(a, f);
 }
-// הכריכה נפתחת לימין (הציר בצד ימין) ונמוגה; השם והמסגרת נמוגים בהתחלה. ובסגירה — הפוך, והם עולים בסופה.
+// הכריכה, ועליה תמונת הכריכה, נפתחת לימין (הציר בצד ימין) ונמוגה; ובסגירה — הפוך.
 function stCover(o, back, f) {
   var kf = [{ transform: 'perspective(1100px) rotateY(0deg)', opacity: 1 }, { transform: 'perspective(1100px) rotateY(70deg)', opacity: 0.4, offset: 0.55 },
     { transform: 'perspective(1100px) rotateY(115deg)', opacity: 0 }];
   if (back) { kf = kf.slice().reverse(); kf[1] = { transform: kf[1].transform, opacity: kf[1].opacity, offset: 0.45 }; }
-  var a = anim(o.cover, kf, T_OPEN, E_OPEN);
-  if (back) anim(o.lbl, [{ opacity: 0 }, { opacity: 1 }], T_LBL_OUT, 'ease', T_OPEN - T_LBL_OUT);
-  else anim(o.lbl, [{ opacity: 1 }, { opacity: 0 }], T_LBL_OUT, 'ease');
-  done(a, f);
+  done(anim(o.cover, kf, T_OPEN, E_OPEN), f);
 }
 // הדף מתפרש עד כל המסך שמעל שורת הניווט — לבן ובלי צל; ובקיפול — חוזר לגודל הספר.
 function stFull(o, back, f) {
@@ -387,7 +365,7 @@ function shelfIn(go) {
   });
 }
 
-// הגיליון נסגר בלי בחירה — השם והמסגרת נמוגים, והספר עף בחזרה אל השדרה.
+// הגיליון נסגר בלי בחירה — תמונת הכריכה נמוגה, והספר עף בחזרה אל השדרה.
 function shelfBack() {
   var b = bk;
   if (!b || b.going) return;
@@ -412,7 +390,7 @@ function shelfWatch() {
   mo.observe(m, { attributes: true, attributeFilter: ['class'] });
 }
 
-// חזרה לבית משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת, השם והמסגרת עולים לרגע ונמוגים,
+// חזרה לבית משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת ותמונתה נמוגה,
 // והספר עף בחזרה אל השדרה; רק אחרי שנחת הוא יורד למקומו ונוטה שוב.
 function shelfReturn(from) {
   if (!from || still()) return;
@@ -424,6 +402,7 @@ function shelfReturn(from) {
   o.el.classList.add('open');
   anim(o.box, [{ transform: flip(fullBox(), o.m) }], 1);
   anim(o.cover, [{ transform: 'perspective(1100px) rotateY(115deg)', opacity: 0 }], 1);
+  anim(o.lbl, [{ opacity: 1 }], 1);
   anim(o.shade, [{ opacity: 0 }], 1);
   anim(o.dim, [{ opacity: 0 }, { opacity: DIM }], T_FULL, 'ease');
   stFull(o, true, function () {
@@ -439,4 +418,4 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, spFit, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
