@@ -45,27 +45,38 @@ function foldStart(box, cur, to, dir, yRel) {
   _busy = true;
   var ov = _el('read flip-ov', document.body);
   ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
-  var W = r.width, H = r.height, D = 2 * Math.hypot(W, H);
+  var W = r.width, H = r.height, D = Math.ceil(Math.hypot(W, H)) + 4;
   var hFront = _half(ov, W, H, D), hReveal = _half(ov, W, H, D), hBack = _half(ov, W, H, D);
-  var front = _el('pages', hFront.inner), copy = page.cloneNode(true); copy.style.transform = ''; front.appendChild(copy);
-  var reveal = _el('flip-clip', hReveal.inner), rsh = _el('flip-band', reveal);
-  var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band', back);
-  var copy2 = page.cloneNode(true); copy2.style.transform = ''; through.appendChild(copy2);
+  var front = _el('pages', hFront.inner), copy = _clone(page); front.appendChild(copy);
+  var reveal = _el('flip-clip', hReveal.inner), rsh = _el('flip-band flip-rsh', reveal);
+  var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band flip-bsh', back);
+  through.appendChild(_clone(page));
   back.style.width = W + 'px'; back.style.height = H + 'px';
-  box.scrollLeft = -to * box.clientWidth;
+  rsh.style.height = bsh.style.height = 2 * D + 'px';
   var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, front: front, reveal: reveal, rsh: rsh, back: back, bsh: bsh,
     hFront: hFront, hReveal: hReveal, hBack: hBack, D: D,
-    W: W, H: H, C: { x: 0, y: yRel < 0.5 ? 0 : H }, t: 0 };
+    W: W, H: H, C: { x: 0, y: yRel < 0.5 ? 0 : H }, t: 0, q: null, raf: 0 };
   f.P = { x: f.C.x, y: f.C.y };
   curlSet(f, f.P);
+  // העמוד הבא נחשף מתחת רק כשהעתק העמוד מוכן לציור — אחרת פריים אחד בלי הדף (הבהוב בתחילת הדפדוף)
+  var imgs = [].slice.call(copy.querySelectorAll('img'));
+  Promise.all(imgs.map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; })).then(function () {
+    if (f.ov.isConnected) box.scrollLeft = -to * box.clientWidth;
+  });
   return f;
 }
-// חצי-מישור בטרנספורם בלבד, בלי clip-path: מיכל ענק עם overflow:hidden, שקצהו על קו הקיפול ומסובב לכיוון הצד הנשמר,
-// ובתוכו המיכל ההפוך שמחזיר את התוכן למקומו. קיפול שזז משנה רק טרנספורם — בלי ציור מחדש של העמוד בכל פריים,
-// שבאנדרואיד השאיר פריים בלי הדף (הבהוב של העמוד החדש כשהאצבע נחה).
+// העתק העמוד — התמונה נטענת מיד (העמוד המקורי כבר בזיכרון), ולא בעצלות
+function _clone(page) {
+  var c = page.cloneNode(true); c.style.transform = '';
+  [].forEach.call(c.querySelectorAll('img'), function (im) { im.loading = 'eager'; im.decoding = 'sync'; });
+  return c;
+}
+// חצי-מישור בטרנספורם בלבד, בלי clip-path: מיכל עם overflow:hidden, שקצהו על קו הקיפול ומסובב לכיוון הצד הנשמר,
+// ובתוכו המיכל ההפוך שמחזיר את התוכן למקומו. קיפול שזז משנה רק טרנספורם — בלי ציור מחדש בכל פריים.
+// המיכל — באורך D (אלכסון הדף) לכיוון הצד הנשמר ו-2D לאורך הקו: שכבה קטנה ככל האפשר, שהמעבד הגרפי מחזיק בלי לצייר מחדש.
 function _half(parent, W, H, D) {
   var outer = _el('flip-hp', parent), inner = _el('flip-hpi', outer);
-  outer.style.width = outer.style.height = 2 * D + 'px';
+  outer.style.width = D + 'px'; outer.style.height = 2 * D + 'px';
   inner.style.width = W + 'px'; inner.style.height = H + 'px';
   return { outer: outer, inner: inner };
 }
@@ -75,15 +86,15 @@ function _halfSet(h, M, k, D) {
   h.inner.style.transform = 'translate(0,' + D + 'px) rotate(' + (-a).toFixed(5) + 'rad) translate(' + (-M.x).toFixed(2) + 'px,' + (-M.y).toFixed(2) + 'px)';
 }
 function _halfAll(h, D) {
-  h.outer.style.transform = 'translate(' + (-D) + 'px,' + (-D) + 'px)';
-  h.inner.style.transform = 'translate(' + D + 'px,' + D + 'px)';
+  h.outer.style.transform = 'none';
+  h.inner.style.transform = 'none';
 }
 function _real(f, p) { return f.dir > 0 ? p : { x: f.W - p.x, y: p.y }; }
-// רצועת הצללה: קו האפס על קו הקיפול, והצבעים לאורך הנורמל n (לכיוון הפינה)
-function _band(el, M, n, D, stops) {
-  el.style.left = (M.x - D) + 'px'; el.style.top = (M.y - D) + 'px'; el.style.width = el.style.height = 2 * D + 'px';
-  el.style.transform = 'rotate(' + Math.atan2(n.y, n.x) + 'rad)';
-  el.style.background = 'linear-gradient(to right,' + stops.map(function (s) { return s[1] + ' ' + (D + s[0]).toFixed(1) + 'px'; }).join(',') + ')';
+// רצועת הצללה — מעבר צבע קבוע (ב-CSS), שרק זז, מסתובב ומתמתח: קו האפס על קו הקיפול, והרוחב w לאורך הנורמל n.
+// בלי ציור מחדש בכל פריים — הטרנספורם והשקיפות בלבד.
+function _band(el, M, n, D, w, op) {
+  el.style.transform = 'translate(' + M.x.toFixed(2) + 'px,' + M.y.toFixed(2) + 'px) rotate(' + Math.atan2(n.y, n.x).toFixed(5) + 'rad) translate(0,' + (-D) + 'px) scaleX(' + (w / 100).toFixed(4) + ')';
+  el.style.opacity = op.toFixed(3);
 }
 function curlSet(f, P) {
   var W = f.W, H = f.H, C = f.C, S1 = { x: W, y: C.y }, S2 = { x: W, y: H - C.y }, diag = Math.hypot(W, H);
@@ -103,12 +114,18 @@ function curlSet(f, P) {
   // גב הדף — שיקוף העמוד סביב קו הקיפול
   var u = { x: -n.y, y: n.x }, a = u.x * u.x - u.y * u.y, b = 2 * u.x * u.y, d = -a;
   f.back.style.transform = 'matrix(' + [a, b, b, d, M.x - (a * M.x + b * M.y), M.y - (b * M.x + d * M.y)].map(function (v) { return v.toFixed(4); }).join(',') + ')';
-  var D = Math.hypot(W, H) * 2, k = Math.min(1, L / (W * 0.15)), w = Math.min(L, W * 0.35);
-  _band(f.rsh, M, n, D, [[0, 'rgba(30,18,8,' + (0.4 * k).toFixed(3) + ')'], [w * 0.35, 'rgba(30,18,8,' + (0.12 * k).toFixed(3) + ')'], [w, 'rgba(30,18,8,0)']]);
-  _band(f.bsh, M, n, D, [[0, 'rgba(30,18,8,.28)'], [L * 0.18, 'rgba(255,255,255,.18)'], [L * 0.55, 'rgba(30,18,8,0)'], [L, 'rgba(30,18,8,.12)']]);
+  _band(f.rsh, M, n, f.D, Math.min(L, W * 0.35), Math.min(1, L / (W * 0.15)));
+  _band(f.bsh, M, n, f.D, L, 1);
+}
+// האצבע שולחת כמה אירועים בפריים — הקיפול מצויר פעם אחת בפריים, במיקום האחרון
+function curlQueue(f, P) {
+  f.q = P;
+  if (f.raf) return;
+  f.raf = requestAnimationFrame(function () { f.raf = 0; if (f.q) curlSet(f, f.q); f.q = null; });
 }
 // סיום — עד הסוף (done) או חזרה לעמוד שממנו התחלנו
 function foldEnd(f, done) {
+  if (f.raf) { cancelAnimationFrame(f.raf); f.raf = 0; if (f.q) curlSet(f, f.q); f.q = null; }
   var p0 = f.P, p1 = done ? { x: 2 * f.W, y: f.C.y } : { x: f.C.x, y: f.C.y };
   var ms = Math.max(140, FLIP_MS * (done ? 1 - f.t : f.t) * 1.4), lift = done ? f.H * 0.12 * (f.C.y ? 1 : -1) : 0, t0 = performance.now();
   if (done) flipSound();
@@ -116,8 +133,10 @@ function foldEnd(f, done) {
     var q = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - q, 3);
     curlSet(f, { x: p0.x + (p1.x - p0.x) * e, y: p0.y + (p1.y - p0.y) * e - lift * Math.sin(Math.PI * e) });
     if (q < 1) return requestAnimationFrame(step);
-    if (!done) f.box.scrollLeft = -f.cur * f.box.clientWidth;
-    f.ov.remove(); _busy = false;
+    f.box.scrollLeft = -(done ? f.to : f.cur) * f.box.clientWidth;
+    f.ov.remove();
+    // אירוע הגלילה של המעבר מגיע בפריים הבא — הנעילה משתחררת אחריו, שהרחש לא יישמע פעמיים
+    requestAnimationFrame(function () { requestAnimationFrame(function () { _busy = false; }); });
   })(t0);
 }
 function flipTo(box, cur, to, dir, yRel) {
@@ -154,7 +173,7 @@ function _touchMove(e) {
     if (!d.f) { d.dead = true; return; }
   }
   if (e.cancelable) e.preventDefault();
-  curlSet(d.f, { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy });
+  curlQueue(d.f, { x: d.f.C.x + Math.max(0, dx * d.f.dir) * 2.2, y: d.f.C.y + dy });
 }
 function _touchEnd() {
   var d = drag; drag = null;
