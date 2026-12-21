@@ -248,9 +248,9 @@ var KEY_LAST_LESSON = 'last_lesson';
 var MSG_HOME_CONT = 'המשך מאיפה שעצרת', MSG_HOME_GO = 'להמשך', MSG_HOME_TODAY = 'לימוד היום', MSG_HOME_PAGE = 'עמוד ';
 // המסך הראשי — שורות הספרייה, כל אחת נגללת לצד; המפתחות — של LESSONS ו-LINKS
 var HOME_ROWS = [
-  ['תורה ותפילה', ['siddur', 'chumash', 'tehillim', 'tanach']],
-  ['תורה שבעל פה', ['mishnayot', 'shas', 'rambam', 'shulchan-aruch', 'ein-yaakov', 'midrash']],
-  ['חסידות', ['tanya', 'hayom-yom', 'chassidishe-parsha', 'zohar', 'igrot', 'mafteach']]
+  ['תורה ותפילה', ['siddur', 'tehillim', 'chumash', 'tanach']],
+  ['תורה שבעל פה', ['midrash', 'zohar', 'mishnayot', 'shas', 'ein-yaakov', 'rambam', 'shulchan-aruch']],
+  ['חסידות', ['chassidishe-parsha', 'tanya', 'hayom-yom', 'igrot', 'mafteach']]
 ];
 var MSG_TH_ALL = 'כל הפרקים';
 var MSG_TH_PEOPLE_TITLE = 'פרקים אישיים';

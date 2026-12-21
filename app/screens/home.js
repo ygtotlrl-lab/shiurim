@@ -50,15 +50,15 @@ function todayList() {
   var par = weekParasha()[0];
   return [
     ['chumash', 'chumash', MSG_CHUMASH, function () { return chLabel(todayChumash()); }],
+    ['tehillim', 'bk-thd', 'תהלים יומי', function () { return bkToday('thd', todayTehillimDay()); }],
     ['tanya', 'tanyay', MSG_TANYA_DAY, function () { return tyLabel(todayTanyaDay()); }],
+    ['hayom-yom', 'hayom', MSG_HAYOM_YOM, function () { return hyLabel(todayHayom()); }],
     ['rambam', 'rambam', MSG_RAMBAM_3, function () { return rambamLabel(todayRambam()); }],
     ['rambam', 'bk-r1', 'פרק אחד', function () { return bkToday('r1', todayRambam1()); }],
     ['rambam', 'bk-shm', 'ספר המצוות', function () { return bkToday('shm', todayRambam()); }],
-    ['hayom-yom', 'hayom', MSG_HAYOM_YOM, function () { return hyLabel(todayHayom()); }],
-    ['tehillim', 'bk-thd', 'תהלים יומי', function () { return bkToday('thd', todayTehillimDay()); }],
-    ['chumash', 'shnayim', MSG_SHNAYIM, function () { return PARSHIOT[todayShnayim()] || ''; }],
     ['tanya', 'tanya', MSG_TANYA_WEEK, function () { return tanyaLabel(todayTanyaWeek()); }],
-    ['chassidishe-parsha', 'bk-chassidus', 'החסידישע פרשה', function () { return PARSHIOT[par] ? 'פרשת ' + PARSHIOT[par] : ''; }]
+    ['chassidishe-parsha', 'bk-chassidus', 'החסידישע פרשה', function () { return PARSHIOT[par] ? 'פרשת ' + PARSHIOT[par] : ''; }],
+    ['chumash', 'shnayim', MSG_SHNAYIM, function () { return PARSHIOT[todayShnayim()] || ''; }]
   ];
 }
 function todayCardHTML(e) {
