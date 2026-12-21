@@ -186,10 +186,15 @@ body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
   background-size:auto,3px 3px;box-shadow:inset -6px 0 10px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.3);
   will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bk3-lbl{position:absolute;inset:0;opacity:0;background:center/100% 100% no-repeat}
-/* בגיליון החלפת הספר — אותו מדף, בגובה שהגיליון נותן ובלי גלילה; הספר הפתוח בטבעת זהב. */
-.shelves.in-sheet{flex:none;height:min(calc(78dvh - 90px),600px);min-height:300px;gap:var(--sp-7);
-  padding:var(--sp-4) var(--sp-6) var(--sp-7);justify-content:stretch}
+/* בגיליון החלפת הספר — אותו מדף, גדול ככל שהמסך נותן ובלי גלילה: הגובה — מה שנשאר מתחת לכותרת הגיליון, ולא יותר ממה
+   שהשדרות (ביחס 1:6, שמונה בקומה) ממלאות לרוחב; כך בטלפון נמוך הן לפי הגובה, ובגבוה — לפי הרוחב, בלי ריק מעליהן. */
+.veil-modal .sheet:has(.shelves.in-sheet){max-height:none}
+.veil-modal .sheet-bd:has(> .shelves.in-sheet){overflow:hidden;container-type:inline-size}
+.shelves.in-sheet{flex:none;min-height:0;gap:var(--sp-5);padding:var(--sp-2) var(--sp-4) var(--sp-5);justify-content:stretch;
+  height:min(calc(100dvh - env(safe-area-inset-top,0px) - var(--sp-6) - 63px),calc((100cqw - 49px) * 1.5957 + 58px))}
 .shelves.in-sheet .shelf-unit{max-height:none}
+.shelves.in-sheet .cubby{padding:8px 6px 0;gap:3px;container-type:size}
+.shelves.in-sheet .spine{height:min(94cqh,(100cqw - 21px) * .75)}
 .spine.cur{box-shadow:0 0 0 2px var(--cubby),0 0 0 5px var(--gold),0 6px 14px rgba(0,0,0,.35);z-index:1}
 /* מסך נמוך (כמו Qin F21 Pro, ‏320×427) — הכל במסך אחד, בלי גלילה: הגובה הוא המסך פחות שורת הניווט,
    שורה נמוכה יותר, ספרים רזים ומדפים צרים ובמרכז. */
@@ -208,7 +213,7 @@ body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
   .dnd-sw{width:30px;height:17px}
   .dnd-sw::after{top:2px;inset-inline-start:2px;width:13px;height:13px}
   .shelf-dnd[aria-checked="true"] .dnd-sw::after{inset-inline-start:15px}
-  .shelves.in-sheet{height:calc(100dvh - 158px);min-height:0;gap:10px;padding:4px var(--sp-6) var(--sp-5)}
+  .shelves.in-sheet{gap:10px;padding:4px var(--sp-4) var(--sp-4)}
 }
 
 /* בחירת חלק — גיליון מלמטה; חלק בלי תוכן — באפור ו«בקרוב». */
