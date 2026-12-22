@@ -27,11 +27,11 @@ function bookCur(b) { return sPick(bookKey(b), bookItems(b).length); }
 
 // המספר שבזהב — המספר של הפריט עצמו («סימן ח» — ח); פריט בלי מספר בקבוצה שיש בה, והקדמות והוספות — ריק; וקבוצה של שמות — המקום בקבוצה.
 var ITEM_NUM = /^(?:פרק|סימן|פיסקא|פרשתא|תיקון|חלק|פרשה) ([א-ת]{1,5})(?: — .*)?$/;
-var ITEM_EXTRA = /^(?:הקדמ|מבוא|פתיחתא|הוספה|הוספות|תיקונים|לוח |מפתח |הערות |העתקת )/;
+var ITEM_EXTRA = /^(?:הקדמ|מבוא|פתיחתא|הוספה|הוספות|תיקונים|לוח |מפתח|שערים|הערות |העתקת )/;
 function itemNums(g) {
   var own = g[1].map(function (it) { return (ITEM_NUM.exec(it[0]) || [])[1] || ''; }), n = 0;
   if (own.some(Boolean)) return own;
-  return g[1].map(function (it) { return it[0] === g[0] || ITEM_EXTRA.test(it[0]) ? '' : hebGematria(++n, ''); });
+  return g[1].map(function (it) { return (g[1].length === 1 && it[0] === g[0]) || ITEM_EXTRA.test(it[0]) ? '' : hebGematria(++n, ''); });
 }
 
 function bookGroups(b) {
