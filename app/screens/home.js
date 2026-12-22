@@ -1,13 +1,8 @@
-// app/screens/home.js — מדף הספרים שממנו נכנסים לכל שיעור
+// app/screens/home.js — מדף השדרות של «החלפת ספר», תרשים הספרים, הספר היוצא מהכריכה ומתגי ההגדרות
 import { esc, openModal } from '../../core/ui.js';
-import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, MSG_CHUMASH, MSG_HAYOM_YOM, MSG_HOME_CONT, MSG_HOME_GO, MSG_HOME_PAGE, MSG_HOME_TODAY, MSG_RAMBAM_3, MSG_SHNAYIM, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT, LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
-import { chLabel, fileUrl, hyLabel, lessonAppHref, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
-import { dayToday } from '../../core/util.js';
-import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
-import { bookLabel } from '../books.js';
-import { BOOKS } from '../data.js';
+import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
+import { fileUrl, lessonAppHref, lessonOpen } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
@@ -17,92 +12,24 @@ var TOP_N = 8;
 
 // שדרה לכל ספר — תמונת השדרה של הכריכה (app/covers/<k>-spine.webp), כולן באותו גובה וביחס של התמונה; ובאפור ו«בקרוב» כשאין לספר תוכן.
 // שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
-// cur — המסך הפתוח, כשהמדף בגיליון «החלפת ספר»: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
+// cur — המסך הפתוח: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
 function coverUrl(l, part) { return 'app/covers/' + l.k + '-' + part + '.webp'; }
 function spineHTML(l, cur) {
   var st = ' style="background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
   if (!lessonOpen(l) && !l.url) {
     return '<div class="spine off" aria-disabled="true"' + st + '><span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
-  var cls = 'spine' + (cur && lessonHas(l, cur) ? ' cur' : '');
+  var cls = 'spine' + (lessonHas(l, cur) ? ' cur' : '');
   if (l.app || l.url) {
     return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '></a>';
   }
-  var act = !cur ? 'shelf-open' : l.subs ? 'lesson-pick' : 'tab-go', id = !cur || l.subs ? l.k : l.screen;
-  return '<button class="' + cls + '" data-act="' + act + '" data-id="' + esc(id) + '"' + st + '></button>';
+  return '<button class="' + cls + '" data-act="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '"' + st + '></button>';
 }
-// המסך הראשי — כמו בנטפליקס: למעלה «המשך מאיפה שעצרת» (השיעור האחרון שנפתח, ובו השיעור והעמוד), מתחתיו «לימוד היום» —
-// כריכה לכל לימוד יומי ובה מה שלומדים היום — ומתחתם שורות הספרייה (HOME_ROWS); כל שורה נגללת לצד, והמסך כולו — למטה.
-// ספר יוצא מהכריכה: שיעור עם מסך או עם חלקים, וכרטיס של לימוד (data-screen) — ישר למסך שלו; אפליקציה אחרת או אתר — קישור.
-function coverHTML(l) {
-  var t = '<img src="' + coverUrl(l, 'front') + '" alt="" decoding="async"><span>' + esc(l.lab) + '</span>';
-  if (!lessonOpen(l) && !l.url) return '<div class="cvr off" aria-disabled="true">' + t + '<small>' + esc(MSG_SOON) + '</small></div>';
-  if (l.app || l.url) return '<a class="cvr" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '">' + t + '</a>';
-  return '<button class="cvr" data-act="shelf-open" data-id="' + esc(l.k) + '">' + t + '</button>';
-}
-function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { return l.k === k; })[0] || null; }
-function rowHTML(title, inner) {
-  return '<section class="hm-row"><h2>' + esc(title) + '</h2><div class="hm-scroll">' + inner + '</div></section>';
-}
-// לימוד היום — [הספר במדף, המסך, השם, מה לומדים היום]
-function bkToday(k, i) { var b = BOOKS[k]; return b ? bookLabel(b, i) : ''; }
-function todayList() {
-  var par = weekParasha()[0];
-  return [
-    ['chumash', 'chumash', MSG_CHUMASH, function () { return chLabel(todayChumash()); }],
-    ['tehillim', 'bk-thd', 'תהלים יומי', function () { return bkToday('thd', todayTehillimDay()); }],
-    ['tanya', 'tanyay', MSG_TANYA_DAY, function () { return tyLabel(todayTanyaDay()); }],
-    ['hayom-yom', 'hayom', MSG_HAYOM_YOM, function () { return hyLabel(todayHayom()); }],
-    ['rambam', 'rambam', MSG_RAMBAM_3, function () { return rambamLabel(todayRambam()); }],
-    ['rambam', 'bk-r1', 'פרק אחד', function () { return bkToday('r1', todayRambam1()); }],
-    ['rambam', 'bk-shm', 'ספר המצוות', function () { return bkToday('shm', todayRambam()); }],
-    ['tanya', 'tanya', MSG_TANYA_WEEK, function () { return tanyaLabel(todayTanyaWeek()); }],
-    ['chassidishe-parsha', 'bk-chassidus', 'החסידישע פרשה', function () { return PARSHIOT[par] ? 'פרשת ' + PARSHIOT[par] : ''; }],
-    ['chumash', 'shnayim', MSG_SHNAYIM, function () { return PARSHIOT[todayShnayim()] || ''; }]
-  ];
-}
-function todayCardHTML(e) {
-  var l = lessonAny(e[0]), sub = '';
-  if (!l || !lessonOpen(l)) return '';
-  try { sub = e[3](); } catch (err) { console.warn('[home] לימוד היום', e[1], err); }
-  return '<button class="cvr dl" data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(e[1]) + '"><img src="' + coverUrl(l, 'front') +
-    '" alt="" decoding="async"><span>' + esc(e[2]) + '</span><em>' + esc(sub) + '</em></button>';
-}
-// השיעור האחרון — נרשם בכל פתיחה של שיעור (lessonMark): המסך, השם שבסרגל, הבחירה ומפתח העמוד.
-function lessonMark(screen, pgkey) {
-  var k = document.querySelector('#readbar .rb-k'), b = document.querySelector('#readbar .rb-pick b');
-  if (!k || !b) return;
-  var rec = { s: screen, k: k.textContent.trim(), t: b.textContent.replace(/\s+/g, ' ').trim(), p: pgkey };
-  var old = sPickRawAny(KEY_LAST_LESSON);
-  if (old && old.s === rec.s && old.k === rec.k && old.t === rec.t && old.p === rec.p) return;
-  sPickSet(KEY_LAST_LESSON, rec);
-}
-function heroHTML() {
-  var v = sPickRawAny(KEY_LAST_LESSON);
-  if (!v || !v.s) return '';
-  var has = function (x) { return lessonHas(x, v.s); }, l = LESSONS.filter(has)[0], bare = !l; // ספר מהתרשים — כרטיס בלי כריכה
-  if (bare) l = CHART_BOOKS.filter(has)[0];
-  if (!l || !lessonOpen(l)) return '';
-  var pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[v.p], line = v.t || '';
-  if (pg && pg.d === dayToday() && pg.i > 0) line += ' · ' + MSG_HOME_PAGE + (pg.i + 1);
-  var src = coverUrl(l, 'front'), name = v.k || l.lab;
-  // השם שבסרגל, ולפניו שם הספר כשאינו כלול בו — «רמב״ם · פרק אחד», ולא «חומש · חומש יומי»
-  if (name.indexOf(l.lab) < 0) name = l.lab + ' · ' + name;
-  return '<button class="hero" ' + (bare ? 'data-act="tab-go" data-id="' + esc(v.s) + '">' :
-    'data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(v.s) + '">' +
-    '<span class="hero-bg" style="background-image:url(' + src + ')"></span><img src="' + src + '" alt="" decoding="async">') +
-    '<span class="hero-tx"><small>' + esc(MSG_HOME_CONT) + '</small><b>' + esc(name) + '</b><i>' + esc(line) + '</i>' +
-    '<span class="hero-go">' + esc(MSG_HOME_GO) + ' ‹</span></span></button>';
-}
-function coversHTML() {
-  var today = todayList().map(todayCardHTML).join('');
-  return heroHTML() + rowHTML(MSG_HOME_TODAY, today) + HOME_ROWS.map(function (r) {
-    return rowHTML(r[0], r[1].map(function (k) { var l = lessonAny(k); return l ? coverHTML(l) : ''; }).join(''));
-  }).join('');
-}
-// המלבן שהספר עף ממנו — השדרה כולה, או הכריכה כפי שהיא מצוירת בתוך התמונה (object-fit: contain).
+// המלבן שהספר עף ממנו — השדרה כולה, או הכריכה כפי שהיא מצוירת בתוך התמונה; בערימה של שתי כריכות — הקדמית.
+// שורת חלק בסדרה (data-from) — הכריכה שבראש המסך.
+function srcEl(el) { return el.dataset.from === 'ser' ? document.querySelector('.ser-co') || el : el; }
 function srcRect(el) {
-  var img = el.querySelector && el.querySelector('img'), r = (img || el).getBoundingClientRect();
+  var ims = el.querySelectorAll('img'), img = ims[ims.length - 1], r = (img || el).getBoundingClientRect();
   if (!img || !img.naturalWidth) return boxOf(r);
   var k = img.naturalWidth / img.naturalHeight, w = Math.min(r.width, r.height * k), h = w / k;
   return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
@@ -120,10 +47,9 @@ function shelfHTML(list, cur) {
   return '<div class="shelf-unit"><div class="cubby">' + list.map(function (l) { return spineHTML(l, cur); }).join('') +
     '</div><div class="plank"></div></div>';
 }
-// שתי הקומות — בבית ובגיליון «החלפת ספר» אחת הן.
 function shelvesHTML(cur) {
   var all = LESSONS.concat(LINKS);
-  return '<div class="shelves' + (cur ? ' in-sheet' : '') + '">' + shelfHTML(all.slice(0, TOP_N), cur) + shelfHTML(all.slice(TOP_N), cur) + '</div>';
+  return '<div class="shelves in-sheet">' + shelfHTML(all.slice(0, TOP_N), cur) + shelfHTML(all.slice(TOP_N), cur) + '</div>';
 }
 
 // ── החלפת ספר מתוך שיעור ──
@@ -132,7 +58,7 @@ function lessonHas(l, screen) {
   return l.screen === screen || (l.subs || []).some(function (s) { return s.screen === screen; });
 }
 function booksPick(screen) {
-  openModal(MSG_BOOKS_TITLE, shelvesHTML(screen || 'home'), '');
+  openModal(MSG_BOOKS_TITLE, shelvesHTML(screen), '');
 }
 
 // ── תרשים הספרים ──
@@ -260,14 +186,6 @@ document.addEventListener('touchend', function () {
 });
 
 
-// התאריך העברי של היום — מתחת לכותרת: היום בשבוע, התאריך והשנה.
-// התאריך הוא של היום האזרחי — אינו מתחלף בשקיעה.
-function todayHTML() {
-  var d = new Date(), h = hebDate(d);
-  if (!h.ok) return '';
-  return '<div class="shelf-date">' + esc('יום ' + HEB_DOW[d.getDay()] + ' · ' + h.dayLabel + ' ' + h.monthName + ' · ' + h.yearLabelFull) + '</div>';
-}
-
 // השתקת התראות בזמן לימוד — במסך ההגדרות, רק באפליקציה המותקנת: המעטפת קולטת את הקישור ומדליקה «נא לא להפריע» כשהיא בחזית.
 // הבחירה נזכרת גם כאן, כדי שהמתג יציג אותה.
 var DND_KEY = 's_dnd';
@@ -321,18 +239,14 @@ function keepWeb() {
 }
 document.addEventListener('visibilitychange', keepWeb);
 
-function homeScreenHTML() {
-  return '<section class="shelf-pg"><header class="shelf-hd"><h1>' + esc(MSG_HOME_TITLE) + '</h1>' + todayHTML() + '</header>' + coversHTML() + '</section>';
-}
-
 // ── הספר יוצא מהמדף ──
 // הספר נבנה פעם אחת, בגודל ובמקום שלו במרכז, והתנועה כולה transform ו-opacity (Web Animations) — ממלבן השדרה אליו (FLIP):
 // הרמה · יציאה למרכז · המתנה · הכריכה נפתחת לימין ונמוגה · הדף מתפרש עד שורת הניווט; והחזרה — אותה תנועה בדיוק, הפוך.
-// כשמבקשים להפחית תנועה — בלי תנועה כלל. שיעור בעל חלקים עוצר במרכז, ובחירת החלק בגיליון ממשיכה את הפתיחה.
+// כשמבקשים להפחית תנועה — בלי תנועה כלל.
 var T_LIFT = 130, T_FLY = 380, T_LBL_AT = 110, T_LBL = 140, T_HOLD = 110, T_OPEN = 340, T_LBL_OUT = 120, T_FULL = 260, T_FADE = 140;
 var E_FLY = 'cubic-bezier(.2,.8,.2,1)', E_OPEN = 'cubic-bezier(.5,.1,.4,1)', E_FULL = 'cubic-bezier(.3,.7,.2,1)';
 var DIM = 0.32;
-var bk = null; // הספר שבדרך: { l, sp, ov, held, going }
+var bk = null; // הספר שבדרך: { l, sp, ov }
 
 function still() {
   try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
@@ -342,10 +256,7 @@ function lessonByK(k) { return LESSONS.filter(function (l) { return l.k === k; }
 
 function boxOf(r) { return { l: r.left, t: r.top, w: r.width, h: r.height }; }
 // הגובה שמעל שורת הניווט — הדף מתפרש עד אליה, והספר מתמרכז בו.
-function areaH() {
-  var bb = document.getElementById('botbar'), t = bb && bb.getBoundingClientRect().top;
-  return t > 0 && t <= innerHeight ? t : innerHeight;
-}
+function areaH() { return innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--readbar-h'), 10) || 60); }
 // גודל הספר במרכז — רוחב min(230px, 56% מהמסך) וגובה פי 1.45, ולא יותר מ-64% מגובה המסך.
 function midBox() {
   var vw = innerWidth, vh = innerHeight, w = Math.min(230, vw * 0.56), h = w * 1.45;
@@ -417,14 +328,15 @@ function next(f) { requestAnimationFrame(function () { requestAnimationFrame(f);
 function shelfOpen(el, onOut) {
   var l = lessonByK(el.dataset.id);
   if (!l || bk) return;
-  bk = { l: l, sp: el, ov: null, held: false, going: false };
-  if (still() || !el.animate) { bk.held = true; onOut(l); return; }
+  el = srcEl(el);
+  bk = { l: l, sp: el, ov: null };
+  if (still() || !el.animate) { onOut(); return; }
   el.classList.add('up');
   later(T_LIFT, function () {
     var o = ovMake(l);
     bk.ov = o;
     el.classList.add('gone');
-    stFly(o, el, false, function () { bk.held = true; onOut(l); });
+    stFly(o, el, false, onOut);
   });
 }
 
@@ -432,7 +344,6 @@ function shelfOpen(el, onOut) {
 function shelfIn(go) {
   if (!bk) { go(); return; }
   var b = bk;
-  b.going = true;
   if (still() || !b.ov) { bk = null; go(); return; }
   var o = b.ov;
   later(T_HOLD, function () {
@@ -448,38 +359,17 @@ function shelfIn(go) {
   });
 }
 
-// הגיליון נסגר בלי בחירה — תמונת הכריכה נמוגה, והספר עף בחזרה אל השדרה.
-function shelfBack() {
-  var b = bk;
-  if (!b || b.going) return;
-  bk = null;
-  if (!b.ov) { b.sp.classList.remove('up', 'gone'); return; }
-  var o = b.ov;
-  done(anim(o.lbl, [{ opacity: 1 }, { opacity: 0 }], T_LBL_OUT, 'ease'), function () {
-    stFly(o, b.sp, true, function () { land(o, b.sp); });
-  });
-}
-function shelfHeld() { return !!(bk && bk.held && !bk.going); }
-
-// הגיליון נסגר — בבחירה (הפתיחה כבר ממשיכה) או בלעדיה.
-function shelfWatch() {
-  var m = document.getElementById('modal');
-  if (!m || !window.MutationObserver) return;
-  var mo = new MutationObserver(function () {
-    if (m.classList.contains('open')) return;
-    mo.disconnect();
-    if (shelfHeld()) shelfBack();
-  });
-  mo.observe(m, { attributes: true, attributeFilter: ['class'] });
-}
-
-// חזרה לבית משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת ותמונתה נמוגה,
+// חזרה לבית או לספריה משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת ותמונתה נמוגה,
 // והספר עף בחזרה אל השדרה; רק אחרי שנחת הוא יורד למקומו ונוטה שוב.
 function shelfReturn(from) {
   if (!from || still()) return;
   var l = LESSONS.filter(function (x) { return lessonHas(x, from); })[0];
-  var sp = l && (document.querySelector('[data-act="shelf-open"][data-screen="' + from + '"]') || document.querySelector('[data-act="shelf-open"][data-id="' + l.k + '"]'));
-  if (!l || !sp || !sp.animate) return;
+  if (!l) return;
+  // הכריכה שחוזרים אליה — של הלימוד עצמו, ובלעדיה של הספר; רק כזו שנראית במסך
+  var sp = ['[data-screen="' + from + '"]', '[data-id="' + l.k + '"]', '[data-id="ser-' + l.k + '"]'].map(function (q) {
+    return [].map.call(document.querySelectorAll('.lb-pg ' + q), srcEl).filter(function (e) { var r = srcRect(e); return r.t >= 0 && r.t + r.h <= innerHeight && r.l >= 0 && r.l + r.w <= innerWidth; })[0];
+  }).filter(Boolean)[0];
+  if (!sp || !sp.animate) return;
   var o = ovMake(l);
   sp.classList.add('up', 'gone');
   o.el.classList.add('open');
@@ -501,4 +391,4 @@ function shelfReturn(from) {
   });
 }
 
-export { lessonMark, DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, homeScreenHTML, shelfBack, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch };
+export { coverUrl, lessonHas, DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };

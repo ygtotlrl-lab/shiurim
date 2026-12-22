@@ -7,13 +7,14 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { lessonMark, DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, homeScreenHTML, shelfHeld, shelfIn, shelfOpen, shelfReturn, shelfWatch } from './screens/home.js';
+import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
+import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
 import { SOUND_KEY, soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
@@ -56,7 +57,7 @@ var GAUTH_CFG = {
 // «משתמשים» בו למנהל בלבד; השורה התחתונה חוזרת ממנו
 function settingsScreenHTML() {
   var dnd = dndHTML();
-  return '<section class="set-page"><h1 class="set-ttl">' + esc(MSG_NAV_SETTINGS) + '</h1>' +
+  return '<section class="lb-pg set-page"><h1>' + esc(MSG_NAV_SETTINGS) + '</h1>' +
     (dnd ? '<div class="ga-card set-dnd">' + dnd + '</div>' : '') + gauthCardHTML() + '</section>';
 }
 function settingsOpen() { closeModal(); go('settings'); }
@@ -148,20 +149,20 @@ document.title = self.APP.name;
 
 // ── הרינדור ──
 // הבחירה שמצוירת כבר אינה מצוירת מחדש — משיכה מהענן אינה מוחקת עמודים שנטענו ולוחות שנפתחו.
-// ברשימת השיעורים — מדף הכריכות; בשיעור — הדף על כל המסך, וסרגל הקריאה נאסף בגלילה.
+// בבית ובספריה (app/screens/lib.js) — שורת הניווט הצפה; בשיעור — הדף על כל המסך, וסרגל הקריאה נאסף בגלילה.
 function sRender() {
   var root = sQ('#view');
   if (!root) { uiNoDialog('sRender', 'view'); return; }
-  var home = view.screen === 'home';
+  var lib = libIs(view.screen), read = !lib && view.screen !== 'settings';
   var bk = bookOf(view.screen);
-  var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bk.rch ? rchCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : home ? (rambamCur() + ':' + tanyaCur()) : view.screen === 'tanya' ? tanyaCur()
+  var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bk.rch ? rchCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : lib ? libCur(view.screen) : view.screen === 'tanya' ? tanyaCur()
     : view.screen === 'hayom' ? hayomCur() : view.screen === 'chumash' ? chumashCur() : view.screen === 'shnayim' ? shnayimCur() : view.screen === 'tanyay' ? tyCur() : rambamCur();
   if (view.shown[view.screen] !== cur || !root.firstChild || root.dataset.screen !== view.screen) {
     root.dataset.from = root.dataset.screen || '';
     root.dataset.screen = view.screen;
     if (view.screen === 'settings') root.innerHTML = settingsScreenHTML();
     else if (bk) { root.innerHTML = bookScreenHTML(view.screen); bookMount(view.screen); }
-    else if (home) { root.innerHTML = homeScreenHTML(); coversWarm(); shelfReturn(root.dataset.from); }
+    else if (lib) { root.innerHTML = libHTML(view.screen); coversWarm(); shelfReturn(root.dataset.from); }
     else if (view.screen === 'tanya') { root.innerHTML = tanyaScreenHTML(); tanyaMount(); }
     else if (view.screen === 'hayom') { root.innerHTML = hayomScreenHTML(); hayomMount(); }
     else if (view.screen === 'chumash') { root.innerHTML = chumashScreenHTML(); chumashMount(); }
@@ -171,14 +172,14 @@ function sRender() {
     stripEnd();
     view.shown = {};
     view.shown[view.screen] = cur;
-    document.body.dataset.pgkey = home ? '' : view.screen + '|' + cur;
+    document.body.dataset.pgkey = !read ? '' : view.screen + '|' + cur;
     pageRestore();
-    if (!home && view.screen !== 'settings') lessonMark(view.screen, document.body.dataset.pgkey);
+    if (read) lessonMark(view.screen, document.body.dataset.pgkey);
   }
-  document.body.classList.toggle('reading', !home);
-  document.body.classList.toggle('shelf', home);
-  document.body.dataset.scr = view.screen; // הכפתור של המסך הנוכחי בשורה התחתונה מסומן ברקע רך
-  if (home) document.body.classList.remove('calm');
+  document.body.classList.toggle('reading', read);
+  document.body.classList.toggle('shelf', !read);
+  navOn();
+  if (!read) document.body.classList.remove('calm');
   shellBare(false);
 }
 
@@ -270,11 +271,19 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — בכל המסכים, גם בבית: תרשים הספרים · בית · הגדרות · ובשיעור — «שיתוף» (עמודי השיעור שבמסך, lessonShare).
+// השורה התחתונה — שתיים: בשיעור — תרשים הספרים · בית · הגדרות · שיתוף (עמודי השיעור שבמסך, lessonShare), נאספת עם הסרגל העליון;
+// ובבית, בספריה ובהגדרות — צפה: גלולה (בית · ספריה · תרשים) ולידה עיגול החיפוש.
 function botBarHTML() {
-  var it = function (act, ico, lab, cls) { return '<button class="bb-it' + (cls ? ' ' + cls : '') + '" data-act="' + act + '">' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
+  var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
   return '<div class="in">' + it('chart-open', 'chart', MSG_NAV_CHART) + it('go-home', 'home', MSG_NAV_HOME) +
-    it('settings-open', 'settings', MSG_NAV_SETTINGS) + it('lesson-share', 'share', MSG_NAV_SHARE, 'bb-share') + '</div>';
+    it('settings-open', 'settings', MSG_NAV_SETTINGS) + it('lesson-share', 'share', MSG_NAV_SHARE) + '</div>' +
+    '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + '</div>' +
+    '<button class="nv-sr" data-act="lib-go" data-id="find" aria-label="' + esc(MSG_FIND) + '">' + icon('search') + '</button></div>';
+}
+// הלשונית של המסך הנוכחי — ברקע רך
+function navOn() {
+  var on = libTab(view.screen);
+  document.querySelectorAll('.nv [data-id]').forEach(function (b) { b.classList.toggle('on', b.dataset.id === on); });
 }
 
 // הסרגל נאסף בגלילה למטה וחוזר בגלילה למעלה — הדף לבדו על המסך.
@@ -318,16 +327,15 @@ var DOM_ACTIONS = {
   'chart-go': function (el) { var a = el.dataset.a; chartTap(a ? function () { if (a !== 'lesson-pick') chartClose(); DOM_ACTIONS[a](el); } : null); },
   'lesson-share': function () { lessonShare(); },
   'go-home': function () { go('home'); },
+  // הבית והספריה — מסך אחר; ובחזרה מאוסף או מסדרה — כפתור החזרה של הדפדפן, ובלי היסטוריה — הספריה
+  'lib-go': function (el) { if (el.dataset.id === view.screen) navTop(); else go(el.dataset.id); if (el.dataset.id === 'find') { var q = sQ('#lb-q'); if (q) q.focus(); } },
+  'lib-back': function () { if (navDepth()) history.back(); else go(libUp(view.screen)); },
+  'cont-more': function (el) { contMore(el.dataset.id); },
+  'cont-rm': function (el) { contRemove(el.dataset.id); sRender(); },
   'lesson-pick': function (el) { lessonPickOpen(el.dataset.id); },
-  // ספר במדף — יוצא מהמדף; לשיעור בעל חלקים נפתח הגיליון, ובחירת החלק ממשיכה את הפתיחה.
-  'shelf-open': function (el) {
-    var to = el.dataset.screen;
-    shelfOpen(el, function (l) {
-      if (to) shelfIn(function () { go(to); });
-      else if (l.subs) { lessonPickOpen(l.k); shelfWatch(); } else shelfIn(function () { go(l.screen); });
-    });
-  },
-  'lesson-go': function (el) { var id = el.dataset.id, held = shelfHeld(); closeModal(); chartClose(); if (held) shelfIn(function () { go(id); }); else go(id); },
+  // הספר יוצא מהכריכה, נפתח והדף מתפרש
+  'shelf-open': function (el) { var to = el.dataset.screen; shelfOpen(el, function () { shelfIn(function () { go(to); }); }); },
+  'lesson-go': function (el) { closeModal(); chartClose(); go(el.dataset.id); },
   // הקשה בשוליים — דפדוף (flipTap); במרכז — איסוף השורות והחזרתן
   'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; if (flipTap(x, y)) return; document.body.classList.toggle('calm'); }); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },
@@ -390,6 +398,7 @@ actWire(DOM_ACTIONS);
 document.addEventListener('input', function (e) {
   var el = e.target;
   if (el && el.dataset && el.dataset.inp === 'pick-q') pickerFilter(el.value);
+  if (el && el.dataset && el.dataset.inp === 'lib-q') findFill(el.value);
 });
 
 window.addEventListener('scroll', calmOnScroll, { passive: true });
