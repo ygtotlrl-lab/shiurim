@@ -202,7 +202,9 @@ var CHART_BOOKS = [
     { k: 'tur-yd', lab: 'יורה דעה', screen: 'bk-tury' },
     { k: 'tur-eh', lab: 'אבן העזר', screen: 'bk-ture' },
     { k: 'tur-cm', lab: 'חושן משפט', screen: 'bk-turm' }
-  ] }
+  ] },
+  { k: 'sifre', lab: 'ספרי', screen: 'bk-sifre' },
+  { k: 'geonim', lab: 'תשובות הגאונים', screen: 'bk-gny' }
 ];
 
 // הספרים שבסוף המדף שהם קישורים — app: אפליקציה אחרת מהתצורה, url: אתר.
