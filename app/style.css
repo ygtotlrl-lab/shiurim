@@ -173,6 +173,13 @@ body.shelf main{max-width:none;padding:0}
 .lb-rw small{display:block;font-size:max(11.5px,calc(14 * var(--u)));color:var(--sh-dim)}
 .lb-rw .ico{width:calc(24 * var(--u));height:calc(24 * var(--u));color:var(--brand)}
 .lb-rw>span+.ico{width:calc(18 * var(--u));height:calc(18 * var(--u));color:var(--sh-dim)}
+/* אוסף — שלוש כריכות בערימה */
+.lb-cols .lb-rw{min-height:calc(88 * var(--u))}
+.fan{position:relative;flex:none!important;width:calc(88 * var(--u));height:calc(68 * var(--u))}
+.fan .co{position:absolute;bottom:0;width:calc(46 * var(--u));border-radius:2px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.fan .co:nth-child(1){left:0;width:calc(38 * var(--u))}
+.fan .co:nth-child(2){left:calc(20 * var(--u));width:calc(42 * var(--u))}
+.fan .co:nth-child(3){right:0}
 .lb-rw.off{color:var(--sh-dim);cursor:default}
 .lb-ser{display:flex;align-items:flex-end;gap:calc(18 * var(--u));padding:0 var(--g)}
 .ser-co{flex:none;width:calc(112 * var(--u))}

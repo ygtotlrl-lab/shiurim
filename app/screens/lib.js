@@ -3,7 +3,7 @@ import { closeModal, esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { dayToday } from '../../core/util.js';
 import { gauthUser } from '../../core/gauth.js';
-import { COVER_TINT, COVER_W, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
+import { COVER_TINT, COVER_W, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
          MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_DAY, MSG_HOME_DONE, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_PART, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, hyLabel, lessonAppHref, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
@@ -140,13 +140,16 @@ function itemHTML(k) {
 function gridHTML(ks) { return '<div class="lb-gr">' + ks.map(itemHTML).join('') + '</div>'; }
 function topHTML(title, more) { return '<header class="lb-hd"><h1>' + esc(title) + '</h1>' + (more || '') + '</header>'; }
 function backHTML() { return '<button class="lb-rd lb-bk" data-act="lib-back" aria-label="' + esc(MSG_BACK) + '">' + icon('back') + '</button>'; }
-function rowHTML(attr, name, sub, ico) {
-  return '<button class="lb-rw" ' + attr + '>' + (ico ? icon(ico) : '') + '<span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + icon('go') + '</button>';
+function rowHTML(attr, name, sub, pic) {
+  return '<button class="lb-rw" ' + attr + '>' + (pic || '') + '<span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + icon('go') + '</button>';
+}
+// אוסף — שלושת הספרים הראשונים שבו לפי סדר הספריה (הנלמדים בכל יום ראשונים), בערימה: הראשון — מלפנים.
+function fanHTML(ks) {
+  return '<span class="fan">' + LIB_ORDER.filter(function (k) { return ks.indexOf(k) >= 0; }).slice(0, 3).reverse().map(function (k) { return coHTML(lessonAny(k)); }).join('') + '</span>';
 }
 function colsHTML() {
-  var ic = ['book', 'books', 'flame'];
-  return backHTML() + topHTML(MSG_COLS) + '<div class="lb-rows">' + HOME_ROWS.map(function (r, i) {
-    return rowHTML('data-act="lib-go" data-id="col-' + i + '"', r[0], '', ic[i]);
+  return backHTML() + topHTML(MSG_COLS) + '<div class="lb-rows lb-cols">' + HOME_ROWS.map(function (r, i) {
+    return rowHTML('data-act="lib-go" data-id="col-' + i + '"', r[0], r[1].length + ' ' + MSG_BOOKS_N, fanHTML(r[1]));
   }).join('') + '</div>';
 }
 // ספר בעל חלקים — הכריכה והשם, ושורה לכל חלק; בחלק שלומדים לפי הלוח — גם מה לומדים בו היום

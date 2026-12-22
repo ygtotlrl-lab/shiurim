@@ -23,7 +23,6 @@ var PATHS = {
   list:   '<path d="M4 6.5h16M4 12h16M9 17.5h11"/>',
   back:   '<path d="M9 5l7 7-7 7"/>',
   go:     '<path d="M15 5l-7 7 7 7"/>',
-  flame:  '<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.5 1.5 2 1.5 2S10.5 7 12 3z"/>',
   down:   '<path d="M6 9l6 6 6-6"/>',
   out:    '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   search: '<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/>',
