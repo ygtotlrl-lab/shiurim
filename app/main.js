@@ -179,6 +179,7 @@ function sRender() {
   document.body.classList.toggle('reading', read);
   document.body.classList.toggle('shelf', !read);
   navOn();
+  window.dispatchEvent(new Event('scroll')); // סרגל הסנכרון של הליבה נמדד מחדש — מעל השורה התחתונה של המסך הזה
   if (!read) document.body.classList.remove('calm');
   shellBare(false);
 }
