@@ -41,12 +41,12 @@ function bookLabel(b, i) {
   if (!it) return '';
   // 'join' — פרק אחד: כמו שם השיעור בשלושה פרקים, «הל' שבועות פרק י».
   if (b.join) return /^(פרק|חלק) /.test(it.lab) ? it.g + ' ' + it.lab : it.lab;
-  return b.solo ? it.lab : it.g + ' · ' + it.lab;
+  return b.solo || it.g === it.lab ? it.lab : it.g + ' · ' + it.lab;
 }
 // בסרגל הקריאה — כשהשם ארוך מהמקום, הקבוצה מתקצרת והפריט («סימן פז») נשאר שלם.
 function bookLabelHTML(b, i) {
   var it = bookItems(b)[i];
-  if (!it || b.join || b.solo) return esc(bookLabel(b, i));
+  if (!it || b.join || b.solo || it.g === it.lab) return esc(bookLabel(b, i));
   return '<span class="rb-2"><span class="rb-g">' + esc(it.g) + '</span><span class="rb-i">' + '<span class="sep">·</span>' + esc(it.lab) + '</span></span>';
 }
 
