@@ -164,6 +164,7 @@ body.shelf main{max-width:none;padding:0}
 .it{display:block;min-width:0;padding:0;border:0;background:none;color:inherit;text-align:start;text-decoration:none;cursor:pointer}
 .it.off{opacity:.5;cursor:default}
 .sk{position:relative;display:block;padding:9% 0 0 11%}
+.it>.co{margin:9% 0 0 11%}
 .sk .co:first-child{position:absolute;inset:0 auto auto 0;width:89%;filter:brightness(.82)}
 .mt{display:block;margin-top:calc(10 * var(--u));font-size:max(11.5px,calc(14.5 * var(--u)));color:var(--sh-dim)}
 .mt b{font-weight:500;color:var(--sh-ink)}
