@@ -2,7 +2,7 @@
 import { esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, MSG_CHUMASH, MSG_HAYOM_YOM, MSG_HOME_CONT, MSG_HOME_GO, MSG_HOME_PAGE, MSG_HOME_TODAY, MSG_RAMBAM_3, MSG_SHNAYIM, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT, LESSONS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
+import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, MSG_CHUMASH, MSG_HAYOM_YOM, MSG_HOME_CONT, MSG_HOME_GO, MSG_HOME_PAGE, MSG_HOME_TODAY, MSG_RAMBAM_3, MSG_SHNAYIM, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT, LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_HOME_TITLE, MSG_SOON } from '../constants.js';
 import { chLabel, fileUrl, hyLabel, lessonAppHref, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
 import { dayToday } from '../../core/util.js';
 import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
@@ -80,15 +80,17 @@ function lessonMark(screen, pgkey) {
 function heroHTML() {
   var v = sPickRawAny(KEY_LAST_LESSON);
   if (!v || !v.s) return '';
-  var l = LESSONS.filter(function (x) { return lessonHas(x, v.s); })[0];
+  var has = function (x) { return lessonHas(x, v.s); }, l = LESSONS.filter(has)[0], bare = !l; // ספר מהתרשים — כרטיס בלי כריכה
+  if (bare) l = CHART_BOOKS.filter(has)[0];
   if (!l || !lessonOpen(l)) return '';
   var pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[v.p], line = v.t || '';
   if (pg && pg.d === dayToday() && pg.i > 0) line += ' · ' + MSG_HOME_PAGE + (pg.i + 1);
   var src = coverUrl(l, 'front'), name = v.k || l.lab;
   // השם שבסרגל, ולפניו שם הספר כשאינו כלול בו — «רמב״ם · פרק אחד», ולא «חומש · חומש יומי»
   if (name.indexOf(l.lab) < 0) name = l.lab + ' · ' + name;
-  return '<button class="hero" data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(v.s) + '">' +
-    '<span class="hero-bg" style="background-image:url(' + src + ')"></span><img src="' + src + '" alt="" decoding="async">' +
+  return '<button class="hero" ' + (bare ? 'data-act="tab-go" data-id="' + esc(v.s) + '">' :
+    'data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(v.s) + '">' +
+    '<span class="hero-bg" style="background-image:url(' + src + ')"></span><img src="' + src + '" alt="" decoding="async">') +
     '<span class="hero-tx"><small>' + esc(MSG_HOME_CONT) + '</small><b>' + esc(name) + '</b><i>' + esc(line) + '</i>' +
     '<span class="hero-go">' + esc(MSG_HOME_GO) + ' ‹</span></span></button>';
 }
@@ -153,16 +155,18 @@ var CHART = [
   ['mishnayot', [1045, 990, 1144, 1022], ['bk-mishnayot', 'ברכות']], ['mishnayot', [920, 990, 1045, 1022], ['bk-mishnayot', 'שבת']],
   ['mishnayot', [810, 990, 920, 1022], ['bk-mishnayot', 'יבמות']], ['mishnayot', [700, 990, 810, 1022], ['bk-mishnayot', 'בבא קמא']],
   ['mishnayot', [590, 990, 700, 1022], ['bk-mishnayot', 'זבחים']], ['mishnayot', [474, 990, 590, 1022], ['bk-mishnayot', 'כלים']],
-  ['', [642, 1058, 977, 1106]], ['', [641, 1106, 977, 1153]],
+  ['shas-bavli', [642, 1058, 977, 1106]], ['', [641, 1106, 977, 1153]],
   ['shas-yerushalmi', [476, 1188, 809, 1281]], ['shas-bavli', [809, 1188, 1144, 1281]],
   ['', [644, 1316, 982, 1384]], ['', [644, 1417, 982, 1484]],
   ['', [923, 1517, 1145, 1582]], ['rambam', [697, 1517, 923, 1583]], ['', [477, 1517, 697, 1582]],
-  ['', [478, 1617, 1146, 1682]], ['', [478, 1716, 1148, 1840]]
+  ['tur', [478, 1617, 1146, 1650]],
+  ['tur-oc', [982, 1650, 1148, 1684]], ['tur-yd', [810, 1650, 982, 1684]], ['tur-eh', [646, 1650, 810, 1684]], ['tur-cm', [478, 1650, 646, 1684]],
+  ['', [478, 1716, 1148, 1840]]
 ];
-// ספר מהמדף לפי המפתח — שיעור, או חלק של שיעור (ש״ס).
+// ספר לפי המפתח — שיעור מהמדף, ספר של התרשים בלבד (CHART_BOOKS), או חלק שלהם (ש״ס, טור).
 function chartLesson(k) {
   var hit = null;
-  LESSONS.forEach(function (l) {
+  LESSONS.concat(CHART_BOOKS).forEach(function (l) {
     if (l.k === k) hit = l;
     (l.subs || []).forEach(function (s) { if (s.k === k) hit = s; });
   });
