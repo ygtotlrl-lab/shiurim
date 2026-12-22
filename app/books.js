@@ -43,6 +43,12 @@ function bookLabel(b, i) {
   if (b.join) return /^(פרק|חלק) /.test(it.lab) ? it.g + ' ' + it.lab : it.lab;
   return b.solo ? it.lab : it.g + ' · ' + it.lab;
 }
+// בסרגל הקריאה — כשהשם ארוך מהמקום, הקבוצה מתקצרת והפריט («סימן פז») נשאר שלם.
+function bookLabelHTML(b, i) {
+  var it = bookItems(b)[i];
+  if (!it || b.join || b.solo) return esc(bookLabel(b, i));
+  return '<span class="rb-2"><span class="rb-g">' + esc(it.g) + '</span><span class="rb-i">' + '<span class="sep">·</span>' + esc(it.lab) + '</span></span>';
+}
 
 // ── העמודים ──
 function bookRatio(dir, p) {
@@ -70,7 +76,7 @@ function bookScreenHTML(screen) {
   // פריט אחד (תהלים פרק כ׳) — בלי בורר ובלי «הקודם» ו«הבא»
   if (n === 1) return readBarHTML(screen, b.title, esc(bookLabel(b, c)), true) +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>';
-  return readBarHTML(screen, b.title, esc(bookLabel(b, c))) +
+  return readBarHTML(screen, b.title, bookLabelHTML(b, c)) +
     (b.moreh ? topSecHTML('moreh', MSG_MOREH) : '') +
     '<div class="lesson read" id="now-body" data-id="' + c + '" data-act="read-toggle"></div>' +
     '<div class="read-end"><button class="btn ghost" data-act="bk-next" data-k="' + screen + '" data-id="' + ((c + n - 1) % n) + '">' + esc(b.prev) + '</button>' +

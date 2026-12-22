@@ -203,6 +203,14 @@ var CHART_BOOKS = [
     { k: 'tur-eh', lab: 'אבן העזר', screen: 'bk-ture' },
     { k: 'tur-cm', lab: 'חושן משפט', screen: 'bk-turm' }
   ] },
+  { k: 'mechaber', lab: 'שולחן ערוך', subs: [
+    { k: 'mechaber-oc', lab: 'אורח חיים', screen: 'bk-mco' },
+    { k: 'mechaber-yd', lab: 'יורה דעה', screen: 'bk-mcy' },
+    { k: 'mechaber-eh', lab: 'אבן העזר', screen: 'bk-mce' },
+    { k: 'mechaber-cm', lab: 'חושן משפט', screen: 'bk-mcm' }
+  ] },
+  { k: 'rif', lab: 'הרי״ף', screen: 'bk-rif' },
+  { k: 'rosh', lab: 'הרא״ש', screen: 'bk-rosh' },
   { k: 'sifre', lab: 'ספרי', screen: 'bk-sifre' },
   { k: 'geonim', lab: 'תשובות הגאונים', screen: 'bk-gny' }
 ];

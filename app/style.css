@@ -268,6 +268,10 @@ div.rb-pick{cursor:default}
 .rb-pick b{flex:1;min-width:0;font-family:var(--f-display);font-size:var(--fs-4);color:var(--brand-ink);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb-pick b .sep{color:var(--gold);padding:0 .3em}
+.rb-2{display:flex;min-width:0}
+.rb-2>span{overflow:hidden;text-overflow:ellipsis}
+.rb-g{flex:0 1000 auto;min-width:2em}
+.rb-i{flex:0 1 auto}
 .rb-pick .ico{color:var(--gold)}
 body.calm .readbar{transform:translateY(-100%)}
 /* השורה התחתונה — צפה מעל הדף, ועולה ויורדת יחד עם הסרגל העליון. */
