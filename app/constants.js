@@ -212,6 +212,7 @@ var CHART_BOOKS = [
   { k: 'rif', lab: 'הרי״ף', screen: 'bk-rif' },
   { k: 'rosh', lab: 'הרא״ש', screen: 'bk-rosh' },
   { k: 'sifre', lab: 'ספרי', screen: 'bk-sifre' },
+  { k: 'tosefta', lab: 'תוספתא', screen: 'bk-tsf' },
   { k: 'geonim', lab: 'תשובות הגאונים', screen: 'bk-gny' }
 ];
 
