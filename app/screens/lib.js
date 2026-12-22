@@ -3,7 +3,7 @@ import { closeModal, esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { dayToday } from '../../core/util.js';
 import { gauthUser } from '../../core/gauth.js';
-import { COVER_TINT, COVER_W, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
+import { COVER_TINT, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
          MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_DAY, MSG_HOME_DONE, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_PART, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, hyLabel, lessonAppHref, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
@@ -24,9 +24,9 @@ function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { retur
 function lessonOf(screen) { return LESSONS.filter(function (l) { return lessonHas(l, screen); })[0] || null; }
 
 // ── הכריכה ──
-// כל כריכה ביחס שלה (COVER_W) — חיתוך ליחס אחד היה אוכל את השוליים שסביב המסגרת. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
+// כל הכריכות בגודל אחד — הקבצים 1000×1500 (2:3). ספר בעל חלקים — שתי כריכות זו מאחורי זו.
 function coHTML(l) {
-  return '<span class="co"><img src="' + coverUrl(l, 'front') + '" width="' + COVER_W[l.k] + '" height="1500" alt="" decoding="async"></span>';
+  return '<span class="co"><img src="' + coverUrl(l, 'front') + '" width="1000" height="1500" alt="" decoding="async"></span>';
 }
 function tint(k, up, dn, deg) {
   var c = COVER_TINT[k], f = function (m) { return 'rgb(' + c.map(function (v) { return Math.min(255, Math.round(v * m)); }).join() + ')'; };
