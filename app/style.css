@@ -103,7 +103,7 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 
 /* המסך הראשי — כמו בנטפליקס: «המשך מאיפה שעצרת», «לימוד היום» ושורות הספרייה, כל שורה נגללת לצד והמסך כולו — למטה;
    והמדף בשתי קומות — בגיליון «החלפת ספר». */
-body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2))}
+body.shelf{background:linear-gradient(180deg,var(--shelf),var(--shelf-2)) no-repeat var(--shelf-2)}
 .shelf-pg{padding:var(--sp-5) 0 calc(var(--readbar-h) + var(--sp-7) + env(safe-area-inset-bottom,0px))}
 .shelf-hd{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-4);padding:0 var(--gutter,16px)}
 .shelf-hd h1{font-family:var(--f-display);font-weight:900;font-size:30px;line-height:1;color:var(--home-ink)}
