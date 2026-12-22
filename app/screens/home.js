@@ -1,7 +1,7 @@
 // app/screens/home.js — מדף השדרות של «החלפת ספר», תרשים הספרים, הספר היוצא מהכריכה ומתגי ההגדרות
 import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
+import { COVER_W, LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { fileUrl, lessonAppHref, lessonOpen } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
@@ -257,10 +257,10 @@ function lessonByK(k) { return LESSONS.filter(function (l) { return l.k === k; }
 function boxOf(r) { return { l: r.left, t: r.top, w: r.width, h: r.height }; }
 // הגובה שמעל שורת הניווט — הדף מתפרש עד אליה, והספר מתמרכז בו.
 function areaH() { return innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--readbar-h'), 10) || 60); }
-// גודל הספר במרכז — רוחב min(230px, 56% מהמסך) וגובה פי 1.45, ולא יותר מ-64% מגובה המסך.
-function midBox() {
-  var vw = innerWidth, vh = innerHeight, w = Math.min(230, vw * 0.56), h = w * 1.45;
-  if (h > vh * 0.64) { h = vh * 0.64; w = h / 1.45; }
+// גודל הספר במרכז — רוחב min(230px, 56% מהמסך) וגובה לפי היחס של הכריכה (COVER_W), ולא יותר מ-64% מגובה המסך.
+function midBox(l) {
+  var vw = innerWidth, vh = innerHeight, w = Math.min(230, vw * 0.56), k = 1500 / COVER_W[l.k], h = w * k;
+  if (h > vh * 0.64) { h = vh * 0.64; w = h / k; }
   return { l: (vw - w) / 2, t: (areaH() - h) / 2, w: w, h: h };
 }
 function fullBox() { return { l: 0, t: 0, w: innerWidth, h: areaH() }; }
@@ -276,7 +276,7 @@ function done(a, f) { a.onfinish = f; }
 // הכריכה — מסגרת כפולה בלחיצה, ארבעה עיטורי פינה בגוון הכריכה (אור וצל, כמו הטבעה), והשם בזהב בתווית שקועה.
 // העיטור מצויר לפינה השמאלית העליונה, ומשתקף לשאר.
 function ovMake(l) {
-  var ov = document.createElement('div'), m = midBox();
+  var ov = document.createElement('div'), m = midBox(l);
   ov.className = 'bk3';
   ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<div class="bk3-dim"></div><div class="bk3-in" style="left:' + m.l + 'px;top:' + m.t + 'px;width:' + m.w + 'px;height:' + m.h + 'px">' +
