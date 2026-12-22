@@ -143,7 +143,7 @@ function backHTML() { return '<button class="lb-rd lb-bk" data-act="lib-back" ar
 function rowHTML(attr, name, sub, pic) {
   return '<button class="lb-rw" ' + attr + '>' + (pic || '') + '<span>' + esc(name) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span>' + icon('go') + '</button>';
 }
-// אוסף — שלושת הספרים הראשונים שבו לפי סדר הספריה (הנלמדים בכל יום ראשונים), בערימה: הראשון — מלפנים.
+// אוסף — שלושת הספרים הראשונים שבו לפי סדר הספריה, בערימה: הראשון — מלפנים.
 function fanHTML(ks) {
   return '<span class="fan">' + LIB_ORDER.filter(function (k) { return ks.indexOf(k) >= 0; }).slice(0, 3).reverse().map(function (k) { return coHTML(lessonAny(k)); }).join('') + '</span>';
 }
