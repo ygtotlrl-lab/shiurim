@@ -55,5 +55,9 @@ create policy s_users_select on public.s_users as permissive for select to authe
 
 drop trigger if exists s_settings_history on public.s_settings;
 create trigger s_settings_history AFTER INSERT OR DELETE OR UPDATE ON public.s_settings FOR EACH ROW EXECUTE FUNCTION sh_history_log('key');
+drop trigger if exists a_lww_guard on public.s_settings;
+create trigger a_lww_guard BEFORE UPDATE ON public.s_settings FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
 drop trigger if exists s_users_history on public.s_users;
 create trigger s_users_history AFTER INSERT OR DELETE OR UPDATE ON public.s_users FOR EACH ROW EXECUTE FUNCTION sh_history_log('client_id');
+drop trigger if exists a_lww_guard on public.s_users;
+create trigger a_lww_guard BEFORE UPDATE ON public.s_users FOR EACH ROW EXECUTE FUNCTION sh_lww_guard();
