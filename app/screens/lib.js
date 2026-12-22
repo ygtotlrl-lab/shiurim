@@ -81,7 +81,7 @@ function openAttr(l, screen) {
   return 'data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(screen) + '"';
 }
 function contHTML(r) {
-  var l = lessonOf(r.s), pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[r.p], line = r.t || '';
+  var l = lessonOf(r.s), pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[r.p], line = String(r.t || '').replace(/ · שנה (רגילה|מעוברת)$/, ''); // סוג השנה בתניא היומי — בבורר בלבד
   if (pg && pg.d === dayToday() && pg.i > 0) line += ' · ' + MSG_HOME_PAGE + (pg.i + 1);
   return '<div class="ct" ' + tint(l.k, 1.35, .85, 135) + '><button class="ct-go" ' + openAttr(l, r.s) + '>' + coHTML(l) +
     '<span class="tx"><b>' + esc(r.k || l.lab) + '</b><small>' + esc(line) + '</small></span></button>' +
@@ -104,7 +104,7 @@ function doneHTML() {
     if (e) e.r.push(r); else by.push({ l: l, r: [r] });
   });
   return secHTML(MSG_HOME_DONE, by.map(function (e) {
-    return smallHTML(e.l, e.r[0].s, e.l.lab, e.r.length > 1 ? e.r.length + ' ' + MSG_HOME_PART : e.r[0].t);
+    return smallHTML(e.l, e.r[0].s, e.l.lab, e.r.length > 1 ? e.r.length + ' ' + MSG_HOME_PART : String(e.r[0].t).replace(/ · שנה (רגילה|מעוברת)$/, ''));
   }).join(''), '', by.length);
 }
 function secHTML(title, inner, cls, n) {
