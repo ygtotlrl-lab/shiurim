@@ -2,7 +2,8 @@
 import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
-import { fileUrl, lessonAppHref, lessonOpen } from '../domain.js';
+import { gauthUser } from '../../core/gauth.js';
+import { fileUrl, lessonAppHref, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
@@ -187,11 +188,10 @@ document.addEventListener('touchend', function () {
 
 
 // השתקת התראות בזמן לימוד — במסך ההגדרות, רק באפליקציה המותקנת: המעטפת קולטת את הקישור ומדליקה «נא לא להפריע» כשהיא בחזית.
-// הבחירה נזכרת גם כאן, כדי שהמתג יציג אותה.
 var DND_KEY = 's_dnd';
 var KEEP_KEY = 's_keep';
-// המתגים — כולם כבויים עד שמדליקים, והבחירה נשמרת (המפתחות במרשם, LS_CFG.keys). שלושתם גם בדפדפן:
-// באפליקציה המותקנת — השתקה ומסך דולק של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), והמצב נשמר גם כאן, לתצוגה;
+// המתגים — כולם כבויים עד שמדליקים, והבחירה נשמרת לכל משתמש ומסתנכרנת בין המכשירים שלו, כמו הבחירה בלימוד (sPickSet). שלושתם גם בדפדפן:
+// באפליקציה המותקנת — השתקה ומסך דולק של המעטפת: הקישור עובר אליה (app-dnd: · app-keep:), ומה שנמסר לה נרשם במכשיר (swSync);
 // בדפדפן — מסך דולק מהדפדפן (Wake Lock), וההשתקה מוקפאת — דף אינו יכול להשתיק את הטלפון; הצלילים — של הדף, בשניהם (app/sound.js).
 var SHELL_SW = {
   dnd: { key: DND_KEY, label: MSG_DND, scheme: 'app-dnd', web: false },
@@ -200,7 +200,7 @@ var SHELL_SW = {
 };
 function _inApp() { return /\bwv\b/.test(navigator.userAgent); }
 function swHTML(k) {
-  var c = SHELL_SW[k], on = lsGet(c.key, '') === '1', app = _inApp();
+  var c = SHELL_SW[k], on = swOn(c.key), app = _inApp();
   if (!app && !c.web) {
     return '<a class="shelf-dnd is-frozen" data-sw="' + k + '" role="switch" aria-checked="false" aria-disabled="true" title="' + esc(MSG_ONLY_APP) + '">' +
       '<span>' + esc(c.label) + '<small>' + esc(MSG_ONLY_APP) + '</small></span><span class="dnd-sw" aria-hidden="true"></span></a>';
@@ -217,20 +217,35 @@ function dndHTML() {
 function dndToggle(el) {
   var c = SHELL_SW[(el && el.dataset.sw) || 'dnd'];
   if (el && el.getAttribute('aria-disabled') === 'true') return;
-  var on = lsGet(c.key, '') !== '1';
-  lsSet(c.key, on ? '1' : '');
-  if (c.key === KEEP_KEY) keepWeb();
+  var on = !swOn(c.key);
+  if (_inApp() && c.scheme) lsSet(c.key, on ? '1' : '');
+  sPickSet(c.key, on ? 1 : 0);
   if (c.key === SOUND_KEY && on) soundsInit();
-  if (!el) return;
-  el.setAttribute('aria-checked', String(on));
-  el.title = on ? MSG_DND_ON : MSG_DND_OFF;
-  if (_inApp() && c.scheme) el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
+  swSync();
+}
+// הבחירה של המשתמש חלה על המכשיר — בכל ציור, גם אחרי סנכרון ואחרי כניסה של משתמש אחר: המתגים שבמסך מתעדכנים במקום,
+// והמעטפת מקבלת קישור רק כשמה שנמסר לה (במכשיר, DND_KEY · KEEP_KEY) שונה מהבחירה.
+function swSync() {
+  if (!gauthUser()) return;
+  Object.keys(SHELL_SW).forEach(function (k) {
+    var c = SHELL_SW[k], on = swOn(c.key), app = _inApp();
+    document.querySelectorAll('[data-sw="' + k + '"]:not([aria-disabled])').forEach(function (el) {
+      el.setAttribute('aria-checked', String(on));
+      el.title = on ? MSG_DND_ON : MSG_DND_OFF;
+      if (app && c.scheme) el.setAttribute('href', c.scheme + ':' + (on ? 'off' : 'on'));
+    });
+    if (!app || !c.scheme || (lsGet(c.key, '') === '1') === on) return;
+    lsSet(c.key, on ? '1' : '');
+    var a = document.createElement('a'); a.href = c.scheme + ':' + (on ? 'on' : 'off'); a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  keepWeb();
 }
 // מסך דולק בדפדפן — Wake Lock כל עוד הדף גלוי והמתג דולק; הדפדפן משחרר אותו כשהדף מוסתר, ולכן נדרש שוב בחזרה.
 var _wake = null;
 function keepWeb() {
   if (_inApp() || !navigator.wakeLock) return;
-  var want = lsGet(KEEP_KEY, '') === '1' && document.visibilityState === 'visible';
+  var want = swOn(KEEP_KEY) && document.visibilityState === 'visible';
   if (want && !_wake) {
     navigator.wakeLock.request('screen').then(function (w) {
       _wake = w; w.addEventListener('release', function () { if (_wake === w) _wake = null; });
@@ -391,4 +406,4 @@ function shelfReturn(from) {
   });
 }
 
-export { coverUrl, lessonHas, DND_KEY, KEEP_KEY, dndHTML, keepWeb, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };
+export { coverUrl, lessonHas, DND_KEY, KEEP_KEY, dndHTML, swSync, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };

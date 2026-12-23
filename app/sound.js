@@ -5,7 +5,7 @@
 // (app-sound:<הקובץ>), כדי שיישמע גם כש«נא לא להפריע» חוסם מדיה — צליל אחר הוא קובץ בשם חדש, בלי APK;
 // בדפדפן — WebAudio, והקבצים מפוענחים מראש.
 
-import { lsGet } from '../core/storage.js';
+import { swOn } from './domain.js';
 
 var SOUND_KEY = 's_flip_sound';
 var FLIP_FILE = 'flip3.mp3', CLOSE_FILE = 'book-close.mp3', SOUND_FILES = [FLIP_FILE, CLOSE_FILE];
@@ -36,11 +36,11 @@ function _load(file, then) {
 // בדפדפן — הפענוח, רק כשהמתג דולק.
 function soundsInit() {
   if (_inApp()) { _shell('set=' + SOUND_FILES.join(',')); return; }
-  if (lsGet(SOUND_KEY, '') === '1') try { SOUND_FILES.forEach(function (f) { _load(f); }); } catch (e) { console.warn('[sound]', e); }
+  if (swOn(SOUND_KEY)) try { SOUND_FILES.forEach(function (f) { _load(f); }); } catch (e) { console.warn('[sound]', e); }
 }
 
 function soundPlay(file) {
-  if (lsGet(SOUND_KEY, '') !== '1') return;
+  if (!swOn(SOUND_KEY)) return;
   if (_inApp()) { _shell(file); return; }
   try {
     if (!_ctx()) return;

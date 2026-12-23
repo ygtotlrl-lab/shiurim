@@ -13,9 +13,9 @@ import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
 import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, KEEP_KEY, keepWeb, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
+import { DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
-import { SOUND_KEY, soundsInit } from './sound.js';
+import { soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
@@ -83,7 +83,7 @@ var LS_CFG = {
   // מפתח שאינו במרשם נמחק בעלייה.
   keys: function () {
     return [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, PEND_CFG.key,
-            LOG_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY, SOUND_KEY]
+            LOG_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY]
       .concat(eraKeys(), mirrorTables().map(mirrorKey));
   }
 };
@@ -179,6 +179,7 @@ function sRender() {
   document.body.classList.toggle('reading', read);
   document.body.classList.toggle('shelf', !read);
   navOn();
+  swSync();
   window.dispatchEvent(new Event('scroll')); // סרגל הסנכרון של הליבה נמדד מחדש — מעל השורה התחתונה של המסך הזה
   if (!read) document.body.classList.remove('calm');
   shellBare(false);
@@ -428,6 +429,7 @@ function sBoot() {
   if (bb) bb.innerHTML = botBarHTML();
   // הליבה עולה לפני הציור הראשון — המסך עולה מהמראה, והסימונים הממתינים מוצגים מהשנייה הראשונה.
   bootRun();
+  soundsInit(); // הצלילים מוכנים מראש
   sRender();
   try { history.replaceState(navState(0), ''); } catch (e) { /* בלי היסטוריה */ }
   sSyncPull().then(function () { sRender(); });
@@ -435,9 +437,6 @@ function sBoot() {
 
 // האחסון נפתח לפני כל קריאה ממנו — אחרי שה-CFG הוגדרו, כי המרשם קורא אותם.
 await lsOpen();
-// המתגים שנשמרו — מסך דולק בדפדפן, והצלילים מוכנים מראש
-keepWeb();
-soundsInit();
 // הלקוח — עם הסשן של האפליקציה (core/gauth.js), לפני הכניסה ולפני הסנכרון
 S.sb = sbWatch(window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, gauthClientOpts()));
 window.bootOk();
