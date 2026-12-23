@@ -535,7 +535,7 @@ function scanSheet(path, ratio, whites, shade, crop) {
 // הפיצול של סריקה כפולה (s, tt4s) — מאותה סריקה, ובלי טוסט.
 // טוסט באפליקציה — חמש שניות.
 var TOAST_MS = 5000;
-var ALT_RE = /^((laam|vil|hkd|mzv|mrh|tny|hyy|hyh|tt|mnh|sid|to|lt|sa|eyr|z|m|n|nz|k|t|yhsh|shm|mlk|ysh|yrm|yhz|tra|thl|msl|dan|dhy|mgl|zh|yl)\d*[gvxltm]|hft)\//;
+var ALT_RE = /^((laam|vil|hkd|mzv|mrh|tny|hyy|hyh|tt|mnh|sid|to|lt|sa|eyr|z|m|n|nz|k|t|yhsh|shm|mlk|ysh|yrm|yhz|tra|thl|msl|dan|dhy|mgl|zh|yl|mkl|oc)\d*[gvxltmn]|hft)\//;
 var altIO = null, altAt = 0;
 function altWatch(fig) {
   if (!('IntersectionObserver' in window)) return;
