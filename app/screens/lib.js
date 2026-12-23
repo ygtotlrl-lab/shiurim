@@ -73,7 +73,7 @@ function weekList() {
   ];
 }
 function subOf(e) {
-  try { return e[3](); } catch (err) { console.warn('[home] לימוד היום', e[1], err); return ''; }
+  try { return e[3](); } catch (err) { console.warn('[home] שיעורים יומיים', e[1], err); return ''; }
 }
 // פתיחה של לימוד — הספר עף מהכריכה
 function openAttr(l, screen) {
