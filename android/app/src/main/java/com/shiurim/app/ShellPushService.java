@@ -57,7 +57,7 @@ public class ShellPushService extends FirebaseMessagingService {
         // מראה אחד עם ההתראה שהמערכת מציגה כשהאפליקציה סגורה (ברירות המחדל שבמניפסט): הסמל הקטן וצבע האפליקציה, בלי סמל גדול —
         // אותה התראה בחזית וברקע, ובכל האפליקציות
         b.setSmallIcon(R.drawable.ic_stat)
-         .setColor(Color.parseColor("#96693F"))
+         .setColor(Color.parseColor("#7B2F3B"))
          .setContentTitle(title == null ? "" : title)
          .setContentText(body == null ? "" : body)
          .setStyle(new Notification.BigTextStyle().bigText(body == null ? "" : body))

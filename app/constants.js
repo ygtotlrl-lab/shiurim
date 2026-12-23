@@ -277,7 +277,7 @@ var LIB_ORDER = ['chumash', 'tehillim', 'tanya', 'rambam', 'siddur', 'hayom-yom'
 var COVER_TINT = { chumash: [62, 26, 32], tehillim: [52, 62, 76], tanya: [36, 98, 122], rambam: [55, 53, 51], 'hayom-yom': [59, 31, 40], 'chassidishe-parsha': [29, 16, 14], 'shulchan-aruch': [29, 15, 10],
   'ein-yaakov': [89, 69, 42], tanach: [67, 46, 31], mishnayot: [67, 47, 32], shas: [90, 69, 64], midrash: [76, 55, 37], zohar: [63, 45, 29], siddur: [40, 40, 40] };
 // בלי ספר — החום של האפליקציה (--brand-fill)
-var TINT_APP = [78, 52, 35];
+var TINT_APP = [123, 47, 59];
 // האוספים — המפתחות של LESSONS ו-LINKS
 var HOME_ROWS = [
   ['תורה ותפילה', ['siddur', 'tehillim', 'chumash', 'tanach']],

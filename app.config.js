@@ -6,7 +6,7 @@ self.APP = Object.freeze({
   shortName: 'שיעורים',
   description: 'שיעורים יומיים — רמב״ם שלושה פרקים ופרק תניא, מתוך הדפוס.',
   prefix: 's_',
-  colors: { theme: '#96693F', background: '#F6F1E6' },
+  colors: { theme: '#7B2F3B', background: '#F6F1E6' },
   // דף האופליין של ה-service worker — הכהה לפי אסימוני הערכה הכהה של האפליקציה
   offline: { light: { bg: '#F6F1E6', ink: '#2B2118' }, dark: { bg: '#1A1612', ink: '#EDE6DA' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
@@ -25,9 +25,9 @@ self.APP = Object.freeze({
     // משפט שלם ולא שם בלבד — הפועל מתאים למין השם
     offlineLine: 'השיעורים לא הצליחו להתחבר.',
     // לעולם אינו יורד — בלי קידום המכשיר המותקן אינו מקבל את ה-APK החדש.
-    versionCode: 62,
-    versionName: '4.8',
-    launcherBg: { kind: 'solid', color: '#96693F' },
+    versionCode: 63,
+    versionName: '4.9',
+    launcherBg: { kind: 'solid', color: '#7B2F3B' },
     // אפליקציות אחרות שקישור intent: רשאי לפתוח — שם ⟵ חבילה; ריק — המעטפת אינה פותחת אף אחת
     // כפתור «יציאה» שהמעטפת קולטת וסוגרת בו את האפליקציה
     exit: false,
