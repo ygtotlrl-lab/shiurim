@@ -11,7 +11,7 @@ import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
-import { selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
+import { tintSet, selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
@@ -178,6 +178,7 @@ function sRender() {
   }
   document.body.classList.toggle('reading', read);
   document.body.classList.toggle('shelf', !read);
+  tintSet(view.screen);
   navOn();
   swSync();
   window.dispatchEvent(new Event('scroll')); // סרגל הסנכרון של הליבה נמדד מחדש — מעל השורה התחתונה של המסך הזה
@@ -273,12 +274,13 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — שתיים: בשיעור — תרשים הספרים · בית · הגדרות · שיתוף (עמודי השיעור שבמסך, lessonShare), נאספת עם הסרגל העליון;
-// ובבית, בספריה ובהגדרות — צפה: גלולה (בית · ספריה · תרשים) ולידה עיגול החיפוש.
+// השורה התחתונה — צפה, ושתיים: בשיעור — גלולה (תרשים הספרים · בית · הגדרות) ולידה עיגול השיתוף (עמודי השיעור שבמסך, lessonShare), נאספת עם הסרגל העליון;
+// ובבית, בספריה ובהגדרות — גלולה (בית · ספריה · תרשים) ולידה עיגול החיפוש.
 function botBarHTML() {
   var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  return '<div class="in">' + it('chart-open', 'chart', MSG_NAV_CHART) + it('go-home', 'home', MSG_NAV_HOME) +
-    it('settings-open', 'settings', MSG_NAV_SETTINGS) + it('lesson-share', 'share', MSG_NAV_SHARE) + '</div>' +
+  return '<div class="in"><div class="nv-tb">' + it('chart-open', 'chart', MSG_NAV_CHART) + it('go-home', 'home', MSG_NAV_HOME) +
+    it('settings-open', 'settings', MSG_NAV_SETTINGS) + '</div>' +
+    '<button class="nv-sr" data-act="lesson-share" aria-label="' + esc(MSG_NAV_SHARE) + '">' + icon('share') + '</button></div>' +
     '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + '</div>' +
     '<button class="nv-sr" data-act="lib-go" data-id="find" aria-label="' + esc(MSG_FIND) + '">' + icon('search') + '</button></div>';
 }

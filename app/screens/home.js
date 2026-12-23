@@ -3,7 +3,7 @@ import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { gauthUser } from '../../core/gauth.js';
-import { fileUrl, lessonAppHref, lessonOpen, sPickSet, swOn } from '../domain.js';
+import { coverUrl, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
@@ -14,7 +14,6 @@ var TOP_N = 8;
 // שדרה לכל ספר — תמונת השדרה של הכריכה (app/covers/<k>-spine.webp), כולן באותו גובה וביחס של התמונה; ובאפור ו«בקרוב» כשאין לספר תוכן.
 // שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
 // cur — המסך הפתוח: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
-function coverUrl(l, part) { return 'app/covers/' + l.k + '-' + part + '.webp'; }
 function spineHTML(l, cur) {
   var st = ' style="background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
   if (!lessonOpen(l) && !l.url) {
@@ -55,9 +54,6 @@ function shelvesHTML(cur) {
 
 // ── החלפת ספר מתוך שיעור ──
 // אותו מדף בשתי קומות, בגיליון מלמטה, והספר הפתוח בטבעת זהב.
-function lessonHas(l, screen) {
-  return l.screen === screen || (l.subs || []).some(function (s) { return s.screen === screen; });
-}
 function booksPick(screen) {
   openModal(MSG_BOOKS_TITLE, shelvesHTML(screen), '');
 }
@@ -270,15 +266,13 @@ function later(ms, f) { setTimeout(f, ms); }
 function lessonByK(k) { return LESSONS.filter(function (l) { return l.k === k; })[0] || null; }
 
 function boxOf(r) { return { l: r.left, t: r.top, w: r.width, h: r.height }; }
-// הגובה שמעל שורת הניווט — הדף מתפרש עד אליה, והספר מתמרכז בו.
-function areaH() { return innerHeight - (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--readbar-h'), 10) || 60); }
 // גודל הספר במרכז — רוחב min(230px, 56% מהמסך) וגובה לפי היחס של הכריכות (2:3), ולא יותר מ-64% מגובה המסך.
 function midBox(l) {
   var vw = innerWidth, vh = innerHeight, w = Math.min(230, vw * 0.56), k = 1.5, h = w * k;
   if (h > vh * 0.64) { h = vh * 0.64; w = h / k; }
-  return { l: (vw - w) / 2, t: (areaH() - h) / 2, w: w, h: h };
+  return { l: (vw - w) / 2, t: (vh - h) / 2, w: w, h: h };
 }
-function fullBox() { return { l: 0, t: 0, w: innerWidth, h: areaH() }; }
+function fullBox() { return { l: 0, t: 0, w: innerWidth, h: innerHeight }; }
 // המעבר מהמלבן של הספר במרכז (m) אל מלבן אחר (b) — הזזה והגדלה בלבד.
 function flip(b, m, rest) {
   return 'translate(' + (b.l - m.l) + 'px,' + (b.t - m.t) + 'px) scale(' + (b.w / m.w) + ',' + (b.h / m.h) + ')' + (rest ? ' ' + rest : '');
@@ -324,7 +318,7 @@ function stCover(o, back, f) {
   if (back) { kf = kf.slice().reverse(); kf[1] = { transform: kf[1].transform, opacity: kf[1].opacity, offset: 0.45 }; }
   done(anim(o.cover, kf, T_OPEN, E_OPEN), f);
 }
-// הדף מתפרש עד כל המסך שמעל שורת הניווט — לבן ובלי צל; ובקיפול — חוזר לגודל הספר.
+// הדף מתפרש על כל המסך — לבן ובלי צל; ובקיפול — חוזר לגודל הספר.
 function stFull(o, back, f) {
   var s = flip(fullBox(), o.m), z = 'translate(0px,0px) scale(1,1)';
   var a = anim(o.box, back ? [{ transform: s }, { transform: z }] : [{ transform: z }, { transform: s }], T_FULL, E_FULL);
@@ -406,4 +400,4 @@ function shelfReturn(from) {
   });
 }
 
-export { coverUrl, lessonHas, DND_KEY, KEEP_KEY, dndHTML, swSync, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };
+export { DND_KEY, KEEP_KEY, dndHTML, swSync, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };

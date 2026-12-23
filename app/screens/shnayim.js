@@ -51,9 +51,9 @@ function shnayimMount() {
 function minhagFill(box) { scanInto(box, 'mnh'); }
 
 function specialPick() {
-  openModal(MSG_SPECIAL_TITLE, '<div class="pk-list">' + HAFTAROT.S.map(function (s, i) {
+  openModal(MSG_SPECIAL_TITLE, '<div class="pk-list"><div class="pk-box">' + HAFTAROT.S.map(function (s, i) {
     return '<button class="pk-it" data-act="special-go" data-id="' + i + '"><span class="pk-t">' + esc(s[0]) + '</span></button>';
-  }).join('') + '</div>', '');
+  }).join('') + '</div></div>', '');
 }
 
 // ההפטרה המיוחדת — הכותרת ועמודיה, במקום הקודמת.

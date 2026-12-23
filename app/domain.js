@@ -6,7 +6,7 @@ import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { logAction } from '../core/log.js';
 import { esc, openModal, pullRender, toast, uiNoDialog } from '../core/ui.js';
 import { hebDayLabel, hebGematria } from '../core/hebrew.js';
-import { ALIYOT, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, SBT_URL, MSG_SBT_OPEN } from './constants.js';
+import { ALIYOT, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, COVER_TINT, TINT_APP, SBT_URL, MSG_SBT_OPEN } from './constants.js';
 import { S, shell } from './state.js';
 
 import { icon } from './icons.js';
@@ -207,13 +207,33 @@ function tanyaChapName(c) { return c === 0 ? MSG_HAKDAMA : MSG_PEREK + hebGematr
 
 function tanyaLabel(c) { return PARSHIOT[c] + ' — ' + tanyaChapName(c); }
 
-// סרגל הקריאה — שם השיעור, באמצע, ופותח את הבחירה; בקצה השמאלי — «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
+// הספר של המסך — הרשומה שלו ב-LESSONS; ספר שנפתח מהתרשים בלבד — אין
+function lessonHas(l, screen) {
+  return l.screen === screen || (l.subs || []).some(function (s) { return s.screen === screen; });
+}
+function lessonOf(screen) { return LESSONS.filter(function (l) { return lessonHas(l, screen); })[0] || null; }
+function coverUrl(l, part) { return 'app/covers/' + l.k + '-' + part + '.webp'; }
+// הצבע של השורות הצפות והגיליונות — צבע הכריכה של הספר הפתוח (COVER_TINT), ובלי ספר — החום של האפליקציה:
+// --t לרקע ולכתב על לבן, ו---tl — אותו צבע בהיר, לכתב בערכה הכהה.
+function tintSet(screen) {
+  var l = lessonOf(screen), c = (l && COVER_TINT[l.k]) || TINT_APP, st = document.documentElement.style;
+  st.setProperty('--t', 'rgb(' + c.join() + ')');
+  st.setProperty('--tl', 'rgb(' + c.map(function (v) { return Math.round(v + (255 - v) * 0.6); }).join() + ')');
+}
+function thumbHTML(l) { return l ? '<img class="th" src="' + coverUrl(l, 'front') + '" width="1000" height="1500" alt="">' : ''; }
+// כותרת הגיליון של ספר — הכריכה, שם הספר מעל, והכותרת.
+function sheetBook(l, small) {
+  var t = sQ('#modal-title');
+  if (t) t.innerHTML = thumbHTML(l) + '<span class="sh-tw">' + (small ? '<small>' + esc(small) + '</small>' : '') + t.innerHTML + '</span>';
+}
+
+// סרגל הקריאה — צף מעל הדף, בצבע הספר: הכריכה, שם השיעור והבחירה, ופותח את הבורר; ולידו עיגול «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
 // fixed — שיעור של פריט אחד (תהלים פרק כ׳): השם בלבד, בלי בורר.
 function readBarHTML(kind, kicker, title, fixed) {
+  var in_ = thumbHTML(lessonOf(kind)) + '<span class="rb-tw"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></span>';
   return '<div class="readbar" id="readbar"><div class="in">' +
-    (fixed ? '<div class="rb-pick"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></div>'
-      : '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '"><span class="rb-k">' + esc(kicker) + '</span>' +
-    '<b>' + title + '</b>' + icon('down') + '</button>') +
+    (fixed ? '<div class="rb-pick">' + in_ + '</div>'
+      : '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '">' + in_ + icon('down') + '</button>') +
     '<button class="rb-books" data-act="books-open" aria-label="' + esc(MSG_BOOKS_TITLE) + '" title="' + esc(MSG_BOOKS_TITLE) + '">' +
     icon('books') + '</button></div></div>';
 }
@@ -279,8 +299,8 @@ function _leafDraw(leaf, im) {
 function lessonShare() {
   var leaves = Array.prototype.slice.call(document.querySelectorAll('#view .leaf'));
   if (!leaves.length) { toast(MSG_SHARE_NONE); return; }
-  var bar = document.querySelector('#readbar .rb-pick');
-  var title = bar ? bar.textContent.replace(/\s+/g, ' ').trim() : MSG_SHARE_TITLE;
+  var bar = Array.prototype.map.call(document.querySelectorAll('#readbar .rb-k, #readbar .rb-tw b'), function (x) { return x.textContent; });
+  var title = bar.join(' ').replace(/\s+/g, ' ').trim() || MSG_SHARE_TITLE;
   toast(MSG_SHARE_PREP);
   Promise.all(leaves.map(_leafJpeg)).then(function (out) {
     var pages = out.filter(Boolean);
@@ -350,13 +370,13 @@ function pickerOpen(kind) {
   var h = (P.head ? P.head() : '') + '<label class="pk-search">' + icon('search') + '<input type="search" data-inp="pick-q" aria-label="' +
           esc(MSG_PICK_SEARCH) + '" placeholder="' + esc(MSG_PICK_SEARCH) + '"></label><div class="pk-list" id="pk-list">';
   P.groups().forEach(function (g) {
-    h += '<div class="pk-grp"><div class="pk-gt">' + esc(g.title) + '</div>' + g.items.map(function (it) {
+    h += '<div class="pk-grp"><div class="pk-gt">' + esc(g.title) + '</div><div class="pk-box">' + g.items.map(function (it) {
       var on = it.i === cur;
       return '<button class="pk-it' + (on ? ' on' : '') + '" data-act="pick-go" data-k="' + kind + '" data-id="' + it.i +
              '" data-q="' + esc(pickNorm(g.title + ' ' + it.num + ' ' + it.name + ' ' + (it.i + 1))) + '">' +
              '<span class="pk-n">' + esc(it.num) + '</span><span class="pk-t">' + esc(it.name) +
              (on ? ' · ' + esc(MSG_PICK_CUR) : '') + '</span></button>';
-    }).join('') + '</div>';
+    }).join('') + '</div></div>';
   });
   h += '<p class="pk-none hidden" id="pk-none">' + esc(MSG_PICK_NONE) + '</p></div>';
   var foot = P.foot ? P.foot() : isR ? '<button class="btn ghost" data-act="moreh-open">' + esc(MSG_MOREH_OPEN) + '</button>'
@@ -364,6 +384,8 @@ function pickerOpen(kind) {
     : kind === 'shnayim' ? '<button class="btn ghost" data-act="minhag-open">' + esc(MSG_MINHAG_OPEN) + '</button>' +
       '<button class="btn ghost" data-act="special-open">' + esc(MSG_SPECIAL_OPEN) + '</button>' : '';
   openModal(P.title, h, foot);
+  var l = lessonOf(kind);
+  sheetBook(l, l ? l.lab : (sQ('#readbar .rb-k') || {}).textContent || '');
   var on = sQ('#pk-list .pk-it.on');
   if (on) on.scrollIntoView({ block: 'center' });
 }
@@ -402,14 +424,15 @@ function lessonAppHref(l) { return 'intent:#Intent;action=android.intent.action.
 function lessonPickOpen(k) {
   var l = LESSONS.concat(CHART_BOOKS).filter(function (x) { return x.k === k; })[0];
   if (!l || !l.subs) { uiNoDialog('lessonPickOpen', k); return; }
-  openModal(l.lab, '<div class="lp-list">' + l.subs.map(function (s) {
+  openModal(l.lab, '<div class="lp-list"><div class="pk-box">' + l.subs.map(function (s) {
     if (!s.screen) {
       return '<div class="lp-it off" aria-disabled="true"><span class="lp-t">' + esc(s.lab) + '</span>' +
         '<span class="lp-soon">' + esc(MSG_SOON) + '</span></div>';
     }
     return '<button class="lp-it" data-act="lesson-go" data-id="' + esc(s.screen) + '"><span class="lp-t">' + esc(s.lab) +
       '</span><span class="lp-go">' + icon('down') + '</span></button>';
-  }).join('') + '</div>', '');
+  }).join('') + '</div></div>', '');
+  sheetBook(lessonOf(l.subs[0].screen), '');
 }
 
 // ── תוספת בראש השיעור ──
@@ -871,6 +894,6 @@ function stripEnd() {
 
 function tanyaChapter(c) { return TANYA_CHAPTERS[c]; }
 
-export { selKey, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
+export { coverUrl, lessonHas, lessonOf, tintSet, selKey, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
          sLive, sPendKey, sPendKeyOf, sPick, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyMorehPages, tyShowSet, tyStep };

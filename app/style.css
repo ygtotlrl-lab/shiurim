@@ -7,7 +7,7 @@
   /* עמודת קריאה — המסך וסרגל הקריאה קוראים אותה, והיא מתרחבת בכל נקודת שבירה. */
   --col:390px;
   /* גובה סרגל הקריאה — הדף מתחיל מתחתיו, והסרגל נאסף מעליו. */
-  --readbar-h:60px;
+  --readbar-h:60px; --fl-h:50px;
   /* צבע האפליקציה — הקינמון של אריח האייקון, בבהירות של שאר הסט: באנר העדכון, פס החלון וצבע הנושא;
      והזהות שבמסכים — החום הכהה (--brand-fill): הכותרות, הכפתורים והמדף; הרקע — שמנת, והזהב לעיטורים. */
   --brand:#96693F; --on-brand:#FFFFFF;
@@ -27,6 +27,7 @@
   --home-ink:#4E3423; --nav-ink:#4E3423;
   /* הבית והספריה — לבן ואפור ניטרלי, כמו חנות ספרים: הצבע בא מהכריכות. */
   --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.82); --sh-on:rgba(0,0,0,.08); --sh-ac:#96693F;
+  --st:#FFFFFF; --st-2:#F2F2F5; --st-box:#FFFFFF; --t:#4E3423; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
   --cv:#3E2A1E;
   --leaf-shadow:0 1px 2px rgba(20,30,50,.08),0 6px 18px rgba(20,30,50,.07);
@@ -47,6 +48,7 @@
     --bad:#EB8EA4; --bad-soft:#2C1117;
     --leaf-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
     --shelf:#000000; --sh-alt:#1C1C1E; --sh-ink:#FFFFFF; --sh-dim:#A0A0A7; --sh-line:#343438; --sh-glass:rgba(44,44,47,.84); --sh-on:rgba(255,255,255,.15); --sh-ac:#D9A873;
+    --st:#1C1C1E; --st-2:#111113; --st-box:#2A2A2D; --t-ink:var(--tl);
     --sh-co:0 0 0 .5px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.6);
     --cubby:#30271F; --cubby-shade:rgba(0,0,0,.35); --plank:#7A5638;
     --home-ink:#D9BE8A; --nav-ink:#D9BE8A;
@@ -202,7 +204,7 @@ body.shelf main{max-width:none;padding:0}
 .nv .bb-it .ico{width:calc(24 * var(--u));height:calc(24 * var(--u));stroke-width:1.9}
 .nv .bb-it.on{background:var(--sh-on);color:var(--sh-ac)}
 .nv-sr.on{color:var(--sh-ac)}
-body.shelf .botbar{padding:0 0 calc(calc(16 * var(--u)) + env(safe-area-inset-bottom,0px));border:0;background:none;pointer-events:none}
+body.shelf .botbar{padding:0 0 calc(calc(16 * var(--u)) + env(safe-area-inset-bottom,0px))}
 body.shelf .botbar>.in{display:none}
 body.shelf .botbar>.nv{display:flex}
 body.shelf{--toast-bottom:calc(92 * var(--u))}
@@ -276,9 +278,11 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
 /* מסך נמוך (כמו Qin F21 Pro, ‏320×427) — הכל במסך אחד, בלי גלילה: הגובה הוא המסך פחות שורת הניווט,
    שורה נמוכה יותר, ספרים רזים ומדפים צרים ובמרכז. */
 @media (max-height:520px){
-  :root{--readbar-h:46px}
-  .bb-it{margin:4px 3px;gap:2px;font-size:10.5px;border-radius:12px}
-  .bb-it .ico{width:18px;height:18px}
+  :root{--readbar-h:46px; --fl-h:39px}
+  .rb-k{font-size:10.5px}
+  .rb-pick b{font-size:14.5px}
+  .botbar .in .bb-it{gap:1px;font-size:10px}
+  .botbar .in .bb-it .ico{width:17px;height:17px}
   .shelves .plank{height:4px}
   .shelf-dnd{padding-top:4px;font-size:10.5px}
   .dnd-sw{width:30px;height:17px}
@@ -290,15 +294,15 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
 /* בחירת חלק — גיליון מלמטה; חלק בלי תוכן — באפור ו«בקרוב». */
 .lp-soon{flex:none;font-size:var(--fs-2);color:var(--text-3);border:1px solid var(--border);border-radius:var(--r-7);
   padding:var(--sp-1) var(--sp-4)}
-.lp-go{color:var(--gold);display:flex}
+.lp-go{color:var(--t-ink);display:flex}
 .lp-go .ico{width:22px;height:22px;transform:rotate(90deg)}
-.lp-it.off .lp-t{color:var(--text-3)}
-.lp-list{padding:0 0 var(--sp-6)}
-.lp-it{width:100%;display:flex;align-items:center;gap:var(--sp-5);background:none;border:0;border-top:1px solid var(--border);
-  padding:var(--sp-6);cursor:pointer;text-align:start}
+.lp-it.off .lp-t{color:var(--sh-dim)}
+.lp-it{width:100%;display:flex;align-items:center;gap:var(--sp-5);background:none;border:0;border-bottom:.5px solid var(--sh-line);
+  padding:var(--sp-5) var(--sp-6);cursor:pointer;text-align:start}
+.lp-it:last-child{border-bottom:0}
 .lp-it.off{cursor:default}
-.lp-t{flex:1;min-width:0;font-family:var(--f-display);font-weight:700;font-size:var(--fs-5);color:var(--brand-ink)}
-.lp-it:not(.off):active{background:var(--gold-soft)}
+.lp-t{flex:1;min-width:0;font:600 17px/1.3 var(--f-body);color:var(--sh-ink)}
+.lp-it:not(.off):active{background:var(--sh-on)}
 
 /* השיעור על כל המסך — הדף מקצה לקצה, בלי רקע ובלי מרווח; הסרגל נאסף בגלילה ובהקשה. */
 body.reading{background:var(--leaf)}
@@ -306,16 +310,14 @@ body.reading main{padding:calc(var(--readbar-h) + env(safe-area-inset-top,0px)) 
   calc(var(--readbar-h) + env(safe-area-inset-bottom))}
 /* גובה רצועת העמודים — המסך בלי שני הסרגלים. */
 body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+/* הסרגל העליון — צף מעל הדף, בלי רקע: גלולה בצבע הספר ובה הכריכה, ולידה עיגול זכוכית; נגיעה ביניהם מגיעה לדף. */
 .readbar{position:fixed;inset-block-start:0;inset-inline:0;z-index:var(--z-2);
-  padding-top:env(safe-area-inset-top,0px);background:var(--card);border-bottom:1px solid var(--brand);
-  transition:transform var(--dur-4)}
-.readbar .in{position:relative;display:flex;align-items:center;justify-content:center;height:var(--readbar-h);
-  max-width:var(--col);margin:0 auto;padding:0 50px}
-/* החלפת ספר — כפתור קטן בקצה השמאלי של הסרגל; הריפוד שמשני הצדדים שומר את שם השיעור באמצע. */
-.rb-books{position:absolute;inset-inline-end:var(--sp-3);top:50%;transform:translateY(-50%);width:38px;height:38px;
-  display:grid;place-items:center;border:1px solid var(--border);border-radius:var(--r-4);background:var(--bg);
-  color:var(--gold);cursor:pointer;padding:0}
-.rb-books .ico{width:20px;height:20px}
+  padding-top:env(safe-area-inset-top,0px);pointer-events:none;transition:transform var(--dur-4)}
+.readbar .in{display:flex;align-items:center;gap:10px;height:var(--readbar-h);max-width:var(--col);margin:0 auto;padding:0 14px}
+.rb-books{pointer-events:auto;flex:none;width:var(--fl-h);height:var(--fl-h);display:grid;place-items:center;border:0;border-radius:50%;
+  background:var(--sh-glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);
+  box-shadow:0 0 0 .5px var(--sh-on),0 4px 14px rgba(0,0,0,.16);color:var(--t-ink);cursor:pointer;padding:0}
+.rb-books .ico{width:22px;height:22px}
 /* תרשים הספרים — על כל המסך, על לבן, ממורכז ובשוליים קטנים; ברוחב שנכנס למסך, ובהגדלה פי --z. התיבות — שוליים רכים ושקופים, בלי צבע;
    בלחיצה — מתכהים מעט, ומשתחררים מיד. */
 .ch-full{display:none;position:fixed;inset:0;z-index:var(--z-3);background:#fff;flex-direction:column}
@@ -332,31 +334,37 @@ body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-t
 .ch-spot{position:absolute;padding:0;border:0;border-radius:4px;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;
   box-shadow:inset 0 0 0 1px rgba(40,60,90,.10),inset 0 0 9px 1px rgba(40,60,90,.22)}
 .ch-spot:active{box-shadow:inset 0 0 0 1px rgba(40,60,90,.2),inset 0 0 14px 3px rgba(40,60,90,.34)}
-.rb-pick{flex:0 1 auto;min-width:0;max-width:100%;display:flex;align-items:center;gap:var(--sp-3);background:var(--bg);
-  border:1px solid var(--border);border-radius:var(--r-5);padding:var(--sp-3) var(--sp-5);cursor:pointer;text-align:start}
+.rb-pick{pointer-events:auto;flex:1;min-width:0;height:var(--fl-h);display:flex;align-items:center;gap:11px;background:var(--t);color:#fff;
+  border:0;border-radius:calc(var(--fl-h) / 2);padding:0 16px 0 18px;box-shadow:0 0 0 .5px rgba(255,255,255,.18),0 4px 14px rgba(0,0,0,.24);
+  cursor:pointer;text-align:start}
 div.rb-pick{cursor:default}
-.rb-k{flex:none;font-size:var(--fs-2);font-weight:700;color:var(--gold)}
-.rb-pick b{flex:1;min-width:0;font-family:var(--f-display);font-size:var(--fs-4);color:var(--brand-ink);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rb-pick b .sep{color:var(--gold);padding:0 .3em}
+.rb-pick .th{flex:none;width:auto;height:calc(var(--fl-h) - 11px);aspect-ratio:2/3;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 1px 4px rgba(0,0,0,.4)}
+.rb-tw{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rb-k{font:500 12px/1.2 var(--f-body);color:rgba(255,255,255,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-pick b{min-width:0;font:700 16.5px/1.25 var(--f-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-pick b .sep{padding:0 .3em;opacity:.7}
 .rb-2{display:flex;min-width:0}
 .rb-2>span{overflow:hidden;text-overflow:ellipsis}
 .rb-g{flex:0 1000 auto;min-width:2em}
 .rb-i{flex:0 1 auto}
-.rb-pick .ico{color:var(--gold)}
-body.calm .readbar{transform:translateY(-100%)}
+.rb-pick .ico{flex:none}
+/* נאספת עם הצל שמתחתיה */
+body.calm .readbar{transform:translateY(calc(-100% - 24px))}
 /* השורה התחתונה — צפה מעל הדף, ועולה ויורדת יחד עם הסרגל העליון. */
 .botbar{display:none;position:fixed;inset-block-end:0;inset-inline:0;z-index:var(--z-2);
-  padding-bottom:env(safe-area-inset-bottom,0px);background:var(--card);border-top:1px solid var(--brand);
-  transition:transform var(--dur-4)}
+  padding-bottom:env(safe-area-inset-bottom,0px);pointer-events:none;transition:transform var(--dur-4)}
 body.reading .botbar,body.shelf .botbar{display:block}
-body.calm .botbar{transform:translateY(100%)}
+body.calm .botbar{transform:translateY(calc(100% + 24px))}
 /* בשיעור הטוסטים מעל שורת הניווט — גם כשהיא נאספת בגלילה, כדי שלא תסתיר אותם כשהיא חוזרת. */
 body.reading .toasts{bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom) + var(--toasts-lift) + var(--readbar-h) + var(--sp-4))}
-/* כל כפתור שליש מרוחב השורה — מרחק בין השלושה ושטח לחיצה גדול. */
-.botbar .in{display:flex;align-items:stretch;height:var(--readbar-h);
-  max-width:var(--col);margin:0 auto;padding:0 var(--sp-4)}
-/* כמו הסרגל העליון — רקע לבן ופס מפריד בצבע האפליקציה; בחום האייקון, כתב רגיל ואייקון בקו דק; הלשוניות של הבית והספריה — .nv. */
+/* בשיעור — כמו שורת הבית: גלולת זכוכית ולידה עיגול, נמוכות יותר, והאייקונים בצבע הספר. */
+.botbar .in{display:flex;align-items:center;gap:10px;height:var(--readbar-h);max-width:var(--col);margin:0 auto;padding:0 14px 4px}
+.botbar .in .nv-tb,.botbar .in .nv-sr{height:var(--fl-h);border-radius:calc(var(--fl-h) / 2);box-shadow:0 0 0 .5px var(--sh-on),0 4px 14px rgba(0,0,0,.18)}
+.botbar .in .nv-tb{max-width:none;padding:3px}
+.botbar .in .nv-sr{width:var(--fl-h);color:var(--t-ink)}
+.botbar .in .nv-sr .ico{width:23px;height:23px;stroke-width:1.9}
+.botbar .in .bb-it{margin:0;gap:2px;color:var(--sh-ink);font-weight:600;font-size:11.5px}
+.botbar .in .bb-it .ico{color:var(--t-ink);stroke-width:1.9}
 .bb-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;margin:5px 4px;
   border:0;border-radius:16px;background:none;color:var(--nav-ink);font:400 var(--fs-2)/1 var(--f-body);text-decoration:none;cursor:pointer}
 .bb-it .ico{width:22px;height:22px;stroke-width:1.6}
@@ -399,37 +407,48 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 .read-end{display:flex;flex-wrap:wrap;gap:var(--sp-4);justify-content:center;padding:var(--sp-7) var(--sp-6)}
 .moreh{padding:var(--sp-6) var(--sp-4);scroll-margin-top:calc(var(--readbar-h) + 8px)}
 .moreh-hd{display:flex;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-3)}
-.moreh-hd h2{flex:1;font-family:var(--f-display);font-size:var(--fs-5);color:var(--brand-ink)}
+.moreh-hd h2{flex:1;font:800 20px/1.2 var(--f-body);color:var(--t)}
 .x-btn{flex:none;width:40px;height:40px;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--text-2);display:grid;place-items:center;cursor:pointer}
 .x-btn .ico{width:20px;height:20px}
 
 /* בחירת שיעור — גיליון מלמטה: חיפוש, קבוצה לכל הלכות או חומש, והנוכחי בזהב. */
 .veil-modal{align-items:flex-end}
 .veil-modal .sheet{width:100%;max-width:var(--col);max-height:min(78vh,720px);
-  background:var(--card);border-radius:var(--r-6) var(--r-6) 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);
+  background:var(--st);color:var(--sh-ink);border-radius:28px 28px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);
   padding-bottom:env(safe-area-inset-bottom)}
-.veil-modal .sheet::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--border);margin:var(--sp-4) auto 0}
+.veil-modal .sheet::before{content:"";flex:none;width:44px;height:5px;border-radius:3px;background:var(--sh-line);margin:var(--sp-4) auto 0}
 .veil-modal .sheet-hd{padding:var(--sp-4) var(--sp-6) var(--sp-3)}
-.veil-modal .sheet-hd h3{flex:1;font-family:var(--f-display);font-size:var(--fs-5);color:var(--brand-ink)}
+.veil-modal .sheet-hd h3{flex:1;min-width:0;display:flex;align-items:center;gap:14px;font:800 22px/1.2 var(--f-body);color:var(--sh-ink)}
+.veil-modal .sheet-hd .th{flex:none;width:auto;height:62px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.sh-tw{min-width:0}
+.sh-tw small{display:block;font:500 13.5px/1.3 var(--f-body);color:var(--sh-dim)}
+.veil-modal .sheet-hd .x{background:var(--sh-alt);border-radius:50%;color:var(--sh-dim)}
 .veil-modal .sheet-bd{display:flex;flex-direction:column}
 .sheet-bd > .ga-card{padding:var(--sp-3) var(--sp-6) var(--sp-6)}
-.veil-modal .sheet-ft{justify-content:center;padding:var(--sp-4) var(--sp-6);border-top:1px solid var(--border)}
+.veil-modal .sheet-ft{justify-content:center;padding:var(--sp-4) var(--sp-6);border-top:1px solid var(--sh-line)}
 /* כפתורי התחתית אחד מעל השני, ברוחב הגיליון — כולם באותו גודל, ברמב״ם ובשניים מקרא. */
 .veil-modal .sheet-ft:not(:empty){flex-direction:column;align-items:stretch;gap:var(--sp-3)}
 .veil-modal .sheet-ft .btn{width:100%;justify-content:center}
-.pk-search{display:flex;align-items:center;gap:var(--sp-4);margin:0 var(--sp-6) var(--sp-4);padding:0 var(--sp-5);
-  background:var(--bg);border:1px solid var(--border);border-radius:var(--r-5);color:var(--text-3)}
-.pk-search:focus-within{border-color:var(--gold)}
-.pk-search input{flex:1;min-width:0;border:0;background:none;outline:none;padding:var(--sp-4) 0;font-size:var(--fs-4);color:var(--text)}
-.pk-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:var(--sp-6)}
-.pk-gt{position:sticky;top:0;z-index:1;background:var(--card);padding:var(--sp-5) var(--sp-6) var(--sp-2);
-  font-size:var(--fs-2);font-weight:700;color:var(--gold)}
-.pk-it{width:100%;display:flex;align-items:baseline;gap:var(--sp-5);background:none;border:0;cursor:pointer;
-  padding:var(--sp-4) var(--sp-6);text-align:start;font-size:var(--fs-4)}
-.pk-n{flex:none;min-width:2.6em;font-family:var(--f-display);font-weight:700;color:var(--gold)}
-.pk-it.on{background:var(--gold-soft);box-shadow:inset -4px 0 0 var(--gold)}
-.pk-it.on .pk-t{font-weight:700;color:var(--brand-ink)}
-.pk-it:active{background:var(--brand-soft)}
+.veil-modal .btn{background:var(--t);border-radius:22px}
+.veil-modal .btn.ghost{background:var(--sh-alt);color:var(--t-ink);border-color:transparent}
+.pk-search{display:flex;align-items:center;gap:var(--sp-4);margin:0 var(--sp-5) var(--sp-4);padding:0 var(--sp-5);
+  background:var(--sh-alt);border-radius:22px;color:var(--sh-dim)}
+.pk-search:focus-within{box-shadow:0 0 0 2px var(--t-ink)}
+.pk-search input{flex:1;min-width:0;border:0;background:none;outline:none;padding:var(--sp-4) 0;font-size:var(--fs-4);color:var(--sh-ink)}
+/* הרשימה — על אפור, תיבה לבנה מעוגלת לכל קבוצה, והנוכחי מלא בצבע הספר. */
+.pk-list,.lp-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--st-2);padding:0 var(--sp-5) var(--sp-6)}
+.pk-gt{position:sticky;top:0;z-index:1;background:var(--st-2);padding:var(--sp-5) var(--sp-4) var(--sp-3);
+  font:700 13.5px/1.3 var(--f-body);color:var(--sh-dim)}
+.pk-box{border-radius:18px;overflow:hidden;background:var(--st-box)}
+.pk-list>.pk-box,.lp-list>.pk-box{margin-top:var(--sp-5)}
+.pk-it{width:100%;display:flex;align-items:center;gap:var(--sp-5);background:none;border:0;border-bottom:.5px solid var(--sh-line);cursor:pointer;
+  padding:13px 16px;text-align:start;font-size:var(--fs-4);color:var(--sh-ink)}
+.pk-it:last-child{border-bottom:0}
+.pk-n{flex:none;min-width:2.6em;font:700 16px/1.2 var(--f-body);color:var(--t-ink)}
+.pk-n:empty{display:none}
+.pk-it:active{background:var(--sh-on)}
+.pk-it.on{background:var(--t);color:#fff;font-weight:600;box-shadow:inset 0 0 0 1px var(--sh-on)}
+.pk-it.on .pk-n{color:#fff}
 .pk-none{text-align:center;color:var(--text-2);padding:var(--sp-7)}
 
 /* ── נקודות שבירה ──
@@ -445,9 +464,9 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 
 
 /* מתג השנה בבורר של תניא יומי — שתי אפשרויות, והנבחרת בצבע האפליקציה. */
-.ty-seg{display:flex;gap:var(--sp-2);margin:0 var(--sp-6) var(--sp-4);padding:3px;border:1px solid var(--border);border-radius:var(--r-5);background:var(--bg)}
-.ty-opt{flex:1;border:0;background:none;border-radius:var(--r-4);padding:var(--sp-3);font:600 var(--fs-3)/1.2 var(--f-body);color:var(--text-2);cursor:pointer}
-.ty-opt.on{background:var(--brand-fill);color:var(--on-brand)}
+.ty-seg{display:flex;gap:var(--sp-2);margin:0 var(--sp-5) var(--sp-4);padding:3px;border-radius:22px;background:var(--sh-alt)}
+.ty-opt{flex:1;border:0;background:none;border-radius:19px;padding:var(--sp-3);font:600 var(--fs-3)/1.2 var(--f-body);color:var(--sh-dim);cursor:pointer}
+.ty-opt.on{background:var(--t);color:#fff}
 
 /* ── הספרים החדשים ── */
 /* הצללה בסידור — מה שמחוץ לתפילה שנבחרה באפור שקוף, והטקסט נראה דרכו. */

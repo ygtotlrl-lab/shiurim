@@ -6,12 +6,11 @@ import { gauthUser } from '../../core/gauth.js';
 import { COVER_TINT, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
          MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_DAY, MSG_HOME_DONE, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_PART, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
-import { chLabel, hyLabel, lessonAppHref, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
+import { chLabel, coverUrl, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
 import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
 import { bookLabel } from '../books.js';
 import { BOOKS } from '../data.js';
 import { icon } from '../icons.js';
-import { coverUrl, lessonHas } from './home.js';
 
 // ── המסכים ──
 // home — הבית · lib — הספריה · cols — האוספים · col-<מספר> — אוסף אחד (HOME_ROWS) · ser-<ספר> — ספר בעל חלקים · find — החיפוש.
@@ -21,7 +20,6 @@ function libIs(screen) { return screen === 'home' || screen === 'lib' || screen 
 function libTab(screen) { return screen === 'home' || screen === 'find' ? screen : libIs(screen) ? 'lib' : ''; }
 
 function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { return l.k === k; })[0] || null; }
-function lessonOf(screen) { return LESSONS.filter(function (l) { return lessonHas(l, screen); })[0] || null; }
 
 // ── הכריכה ──
 // כל הכריכות בגודל אחד — הקבצים 1000×1500 (2:3). ספר בעל חלקים — שתי כריכות זו מאחורי זו.
@@ -183,7 +181,7 @@ function findFill(q) { var b = document.getElementById('lb-res'); if (b) b.inner
 function contMore(screen) {
   var r = lessonList().filter(function (x) { return x.s === screen; })[0];
   if (!r) return;
-  openModal(r.k || lessonOf(screen).lab, '<div class="lp-list"><button class="lp-it" data-act="cont-rm" data-id="' + esc(screen) + '"><span class="lp-t">' + esc(MSG_HOME_RM) + '</span></button></div>', '');
+  openModal(r.k || lessonOf(screen).lab, '<div class="lp-list"><div class="pk-box"><button class="lp-it" data-act="cont-rm" data-id="' + esc(screen) + '"><span class="lp-t">' + esc(MSG_HOME_RM) + '</span></button></div></div>', '');
 }
 function contRemove(screen) { closeModal(); lessonForget(screen); }
 
