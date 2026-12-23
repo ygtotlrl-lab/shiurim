@@ -55,6 +55,7 @@ function bkToday(k, i) { var b = BOOKS[k]; return b ? bookLabel(b, i) : ''; }
 // הלימודים לפי הלוח — [הספר, המסך, השם, מה לומדים]: של היום, ושל השבוע
 function dayList() {
   return [
+    ['siddur', 'bk-sid', 'סידור', function () { return bkToday('sid', 0); }],
     ['chumash', 'chumash', MSG_CHUMASH, function () { return chLabel(todayChumash()); }],
     ['tehillim', 'bk-thd', 'תהלים יומי', function () { return bkToday('thd', todayTehillimDay()); }],
     ['tanya', 'tanyay', MSG_TANYA_DAY, function () { return tyLabel(todayTanyaDay()); }],
