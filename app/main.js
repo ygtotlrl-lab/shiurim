@@ -274,15 +274,12 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — צפה, ושתיים: בשיעור — גלולה (תרשים הספרים · בית · הגדרות) ולידה עיגול השיתוף (עמודי השיעור שבמסך, lessonShare), נאספת עם הסרגל העליון;
-// ובבית, בספריה ובהגדרות — גלולה (בית · ספריה · תרשים) ולידה עיגול החיפוש.
+// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · תרשים) ולידה עיגול — בשיעור השיתוף (עמודי השיעור שבמסך, lessonShare), ובשאר החיפוש; בשיעור היא נאספת עם הסרגל העליון.
 function botBarHTML() {
   var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  return '<div class="in"><div class="nv-tb">' + it('chart-open', 'chart', MSG_NAV_CHART) + it('go-home', 'home', MSG_NAV_HOME) +
-    it('settings-open', 'settings', MSG_NAV_SETTINGS) + '</div>' +
-    '<button class="nv-sr" data-act="lesson-share" aria-label="' + esc(MSG_NAV_SHARE) + '">' + icon('share') + '</button></div>' +
-    '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + '</div>' +
-    '<button class="nv-sr" data-act="lib-go" data-id="find" aria-label="' + esc(MSG_FIND) + '">' + icon('search') + '</button></div>';
+  var rnd = function (cls, attr, lab, ico) { return '<button class="nv-sr ' + cls + '" ' + attr + ' aria-label="' + esc(lab) + '">' + icon(ico) + '</button>'; };
+  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + '</div>' +
+    rnd('nv-share', 'data-act="lesson-share"', MSG_NAV_SHARE, 'share') + rnd('nv-find', 'data-act="lib-go" data-id="find"', MSG_FIND, 'search') + '</div>';
 }
 // הלשונית של המסך הנוכחי — ברקע רך
 function navOn() {
@@ -330,7 +327,6 @@ var DOM_ACTIONS = {
   // ספר שנפתח בבורר — הבורר עולה מעל התרשים, והתרשים נסגר רק כשנבחר חלק; ספר שנפתח ישר — התרשים נסגר.
   'chart-go': function (el) { var a = el.dataset.a; chartTap(a ? function () { if (a !== 'lesson-pick') chartClose(); DOM_ACTIONS[a](el); } : null); },
   'lesson-share': function () { lessonShare(); },
-  'go-home': function () { go('home'); },
   // הבית והספריה — מסך אחר; ובחזרה מאוסף או מסדרה — כפתור החזרה של הדפדפן, ובלי היסטוריה — הספריה
   'lib-go': function (el) { if (el.dataset.id === view.screen) navTop(); else go(el.dataset.id); if (el.dataset.id === 'find') { var q = sQ('#lb-q'); if (q) q.focus(); } },
   'lib-back': function () { if (navDepth()) history.back(); else go(libUp(view.screen)); },
