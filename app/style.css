@@ -145,10 +145,10 @@ body.shelf main{max-width:none;padding:0}
 .ln-more .ico{width:calc(20 * var(--u));height:calc(20 * var(--u))}
 .ln{--ci:var(--c)}
 @media (prefers-color-scheme:dark){.ln{--ci:var(--cl)}}
-/* הכריכה — ברק השדרה לאורך הקצה הימני */
-.co{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--cv);box-shadow:var(--sh-co)}
-.co img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
-.co::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
+/* הכריכה — קפל השדרה לאורך הקצה הימני (5%), והחזית משמאלו, כך שהעיטור במרכז החזית; הקפל — שולי התמונה עצמה, מתוחים. */
+.co{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--cv) right/2000% 100% no-repeat;aspect-ratio:2/3;box-shadow:var(--sh-co)}
+.co img{position:absolute;inset-block:0;left:0;width:95%;height:100%;object-fit:fill}
+.co::after,.bk3-lbl::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
 .gone .co{visibility:hidden}
 .gone .sk .co:first-child{visibility:visible}
 /* הספריה — שתי עמודות, וספר בעל חלקים כערימה */
@@ -241,7 +241,7 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
   background-image:radial-gradient(ellipse at 40% 35%,rgba(255,255,255,.10),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);
   background-size:auto,3px 3px;box-shadow:inset -6px 0 10px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.3);
   will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bk3-lbl{position:absolute;inset:0;opacity:0;background:center/100% 100% no-repeat}
+.bk3-lbl{position:absolute;inset:0;opacity:0;background-position:left,right;background-size:95% 100%,2000% 100%;background-repeat:no-repeat}
 /* בגיליון החלפת הספר — אותו מדף, גדול ככל שהמסך נותן ובלי גלילה: הגובה — מה שנשאר מתחת לכותרת הגיליון, ולא יותר ממה
    שהשדרות (ביחס 1:6, שמונה בקומה) ממלאות לרוחב; כך בטלפון נמוך הן לפי הגובה, ובגבוה — לפי הרוחב, בלי ריק מעליהן. */
 .veil-modal .sheet:has(.shelves.in-sheet){max-height:none}

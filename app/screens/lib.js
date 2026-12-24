@@ -24,7 +24,8 @@ function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { retur
 // ── הכריכה ──
 // כל הכריכות ביחס אחד (2:3): בספריה — הקובץ המלא, 1000×1500, ובשורה קטנה (small) — 320×480, שעולה מיד. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
 function coHTML(l, small) {
-  return '<span class="co"><img src="' + coverUrl(l, small ? 'small' : 'front') + (small ? '" width="320" height="480"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
+  var u = coverUrl(l, small ? 'small' : 'front');
+  return '<span class="co" style="background-image:url(' + u + ')"><img src="' + u + (small ? '" width="320" height="480"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
 }
 
 // ── נפתחו לאחרונה ──
