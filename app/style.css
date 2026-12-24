@@ -126,7 +126,8 @@ body.shelf main{max-width:none;padding:0}
 .lb-bk{margin:0 var(--g) calc(14 * var(--u))}
 .lb-day{padding:0 var(--g)}
 .lb-sec{margin-top:calc(20 * var(--u))}
-.lb-sec h2{font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ac)}
+.lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ink)}
+.lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sh-ac)}
 /* הבית — שורה לכל לימוד, על הלבן וקו דק ביניהן: הכריכה, ולידה בתחתית השם ומתחתיו מה לומדים בצ׳יפ — בצבע הכריכה (--c, ובערכה הכהה --cl). */
 .lb-bx{margin-top:calc(4 * var(--u))}
 .ln{position:relative;display:flex}
