@@ -26,7 +26,7 @@
   --cubby:#F3E3E5; --cubby-shade:rgba(90,25,38,.14); --plank:#7B2F3B;
   --home-ink:#7B2F3B; --nav-ink:#7B2F3B;
   /* הבית והספריה — לבן ואפור ניטרלי, כמו חנות ספרים: הצבע בא מהכריכות. */
-  --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-row:#F7F7F9; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.92); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
+  --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-sep:#E7E7EB; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.92); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
   --st:#FFFFFF; --st-2:#F2F2F5; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
   --cv:#4A2129;
@@ -47,7 +47,7 @@
     --warn:#E8C27A; --warn-soft:#2B2214;
     --bad:#EB8EA4; --bad-soft:#2C1117;
     --leaf-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
-    --shelf:#000000; --sh-alt:#1C1C1E; --sh-row:#1C1C1E; --sh-ink:#FFFFFF; --sh-dim:#A0A0A7; --sh-line:#343438; --sh-glass:rgba(44,44,47,.92); --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
+    --shelf:#000000; --sh-alt:#1C1C1E; --sh-sep:#2F2F33; --sh-ink:#FFFFFF; --sh-dim:#A0A0A7; --sh-line:#343438; --sh-glass:rgba(44,44,47,.92); --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
     --st:#1C1C1E; --st-2:#111113; --st-box:#2A2A2D; --t-ink:var(--tl);
     --sh-co:0 0 0 .5px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.6);
     --cubby:#371C22; --cubby-shade:rgba(0,0,0,.35); --plank:#9A4453;
@@ -106,7 +106,7 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
 
 
-/* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע לבן (ובערכה הכהה שחור), הבית — אריחים, והספריה — כריכות עם צל. */
+/* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע לבן (ובערכה הכהה שחור), הבית — שורות בצבע הכריכה, והספריה — כריכות עם צל. */
 /* --u — נקודה אחת של Apple Books: המסך שממנו נמדד הוא 393×852, וכל המידות כאן ביחס אליו — בטלפון קטן או נמוך הכל קטן באותו יחס, ולא ממלא את המסך. */
 body.shelf{--u:clamp(.62px,min(.2545vw,.1174vh),1px)}
 body.shelf{background:var(--shelf)}
@@ -126,21 +126,19 @@ body.shelf main{max-width:none;padding:0}
 .lb-bk{margin:0 var(--g) calc(14 * var(--u))}
 .lb-day{padding:0 var(--g)}
 .lb-sec{margin-top:calc(22 * var(--u))}
-/* הבית — אריח לכל לימוד, שניים בשורה: הכריכה, ומתחתיה השם ומה לומדים; «פרשת השבוע» — שלושה בשורה. */
-.lb-bx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12 * var(--u));margin-top:calc(8 * var(--u))}
-.lb-bx.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(9 * var(--u))}
-.ln{position:relative;display:flex;border-radius:calc(16 * var(--u));background:var(--sh-row)}
-.ln-go{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:calc(11 * var(--u));padding:calc(16 * var(--u)) calc(6 * var(--u)) calc(14 * var(--u));border:0;background:none;color:inherit;text-align:center;cursor:pointer}
-.ln .co{flex:none;width:calc(124 * var(--u));max-width:100%;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-.three .co{width:calc(98 * var(--u))}
-.tx{width:100%;min-width:0}
-.ln b,.ln small{display:block;line-height:1.25;text-wrap:balance}
-.ln b{font-size:max(15px,calc(20 * var(--u)));font-weight:600}
-.ln small{margin-top:3px;font-size:max(12.5px,calc(15.5 * var(--u)));color:var(--sh-dim)}
-.three b{font-size:max(13px,calc(16.5 * var(--u)))}
-.three small{font-size:max(12px,calc(14 * var(--u)))}
-.ln-more{position:absolute;top:0;inset-inline-end:0;display:grid;place-items:center;width:calc(32 * var(--u));height:calc(40 * var(--u));padding:0;border:0;background:none;color:var(--sh-dim);cursor:pointer}
+/* הבית — שורה לכל לימוד, על הלבן וקו דק ביניהן: הכריכה, ולידה בתחתית השם ומתחתיו מה לומדים בצ׳יפ — בצבע הכריכה (--c, ובערכה הכהה --cl). */
+.lb-bx{margin-top:calc(4 * var(--u))}
+.ln{position:relative;display:flex}
+.ln+.ln{border-top:1px solid var(--sh-sep)}
+.ln-go{flex:1;min-width:0;display:flex;align-items:stretch;gap:calc(18 * var(--u));padding:calc(12 * var(--u)) 0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.ln .co{flex:none;width:calc(95 * var(--u));border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding-bottom:calc(4 * var(--u))}
+.ln b{font:700 calc(30 * var(--u))/1.15 var(--f-display);color:rgb(var(--ci))}
+.ln small{max-width:100%;margin-top:calc(9 * var(--u));padding:calc(5 * var(--u)) calc(14 * var(--u));border-radius:calc(17 * var(--u));background:rgba(var(--ci),.12);color:rgb(var(--ci));font-size:max(12px,calc(16.5 * var(--u)));line-height:1.3;font-weight:500}
+.ln-more{position:absolute;top:calc(6 * var(--u));inset-inline-end:0;display:grid;place-items:center;width:calc(40 * var(--u));height:calc(40 * var(--u));padding:0;border:0;background:none;color:var(--sh-dim);cursor:pointer}
 .ln-more .ico{width:calc(20 * var(--u));height:calc(20 * var(--u))}
+.ln{--ci:var(--c)}
+@media (prefers-color-scheme:dark){.ln{--ci:var(--cl)}}
 /* הכריכה — ברק השדרה לאורך הקצה הימני */
 .co{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--cv);box-shadow:var(--sh-co)}
 .co img{display:block;width:100%;height:auto}
