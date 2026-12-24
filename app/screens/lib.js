@@ -22,9 +22,9 @@ function libTab(screen) { return screen === 'home' || screen === 'find' ? screen
 function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { return l.k === k; })[0] || null; }
 
 // ── הכריכה ──
-// כל הכריכות ביחס אחד (2:3): בספריה — הקובץ המלא, 1000×1500, ובשורה קטנה (small) — 200×300, שעולה מיד. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
+// כל הכריכות ביחס אחד (2:3): בספריה — הקובץ המלא, 1000×1500, ובשורה קטנה (small) — 320×480, שעולה מיד. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
 function coHTML(l, small) {
-  return '<span class="co"><img src="' + coverUrl(l, small ? 'small' : 'front') + (small ? '" width="200" height="300"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
+  return '<span class="co"><img src="' + coverUrl(l, small ? 'small' : 'front') + (small ? '" width="320" height="480"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
 }
 
 // ── נפתחו לאחרונה ──
