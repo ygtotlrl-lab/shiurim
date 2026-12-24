@@ -147,7 +147,7 @@ body.shelf main{max-width:none;padding:0}
 @media (prefers-color-scheme:dark){.ln{--ci:var(--cl)}}
 /* הכריכה — ברק השדרה לאורך הקצה הימני */
 .co{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--cv);box-shadow:var(--sh-co)}
-.co img{display:block;width:100%;height:auto}
+.co img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
 .co::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
 .gone .co{visibility:hidden}
 .gone .sk .co:first-child{visibility:visible}
@@ -184,15 +184,16 @@ body.shelf main{max-width:none;padding:0}
 .lb-none{padding:calc(40 * var(--u)) var(--g);text-align:center;color:var(--sh-dim)}
 .lb-pg button:active,.lb-pg a:active{filter:brightness(.93)}
 body.shelf{--toast-bottom:calc(92 * var(--u))}
-@media (min-width:800px){
-  body.shelf{--u:1px}
-  .lb-pg{--g:max(40px,calc((100vw - 1160px) / 2));padding-top:96px;padding-bottom:60px}
+@media (min-width:900px){
+  body.shelf{--u:1px;--gw:max(40px,calc((100vw - 1160px) / 2))}
+  .lb-pg{--g:var(--gw);padding-top:26px;padding-bottom:60px}
+  .lb-hd,.lb-pg>h1{min-height:42px;line-height:42px}
+  .lb-top{margin-top:-26px;padding-block:18px}
   .lb-gr{grid-template-columns:repeat(5,1fr);gap:34px}
   .lb-day{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
-  .lb-top{margin-top:-96px;padding-top:96px}
-  body.shelf .botbar{inset-block:18px auto;padding:0}
-  body.shelf .nv{justify-content:center}
-  body.shelf .nv-tb{max-width:430px}
+  body.shelf .botbar{inset-block:19px auto;padding:0}
+  body.shelf .nv{justify-content:flex-end;max-width:none;padding-inline-end:calc(var(--gw) + var(--rb-h) + 14px)}
+  body.shelf .nv-tb{flex:0 1 330px}
   body.shelf .bb-it{flex-direction:row;gap:8px;font-size:15px}
   body.shelf{--toast-bottom:24px}
   }
