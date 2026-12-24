@@ -9,12 +9,12 @@
   /* גובה סרגל הקריאה — הדף מתחיל מתחתיו, והסרגל נאסף מעליו. */
   --readbar-h:60px; --fl-h:50px; --rb-h:42px;
   /* צבע האפליקציה — הבורדו של אריח האייקון, בבהירות של שאר הסט: באנר העדכון, פס החלון וצבע הנושא;
-     והוא גם הזהות שבמסכים (--brand-fill): הכותרות והכפתורים; הרקע — שמנת, והזהב לעיטורים. */
+     והוא גם הזהות שבמסכים (--brand-fill): הכותרות והכפתורים; הרקע — בורדו בהיר מאוד, והזהב לעיטורים. */
   --brand:#7B2F3B; --on-brand:#FFFFFF;
 
-  --bg:#F6F1E6; --card:#FFFFFF;
-  --text:#2B2118; --text-2:#6E5F50; --text-3:#9A8B7A;
-  --border:#E2D7C2;
+  --bg:#F7ECEE; --card:#FFFFFF;
+  --text:#2A1A1D; --text-2:#6B5559; --text-3:#98858A;
+  --border:#E6D5D8;
   --brand-fill:#7B2F3B; --brand-ink:#7B2F3B; --brand-soft:#F3E3E5;
   --gold:#A5843A; --gold-soft:#F1E9D4;
   --ok:#2F6B4F; --ok-soft:#E6F2EC;
@@ -22,14 +22,14 @@
   --bad:#9D2541; --bad-soft:#F9EBEF;
   /* הדף עצמו לבן בשתי הערכות — סריקה על נייר לבן, וההלבנה מכסה בלבן. */
   --leaf:#FFFFFF;
-  /* מדף הכריכות — בחום של עץ: רקע שמנת, תאים רכים ומדף דק; והעור שמאחורי הכריכות (--cv) זהה בשתי הערכות, כמו כריכה אמיתית. */
-  --cubby:#EBE1CD; --cubby-shade:rgba(70,45,20,.10); --plank:#4E3423;
+  /* מדף הכריכות — בבורדו של האפליקציה: תאים בגוון רך ומדף דק מלא; והעור שמאחורי הכריכות (--cv) זהה בשתי הערכות, כמו כריכה אמיתית. */
+  --cubby:#F3E3E5; --cubby-shade:rgba(90,25,38,.14); --plank:#7B2F3B;
   --home-ink:#7B2F3B; --nav-ink:#7B2F3B;
   /* הבית והספריה — לבן ואפור ניטרלי, כמו חנות ספרים: הצבע בא מהכריכות. */
   --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-row:#F7F7F9; --sh-sep:#E7E7EB; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.82); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
   --st:#FFFFFF; --st-2:#F2F2F5; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
-  --cv:#3E2A1E;
+  --cv:#4A2129;
   --leaf-shadow:0 1px 2px rgba(20,30,50,.08),0 6px 18px rgba(20,30,50,.07);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
   --f-body:Heebo,sans-serif;
@@ -38,9 +38,9 @@
 /* ── הערכה הכהה ── */
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#1A1612; --card:#231D17;
-    --text:#EDE6DA; --text-2:#B0A391; --text-3:#8A7E6E;
-    --border:#3A3026;
+    --bg:#1E1215; --card:#2A1B1F;
+    --text:#F0E4E6; --text-2:#B9A3A8; --text-3:#8F797E;
+    --border:#432D32;
     --brand-fill:#7B2F3B; --brand-ink:#E8AAB4; --brand-soft:#371C22;
     --gold:#D2B46A; --gold-soft:#2C2718;
     --ok:#7FCBA6; --ok-soft:#14261D;
@@ -50,7 +50,7 @@
     --shelf:#000000; --sh-alt:#1C1C1E; --sh-row:#1C1C1E; --sh-sep:#2F2F33; --sh-ink:#FFFFFF; --sh-dim:#A0A0A7; --sh-line:#343438; --sh-glass:rgba(44,44,47,.84); --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
     --st:#1C1C1E; --st-2:#111113; --st-box:#2A2A2D; --t-ink:var(--tl);
     --sh-co:0 0 0 .5px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.6);
-    --cubby:#30271F; --cubby-shade:rgba(0,0,0,.35); --plank:#7A5638;
+    --cubby:#371C22; --cubby-shade:rgba(0,0,0,.35); --plank:#9A4453;
     --home-ink:#E8AAB4; --nav-ink:#E8AAB4;
   }
 }
@@ -106,6 +106,10 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
 
 
+/* מסך הפתיחה, כשהמסך כבר מצויר מתחתיו (bootReveal) — כמעט אטום, כדי שהדפדפן יצייר את מה שמתחתיו לפני שהוא נחשף. */
+body>.view-boot{opacity:.999;transition:opacity .15s}
+body>.view-boot.out{opacity:0;pointer-events:none}
+
 /* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע לבן (ובערכה הכהה שחור), הבית — רשימות שקטות, והספריה — כריכות עם צל. */
 /* --u — נקודה אחת של Apple Books: המסך שממנו נמדד הוא 393×852, וכל המידות כאן ביחס אליו — בטלפון קטן או נמוך הכל קטן באותו יחס, ולא ממלא את המסך. */
 body.shelf{--u:clamp(.62px,min(.2545vw,.1174vh),1px)}
@@ -116,7 +120,8 @@ body.shelf main{max-width:none;padding:0}
 .lb-pg h2{font:600 max(12px,calc(14 * var(--u)))/1.3 var(--f-body);color:var(--sh-dim)}
 .lb-pg button{font-family:var(--f-body)}
 .lb-hd{display:flex;align-items:center;justify-content:space-between;gap:calc(12 * var(--u));padding:0 var(--g)}
-.lb-date{margin-top:3px;font-size:max(11.5px,calc(14.5 * var(--u)));color:var(--sh-dim)}
+.lb-hd>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 calc(12 * var(--u));min-width:0}
+.lb-date{font-size:max(11.5px,calc(14.5 * var(--u)));color:var(--sh-dim)}
 .lb-av,.lb-rd{flex:none;display:grid;place-items:center;width:calc(38 * var(--u));height:calc(38 * var(--u));padding:0;border:0;border-radius:50%;cursor:pointer}
 .lb-av{background:var(--sh-alt);color:var(--sh-ac);font-weight:600;font-size:calc(16 * var(--u))}
 .lb-av .ico{width:calc(20 * var(--u));height:calc(20 * var(--u))}
@@ -128,9 +133,9 @@ body.shelf main{max-width:none;padding:0}
 /* הרשימות שבבית — תיבה אפורה בהירה, ושורה לכל לימוד: כריכה קטנה, השם ומה לומדים. */
 .lb-bx{margin-top:calc(8 * var(--u));border-radius:calc(14 * var(--u));background:var(--sh-row);overflow:hidden}
 .ln{position:relative;display:flex;align-items:center}
-.ln+.ln::before{content:"";position:absolute;top:0;inset-inline:calc(53 * var(--u)) 0;height:1px;background:var(--sh-sep)}
-.ln-go{flex:1;min-width:0;display:flex;align-items:center;gap:calc(13 * var(--u));min-height:calc(56 * var(--u));padding:calc(8 * var(--u)) calc(13 * var(--u));border:0;background:none;color:inherit;text-align:start;cursor:pointer}
-.ln .co{flex:none;width:calc(27 * var(--u));border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ln+.ln::before{content:"";position:absolute;top:0;inset-inline:calc(66 * var(--u)) 0;height:1px;background:var(--sh-sep)}
+.ln-go{flex:1;min-width:0;display:flex;align-items:center;gap:calc(14 * var(--u));min-height:calc(70 * var(--u));padding:calc(7 * var(--u)) calc(13 * var(--u));border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.ln .co{flex:none;width:calc(39 * var(--u));border-radius:2px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tx{flex:1;min-width:0}
 .ln b,.ln small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
 .ln b{font-size:max(13px,calc(16 * var(--u)));font-weight:500}

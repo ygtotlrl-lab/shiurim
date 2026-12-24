@@ -6,9 +6,9 @@ self.APP = Object.freeze({
   shortName: 'שיעורים',
   description: 'שיעורים יומיים — רמב״ם שלושה פרקים ופרק תניא, מתוך הדפוס.',
   prefix: 's_',
-  colors: { theme: '#7B2F3B', background: '#F6F1E6' },
+  colors: { theme: '#7B2F3B', background: '#F7ECEE' },
   // דף האופליין של ה-service worker — הכהה לפי אסימוני הערכה הכהה של האפליקציה
-  offline: { light: { bg: '#F6F1E6', ink: '#2B2118' }, dark: { bg: '#1A1612', ink: '#EDE6DA' } },
+  offline: { light: { bg: '#F7ECEE', ink: '#2A1A1D' }, dark: { bg: '#1E1215', ink: '#F0E4E6' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
   supabase: {
     url: 'https://zrftjkghhjhqzopvdzou.supabase.co',

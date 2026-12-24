@@ -425,14 +425,30 @@ document.addEventListener('touchstart', pzSwipeStart, { passive: true });
 document.addEventListener('touchmove', pzSwipeMove, { passive: true });
 
 // ── העלייה ──
+// הדף נחשף בבת אחת: הסמל שבמרכז נשאר מעל המסך עד שהגופן והכריכות שבו מוכנים (ולכל היותר BOOT_MS), ואז נמוג —
+// בלי זה הטלפון מצייר קודם את החלקים הצפים, ואת שאר המסך רגע אחריהם.
+var BOOT_MS = 1500;
+function bootReveal(el) {
+  if (!el) return;
+  var imgs = [].map.call(document.querySelectorAll('#view .lb-pg img'), function (i) { return i.decode ? i.decode().catch(function () {}) : null; });
+  Promise.race([Promise.all([document.fonts ? document.fonts.ready : null].concat(imgs)), new Promise(function (r) { setTimeout(r, BOOT_MS); })]).then(function () {
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); }, 200);
+    }); });
+  });
+}
 function sBoot() {
   shell.sRender = sRender;
+  var boot = sQ('#view .view-boot');
+  if (boot) document.body.appendChild(boot);
   var bb = sQ('#botbar');
   if (bb) bb.innerHTML = botBarHTML();
   // הליבה עולה לפני הציור הראשון — המסך עולה מהמראה, והסימונים הממתינים מוצגים מהשנייה הראשונה.
   bootRun();
   soundsInit(); // הצלילים מוכנים מראש
   sRender();
+  bootReveal(boot);
   try { history.replaceState(navState(0), ''); } catch (e) { /* בלי היסטוריה */ }
   sSyncPull().then(function () { sRender(); });
 }

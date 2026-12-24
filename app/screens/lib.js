@@ -22,9 +22,9 @@ function libTab(screen) { return screen === 'home' || screen === 'find' ? screen
 function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { return l.k === k; })[0] || null; }
 
 // ── הכריכה ──
-// כל הכריכות בגודל אחד — הקבצים 1000×1500 (2:3). ספר בעל חלקים — שתי כריכות זו מאחורי זו.
-function coHTML(l) {
-  return '<span class="co"><img src="' + coverUrl(l, 'front') + '" width="1000" height="1500" alt="" decoding="async"></span>';
+// כל הכריכות ביחס אחד (2:3): בספריה — הקובץ המלא, 1000×1500, ובשורה קטנה (small) — 200×300, שעולה מיד. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
+function coHTML(l, small) {
+  return '<span class="co"><img src="' + coverUrl(l, small ? 'small' : 'front') + (small ? '" width="200" height="300"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
 }
 
 // ── נפתחו לאחרונה ──
@@ -78,7 +78,7 @@ function openAttr(l, screen) {
 }
 // שורה ברשימה — כריכה קטנה, השם ומה לומדים; more — ⋯ בקצה.
 function lineHTML(l, screen, name, sub, more) {
-  return '<div class="ln"><button class="ln-go" ' + openAttr(l, screen) + '>' + coHTML(l) + '<span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>' + (more || '') + '</div>';
+  return '<div class="ln"><button class="ln-go" ' + openAttr(l, screen) + '>' + coHTML(l, true) + '<span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>' + (more || '') + '</div>';
 }
 function planHTML(e) { var l = lessonAny(e[0]); return l && lessonOpen(l) ? lineHTML(l, e[1], e[2], subOf(e)) : ''; }
 // לימוד לפי הלוח שאינו ברשימות, שנפתח ביום קודם — מה שייפתח בלחיצה: השיעור של היום (autoPick)
@@ -123,7 +123,7 @@ function rowHTML(attr, name, sub, pic) {
 }
 // אוסף — שלושת הספרים הראשונים שבו לפי סדר הספריה, בערימה: הראשון — מלפנים.
 function fanHTML(ks) {
-  return '<span class="fan">' + LIB_ORDER.filter(function (k) { return ks.indexOf(k) >= 0; }).slice(0, 3).reverse().map(function (k) { return coHTML(lessonAny(k)); }).join('') + '</span>';
+  return '<span class="fan">' + LIB_ORDER.filter(function (k) { return ks.indexOf(k) >= 0; }).slice(0, 3).reverse().map(function (k) { return coHTML(lessonAny(k), true); }).join('') + '</span>';
 }
 function colsHTML() {
   return backHTML() + topHTML(MSG_COLS) + '<div class="lb-rows lb-cols">' + HOME_ROWS.map(function (r, i) {
