@@ -6,7 +6,7 @@ import { gauthUser } from '../../core/gauth.js';
 import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
          MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
-import { chLabel, coverUrl, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tintOf, tyLabel } from '../domain.js';
+import { chLabel, coverUrl, hingeCss, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tintOf, tyLabel } from '../domain.js';
 import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
 import { bookLabel } from '../books.js';
 import { BOOKS } from '../data.js';
@@ -25,7 +25,7 @@ function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { retur
 // כל הכריכות ביחס אחד (2:3): בספריה — הקובץ המלא, 1000×1500, ובשורה קטנה (small) — 320×480, שעולה מיד. ספר בעל חלקים — שתי כריכות זו מאחורי זו.
 function coHTML(l, small) {
   var u = coverUrl(l, small ? 'small' : 'front');
-  return '<span class="co" style="background-image:url(' + u + ')"><img src="' + u + (small ? '" width="320" height="480"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
+  return '<span class="co" style="' + hingeCss(l) + 'background-image:url(' + u + ')"><img src="' + u + (small ? '" width="320" height="480"' : '" width="1000" height="1500"') + ' alt="" decoding="async"></span>';
 }
 
 // ── נפתחו לאחרונה ──

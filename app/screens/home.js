@@ -3,7 +3,7 @@ import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { gauthUser } from '../../core/gauth.js';
-import { coverUrl, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
+import { coverUrl, hingeCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
@@ -290,7 +290,7 @@ function ovMake(l) {
   ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<div class="bk3-dim"></div><div class="bk3-in" style="left:' + m.l + 'px;top:' + m.t + 'px;width:' + m.w + 'px;height:' + m.h + 'px">' +
     '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover">' +
-    '<div class="bk3-lbl" style="background-image:url(' + coverUrl(l, 'front') + '),url(' + coverUrl(l, 'front') + ')"></div></div></div></div>';
+    '<div class="bk3-lbl" style="' + hingeCss(l) + 'background-image:url(' + coverUrl(l, 'front') + '),url(' + coverUrl(l, 'front') + ')"></div></div></div></div>';
   document.body.appendChild(ov);
   return { el: ov, m: m, dim: ov.querySelector('.bk3-dim'), box: ov.querySelector('.bk3-in'), rot: ov.querySelector('.bk3-rot'),
     shade: ov.querySelector('.bk3-shade'), cover: ov.querySelector('.bk3-cover'), lbl: ov.querySelector('.bk3-lbl') };
