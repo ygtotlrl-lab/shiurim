@@ -4,7 +4,7 @@ import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { dayToday } from '../../core/util.js';
 import { gauthUser } from '../../core/gauth.js';
 import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
-         MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
+         MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, coverUrl, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tintOf, tyLabel } from '../domain.js';
 import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
@@ -93,12 +93,13 @@ function secHTML(title, inner) {
 // התאריך הוא של היום האזרחי — אינו מתחלף בשקיעה.
 function dateHTML() {
   var d = new Date(), h = hebDate(d);
-  return h.ok ? '<span class="rb-k">' + esc('יום ' + HEB_DOW[d.getDay()]) + '</span><b>' + esc(h.dayLabel + ' ' + h.monthName + ' ' + h.yearLabelFull) + '</b>' : '';
+  return h.ok ? '<span>' + esc('יום ' + HEB_DOW[d.getDay()] + ' · ' + h.dayLabel + ' ' + h.monthName + ' ' + h.yearLabelFull) + '</span>' : '';
 }
+var MARK_SRC = 'icons/icon-512.ed063a25.png';
 function homeHTML() {
   var u = gauthUser(), nm = String((u && (u.full_name || u.name)) || '').trim();
-  // הסרגל — כמו בשיעור: גלולה ובה התאריך, ולידה עיגול החשבון
-  return '<header class="lb-top"><h1>' + esc(MSG_HOME) + '</h1><div class="rb-pick"><span class="rb-tw">' + dateHTML() + '</span></div>' +
+  // ראש הבית — פס רך בצבע האפליקציה: הסמל, השם ומתחתיו התאריך, ובצד השני עיגול החשבון
+  return '<header class="lb-top"><img src="' + MARK_SRC + '" width="512" height="512" alt=""><h1>' + esc(self.APP.name) + dateHTML() + '</h1>' +
     '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '">' + (nm ? esc(nm.charAt(0)) : icon('user')) + '</button></header>' +
     '<div class="lb-day">' + secHTML(MSG_HOME_TODAY, dayList().map(planHTML).join('')) + '<div>' +
     secHTML(MSG_HOME_WEEK, weekList().map(planHTML).join('')) + secHTML(MSG_HOME_CONT, lessonList().map(contHTML).join('')) + '</div></div>';
