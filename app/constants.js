@@ -265,10 +265,10 @@ var RAMBAM_VOLS = ["hkd","mzv","laam1","laam2","laam3","laam4","laam5","laam6","
 var KEY_TH_PEOPLE = 'tehillim_people';
 // העמוד האחרון בכל לימוד — לכל משתמש, ומסתנכרן בין המכשירים שלו, כמו הבחירה.
 var KEY_LAST_PAGE = 'last_page';
-// הלימודים שנפתחו, מהאחרון — ל«המשך הלימוד» ול«נלמדו היום», לכל משתמש ומסתנכרן בין המכשירים שלו
+// הלימודים שנפתחו, מהאחרון — ל«נפתחו לאחרונה» ול«נלמדו היום», לכל משתמש ומסתנכרן בין המכשירים שלו
 var KEY_LAST_LESSON = 'last_lesson';
 // הבית והספריה (app/screens/lib.js)
-var MSG_HOME = 'בית', MSG_HOME_CONT = 'המשך הלימוד', MSG_HOME_TODAY = 'שיעורים יומיים', MSG_HOME_WEEK = 'פרשת השבוע', MSG_HOME_DONE = 'נלמדו היום', MSG_HOME_DAY = 'השיעור של היום',
+var MSG_HOME = 'בית', MSG_HOME_CONT = 'נפתחו לאחרונה', MSG_HOME_TODAY = 'שיעורים יומיים', MSG_HOME_WEEK = 'פרשת השבוע', MSG_HOME_DONE = 'נלמדו היום', MSG_HOME_DAY = 'השיעור של היום',
   MSG_HOME_PAGE = 'עמוד ', MSG_HOME_PART = 'לימודים', MSG_HOME_MORE = 'אפשרויות', MSG_HOME_RM = 'הסרה מהרשימה', MSG_HOME_ACC = 'החשבון וההגדרות';
 var MSG_LIB = 'ספריה', MSG_COLS = 'אוספים', MSG_FIND = 'חיפוש', MSG_FIND_PH = 'שם של ספר', MSG_FIND_NONE = 'אין ספר התואם את החיפוש', MSG_SERIES = 'סדרה', MSG_PARTS = 'חלקים', MSG_BACK = 'חזרה', MSG_BOOKS_N = 'ספרים';
 // סדר הספרים בספריה — כפי שנקבע ביד

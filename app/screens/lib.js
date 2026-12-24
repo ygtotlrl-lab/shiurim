@@ -7,14 +7,14 @@ import { COVER_TINT, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORD
          MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_DAY, MSG_HOME_DONE, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_PART, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, coverUrl, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
-import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
+import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
 import { bookLabel } from '../books.js';
 import { BOOKS } from '../data.js';
 import { icon } from '../icons.js';
 
 // ── המסכים ──
 // home — הבית · lib — הספריה · cols — האוספים · col-<מספר> — אוסף אחד (HOME_ROWS) · ser-<ספר> — ספר בעל חלקים · find — החיפוש.
-// ספר שנפתח מהתרשים בלבד (CHART_BOOKS) אינו כאן בשום מקום, וגם לא ב«המשך הלימוד» וב«נלמדו היום».
+// ספר שנפתח מהתרשים בלבד (CHART_BOOKS) אינו כאן בשום מקום, וגם לא ב«נפתחו לאחרונה» וב«נלמדו היום».
 function libIs(screen) { return screen === 'home' || screen === 'lib' || screen === 'cols' || screen === 'find' || /^(col|ser)-/.test(screen); }
 // הלשונית שמסומנת — אוסף וסדרה הם חלק מהספריה
 function libTab(screen) { return screen === 'home' || screen === 'find' ? screen : libIs(screen) ? 'lib' : ''; }
@@ -47,7 +47,7 @@ function lessonMark(screen, pgkey) {
   if (old[0] && JSON.stringify(old[0]) === JSON.stringify(rec)) return;
   sPickSet(KEY_LAST_LESSON, [rec].concat(old.filter(function (r) { return r.s !== screen; })).filter(function (r, i) { return i < CONT_N || r.d === rec.d; }));
 }
-// הסרה מ«המשך הלימוד» ומ«נלמדו היום» — ספר שנפתח בטעות
+// הסרה מ«נפתחו לאחרונה» ומ«נלמדו היום» — ספר שנפתח בטעות
 function lessonForget(screen) { sPickSet(KEY_LAST_LESSON, lessonList().filter(function (r) { return r.s !== screen; })); }
 
 // ── הבית ──
@@ -79,8 +79,15 @@ function subOf(e) {
 function openAttr(l, screen) {
   return 'data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(screen) + '"';
 }
+// מה ייפתח בלחיצה, בלימוד לפי הלוח שנפתח לאחרונה ביום קודם — השיעור של היום (autoPick)
+function todayOf(screen) {
+  if (screen === 'bk-thw') return bkToday('thw', todayDow());
+  if (screen === 'bk-sidk') return bkToday('sidk', todayKria());
+  var e = dayList().concat(weekList()).filter(function (x) { return x[1] === screen; })[0];
+  return e ? subOf(e) : '';
+}
 function contHTML(r) {
-  var l = lessonOf(r.s), pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[r.p], line = String(r.t || '').replace(/ · שנה (רגילה|מעוברת)$/, ''); // סוג השנה בתניא היומי — בבורר בלבד
+  var l = lessonOf(r.s), pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[r.p], line = String((r.d !== dayToday() && todayOf(r.s)) || r.t || '').replace(/ · שנה (רגילה|מעוברת)$/, ''); // סוג השנה בתניא היומי — בבורר בלבד
   if (pg && pg.d === dayToday() && pg.i > 0) line += ' · ' + MSG_HOME_PAGE + (pg.i + 1);
   return '<div class="ct" ' + tint(l.k, 1.35, .85, 135) + '><button class="ct-go" ' + openAttr(l, r.s) + '>' + coHTML(l) +
     '<span class="tx"><b>' + esc(r.k || l.lab) + '</b><small>' + esc(line) + '</small></span></button>' +

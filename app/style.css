@@ -137,7 +137,7 @@ body.shelf main{max-width:none;padding:0}
 .co::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
 .gone .co,.gone.ser-co .co,.gone.tp .co{visibility:hidden}
 .gone .sk .co:first-child{visibility:visible}
-/* «המשך הלימוד» — כרטיס נמוך בגוון הכריכה */
+/* «נפתחו לאחרונה» — כרטיס נמוך בגוון הכריכה */
 .ct{position:relative;display:flex;align-items:center;width:calc(244 * var(--u));height:calc(80 * var(--u));border-radius:calc(10 * var(--u));color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.22)}
 .ct-go{flex:1;min-width:0;align-self:stretch;display:flex;align-items:center;gap:calc(13 * var(--u));padding:calc(10 * var(--u)) calc(12 * var(--u));border:0;background:none;color:inherit;text-align:start;cursor:pointer}
 .ct .co{flex:none;width:calc(45 * var(--u));border-radius:2px;box-shadow:0 3px 9px rgba(0,0,0,.4)}
