@@ -3,8 +3,8 @@ import { closeModal, esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { dayToday } from '../../core/util.js';
 import { gauthUser } from '../../core/gauth.js';
-import { COVER_TINT, HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
-         MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_DAY, MSG_HOME_DONE, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_PART, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
+import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
+         MSG_HOME, MSG_HOME_ACC, MSG_HOME_CONT, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, coverUrl, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
 import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
@@ -14,7 +14,7 @@ import { icon } from '../icons.js';
 
 // ── המסכים ──
 // home — הבית · lib — הספריה · cols — האוספים · col-<מספר> — אוסף אחד (HOME_ROWS) · ser-<ספר> — ספר בעל חלקים · find — החיפוש.
-// ספר שנפתח מהתרשים בלבד (CHART_BOOKS) אינו כאן בשום מקום, וגם לא ב«נפתחו לאחרונה» וב«נלמדו היום».
+// ספר שנפתח מהתרשים בלבד (CHART_BOOKS) אינו כאן בשום מקום, וגם לא ב«נפתחו לאחרונה».
 function libIs(screen) { return screen === 'home' || screen === 'lib' || screen === 'cols' || screen === 'find' || /^(col|ser)-/.test(screen); }
 // הלשונית שמסומנת — אוסף וסדרה הם חלק מהספריה
 function libTab(screen) { return screen === 'home' || screen === 'find' ? screen : libIs(screen) ? 'lib' : ''; }
@@ -26,28 +26,25 @@ function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { retur
 function coHTML(l) {
   return '<span class="co"><img src="' + coverUrl(l, 'front') + '" width="1000" height="1500" alt="" decoding="async"></span>';
 }
-function tint(k, up, dn, deg) {
-  var c = COVER_TINT[k], f = function (m) { return 'rgb(' + c.map(function (v) { return Math.min(255, Math.round(v * m)); }).join() + ')'; };
-  return 'style="background:linear-gradient(' + deg + 'deg,' + f(up) + ',' + f(dn) + ')"';
-}
 
-// ── מה למדו ──
-// רשומה לכל לימוד שנפתח, מהאחרון: s — המסך · k — השם שבסרגל · t — הבחירה · p — מפתח העמוד · d — היום; לכל משתמש, ומסתנכרן בין המכשירים שלו.
-// נשמרים כל לימודי היום, ולפניהם — עד CONT_N.
+// ── נפתחו לאחרונה ──
+// ספרים שאינם ברשימות «שיעורים יומיים» ו«פרשת השבוע», מהאחרון, עד CONT_N — רשומה לכל לימוד: s — המסך · k — השם שבסרגל · t — הבחירה · p — מפתח העמוד · d — היום;
+// לכל משתמש, ומסתנכרן בין המכשירים שלו.
 var CONT_N = 8;
+function planned(screen) { return dayList().concat(weekList()).some(function (e) { return e[1] === screen; }); }
 function lessonList() {
   var v = sPickRawAny(KEY_LAST_LESSON);
-  return (Array.isArray(v) ? v : v ? [v] : []).filter(function (r) { var l = r && lessonOf(r.s); return !!l && lessonOpen(l); });
+  return (Array.isArray(v) ? v : v ? [v] : []).filter(function (r) { var l = r && lessonOf(r.s); return !!l && lessonOpen(l) && !planned(r.s); }).slice(0, CONT_N);
 }
 function lessonMark(screen, pgkey) {
   var k = document.querySelector('#readbar .rb-k'), b = document.querySelector('#readbar .rb-pick b');
-  if (!k || !b || !lessonOf(screen)) return;
+  if (!k || !b || !lessonOf(screen) || planned(screen)) return;
   var rec = { s: screen, k: k.textContent.trim(), t: b.textContent.replace(/\s*·\s*/g, ' · ').replace(/\s+/g, ' ').trim(), p: pgkey, d: dayToday() };
   var old = lessonList();
   if (old[0] && JSON.stringify(old[0]) === JSON.stringify(rec)) return;
-  sPickSet(KEY_LAST_LESSON, [rec].concat(old.filter(function (r) { return r.s !== screen; })).filter(function (r, i) { return i < CONT_N || r.d === rec.d; }));
+  sPickSet(KEY_LAST_LESSON, [rec].concat(old.filter(function (r) { return r.s !== screen; })).slice(0, CONT_N));
 }
-// הסרה מ«נפתחו לאחרונה» ומ«נלמדו היום» — ספר שנפתח בטעות
+// הסרה מ«נפתחו לאחרונה» — ספר שנפתח בטעות
 function lessonForget(screen) { sPickSet(KEY_LAST_LESSON, lessonList().filter(function (r) { return r.s !== screen; })); }
 
 // ── הבית ──
@@ -79,43 +76,20 @@ function subOf(e) {
 function openAttr(l, screen) {
   return 'data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(screen) + '"';
 }
-// מה ייפתח בלחיצה, בלימוד לפי הלוח שנפתח לאחרונה ביום קודם — השיעור של היום (autoPick)
-function todayOf(screen) {
-  if (screen === 'bk-thw') return bkToday('thw', todayDow());
-  if (screen === 'bk-sidk') return bkToday('sidk', todayKria());
-  var e = dayList().concat(weekList()).filter(function (x) { return x[1] === screen; })[0];
-  return e ? subOf(e) : '';
+// שורה ברשימה — כריכה קטנה, השם ומה לומדים; more — ⋯ בקצה.
+function lineHTML(l, screen, name, sub, more) {
+  return '<div class="ln"><button class="ln-go" ' + openAttr(l, screen) + '>' + coHTML(l) + '<span class="tx"><b>' + esc(name) + '</b><small>' + esc(sub) + '</small></span></button>' + (more || '') + '</div>';
 }
+function planHTML(e) { var l = lessonAny(e[0]); return l && lessonOpen(l) ? lineHTML(l, e[1], e[2], subOf(e)) : ''; }
+// לימוד לפי הלוח שאינו ברשימות, שנפתח ביום קודם — מה שייפתח בלחיצה: השיעור של היום (autoPick)
+function todayOf(screen) { return screen === 'bk-thw' ? bkToday('thw', todayDow()) : screen === 'bk-sidk' ? bkToday('sidk', todayKria()) : ''; }
 function contHTML(r) {
-  var l = lessonOf(r.s), pages = sPickRawAny(KEY_LAST_PAGE) || {}, pg = pages[r.p], line = String((r.d !== dayToday() && todayOf(r.s)) || r.t || '').replace(/ · שנה (רגילה|מעוברת)$/, ''); // סוג השנה בתניא היומי — בבורר בלבד
+  var l = lessonOf(r.s), pg = (sPickRawAny(KEY_LAST_PAGE) || {})[r.p], line = (r.d !== dayToday() && todayOf(r.s)) || String(r.t || '');
   if (pg && pg.d === dayToday() && pg.i > 0) line += ' · ' + MSG_HOME_PAGE + (pg.i + 1);
-  return '<div class="ct" ' + tint(l.k, 1.35, .85, 135) + '><button class="ct-go" ' + openAttr(l, r.s) + '>' + coHTML(l) +
-    '<span class="tx"><b>' + esc(r.k || l.lab) + '</b><small>' + esc(line) + '</small></span></button>' +
-    '<button class="ct-more" data-act="cont-more" data-id="' + esc(r.s) + '" aria-label="' + esc(MSG_HOME_MORE) + '">' + icon('dots') + '</button></div>';
+  return lineHTML(l, r.s, r.k || l.lab, line, '<button class="ln-more" data-act="cont-more" data-id="' + esc(r.s) + '" aria-label="' + esc(MSG_HOME_MORE) + '">' + icon('dots') + '</button>');
 }
-function dayHTML(e) {
-  var l = lessonAny(e[0]);
-  if (!l || !lessonOpen(l)) return '';
-  return '<button class="tp" ' + tint(l.k, 1.6, .7, 180) + ' ' + openAttr(l, e[1]) + '>' + coHTML(l) +
-    '<span class="tx"><i>' + esc(MSG_HOME_DAY) + '</i><b>' + esc(e[2]) + '</b><small>' + esc(subOf(e)) + '</small></span></button>';
-}
-function smallHTML(l, screen, name, sub) {
-  return '<button class="wt" ' + openAttr(l, screen) + '>' + coHTML(l) + '<b>' + esc(name) + '</b><small>' + esc(sub) + '</small></button>';
-}
-// «נלמדו היום» — כל ספר שנפתח היום, פעם אחת, ומתחתיו מה שלמדו בו; בלי מה שנלמד — בלי השורה
-function doneHTML() {
-  var by = [];
-  lessonList().filter(function (r) { return r.d === dayToday(); }).forEach(function (r) {
-    var l = lessonOf(r.s), e = by.filter(function (x) { return x.l === l; })[0];
-    if (e) e.r.push(r); else by.push({ l: l, r: [r] });
-  });
-  return secHTML(MSG_HOME_DONE, by.map(function (e) {
-    return smallHTML(e.l, e.r[0].s, e.l.lab, e.r.length > 1 ? e.r.length + ' ' + MSG_HOME_PART : String(e.r[0].t).replace(/ · שנה (רגילה|מעוברת)$/, ''));
-  }).join(''), '', by.length);
-}
-function secHTML(title, inner, cls, n) {
-  if (!inner) return '';
-  return '<section class="lb-sec' + (cls ? ' ' + cls : '') + '"><h2>' + esc(title) + (n ? '<span>' + n + '</span>' : '') + '</h2><div class="lb-car">' + inner + '</div></section>';
+function secHTML(title, inner) {
+  return inner ? '<section class="lb-sec"><h2>' + esc(title) + '</h2><div class="lb-bx">' + inner + '</div></section>' : '';
 }
 // התאריך הוא של היום האזרחי — אינו מתחלף בשקיעה.
 function dateHTML() {
@@ -126,10 +100,8 @@ function homeHTML() {
   var u = gauthUser(), nm = String((u && (u.full_name || u.name)) || '').trim();
   return '<header class="lb-hd"><div><h1>' + esc(MSG_HOME) + '</h1>' + dateHTML() + '</div>' +
     '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '">' + (nm ? esc(nm.charAt(0)) : icon('user')) + '</button></header>' +
-    secHTML(MSG_HOME_CONT, lessonList().slice(0, CONT_N).map(contHTML).join(''), 'lb-cont') +
-    secHTML(MSG_HOME_TODAY, dayList().map(dayHTML).join(''), 'lb-day') +
-    secHTML(MSG_HOME_WEEK, weekList().map(function (e) { var l = lessonAny(e[0]); return l && lessonOpen(l) ? smallHTML(l, e[1], e[2], subOf(e)) : ''; }).join(''), 'lb-band') +
-    doneHTML();
+    '<div class="lb-day">' + secHTML(MSG_HOME_TODAY, dayList().map(planHTML).join('')) + '<div>' +
+    secHTML(MSG_HOME_WEEK, weekList().map(planHTML).join('')) + secHTML(MSG_HOME_CONT, lessonList().map(contHTML).join('')) + '</div></div>';
 }
 
 // ── הספריה ──

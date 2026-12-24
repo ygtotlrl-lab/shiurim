@@ -227,10 +227,10 @@ function sheetBook(l, small) {
   if (t) t.innerHTML = thumbHTML(l) + '<span class="sh-tw">' + (small ? '<small>' + esc(small) + '</small>' : '') + t.innerHTML + '</span>';
 }
 
-// סרגל הקריאה — צף מעל הדף, בצבע הספר: הכריכה, שם השיעור והבחירה, ופותח את הבורר; ולידו עיגול «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
+// סרגל הקריאה — צף מעל הדף, זכוכית: שם השיעור והבחירה, ופותח את הבורר; ולידו עיגול «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
 // fixed — שיעור של פריט אחד (תהלים פרק כ׳): השם בלבד, בלי בורר.
 function readBarHTML(kind, kicker, title, fixed) {
-  var in_ = thumbHTML(lessonOf(kind)) + '<span class="rb-tw"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></span>';
+  var in_ = '<span class="rb-tw"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></span>';
   return '<div class="readbar" id="readbar"><div class="in">' +
     (fixed ? '<div class="rb-pick">' + in_ + '</div>'
       : '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '">' + in_ + icon('down') + '</button>') +
