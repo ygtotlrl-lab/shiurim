@@ -106,10 +106,6 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
 
 
-/* מסך הפתיחה, כשהמסך כבר מצויר מתחתיו (bootReveal) — כמעט אטום, כדי שהדפדפן יצייר את מה שמתחתיו לפני שהוא נחשף. */
-body>.view-boot{opacity:.999;transition:opacity .15s}
-body>.view-boot.out{opacity:0;pointer-events:none}
-
 /* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע לבן (ובערכה הכהה שחור), הבית — רשימות שקטות, והספריה — כריכות עם צל. */
 /* --u — נקודה אחת של Apple Books: המסך שממנו נמדד הוא 393×852, וכל המידות כאן ביחס אליו — בטלפון קטן או נמוך הכל קטן באותו יחס, ולא ממלא את המסך. */
 body.shelf{--u:clamp(.62px,min(.2545vw,.1174vh),1px)}
