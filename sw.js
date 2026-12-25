@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v400';
+var CACHE_NAME = self.APP.id + '-v401';
 
 var CORE = [
   './',
@@ -58,6 +58,58 @@ var CORE = [
 // גרסאות נעוצות במדויק — major צף נשבר בשחרור של הספק בלי שינוי קוד.
 var CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js'
+];
+
+// תמונות המסכים — יורדות פעם אחת ועוברות מגרסה לגרסה; השדרות ראשונות.
+var ASSETS = [
+  './app/covers/chassidishe-parsha-spine.webp',
+  './app/covers/chumash-spine.webp',
+  './app/covers/ein-yaakov-spine.webp',
+  './app/covers/hayom-yom-spine.webp',
+  './app/covers/igrot-spine.webp',
+  './app/covers/mafteach-spine.webp',
+  './app/covers/midrash-spine.webp',
+  './app/covers/mishnayot-spine.webp',
+  './app/covers/rambam-spine.webp',
+  './app/covers/shas-spine.webp',
+  './app/covers/shulchan-aruch-spine.webp',
+  './app/covers/siddur-spine.webp',
+  './app/covers/tanach-spine.webp',
+  './app/covers/tanya-spine.webp',
+  './app/covers/tehillim-spine.webp',
+  './app/covers/zohar-spine.webp',
+  './app/covers/chassidishe-parsha-small.webp',
+  './app/covers/chumash-small.webp',
+  './app/covers/ein-yaakov-small.webp',
+  './app/covers/hayom-yom-small.webp',
+  './app/covers/igrot-small.webp',
+  './app/covers/mafteach-small.webp',
+  './app/covers/midrash-small.webp',
+  './app/covers/mishnayot-small.webp',
+  './app/covers/rambam-small.webp',
+  './app/covers/shas-small.webp',
+  './app/covers/shulchan-aruch-small.webp',
+  './app/covers/siddur-small.webp',
+  './app/covers/tanach-small.webp',
+  './app/covers/tanya-small.webp',
+  './app/covers/tehillim-small.webp',
+  './app/covers/zohar-small.webp',
+  './app/covers/chassidishe-parsha-front.webp',
+  './app/covers/chumash-front.webp',
+  './app/covers/ein-yaakov-front.webp',
+  './app/covers/hayom-yom-front.webp',
+  './app/covers/igrot-front.webp',
+  './app/covers/mafteach-front.webp',
+  './app/covers/midrash-front.webp',
+  './app/covers/mishnayot-front.webp',
+  './app/covers/rambam-front.webp',
+  './app/covers/shas-front.webp',
+  './app/covers/shulchan-aruch-front.webp',
+  './app/covers/siddur-front.webp',
+  './app/covers/tanach-front.webp',
+  './app/covers/tanya-front.webp',
+  './app/covers/tehillim-front.webp',
+  './app/covers/zohar-front.webp'
 ];
 
 importScripts('./core/sw.js');

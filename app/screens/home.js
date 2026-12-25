@@ -34,12 +34,12 @@ function srcRect(el) {
   var k = img.naturalWidth / img.naturalHeight, w = Math.min(r.width, r.height * k), h = w / k;
   return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
 }
-// הכריכות הקדמיות נטענות מראש, ברקע, כדי שתהיינה מוכנות כשהספר עף מהמדף.
+// השדרות והכריכות הקדמיות עולות לזיכרון מראש, ברקע, כדי שתהיינה מוכנות כשהמדף נפתח וכשהספר עף ממנו.
 var _coversWarm = false;
 function coversWarm() {
   if (_coversWarm) return;
   _coversWarm = true;
-  var go = function () { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, 'front'); }); };
+  var go = function () { ['spine', 'front'].forEach(function (p) { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, p); }); }); };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
 }
 
