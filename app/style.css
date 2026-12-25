@@ -130,8 +130,8 @@ body.shelf main{max-width:none;padding:0}
 .lb-bk{margin:0 var(--g) calc(14 * var(--u))}
 .lb-day{padding:0 var(--g)}
 .lb-sec{margin-top:calc(20 * var(--u))}
-.lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ink)}
-.lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sh-ink)}
+.lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ac)}
+.lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sh-ac)}
 /* הבית — שורה לכל לימוד, על הלבן וקו דק ביניהן: הכריכה, ולידה בתחתית השם ומתחתיו מה לומדים בצ׳יפ — באפור־שחור אחיד, והצבע מהכריכות בלבד. */
 .lb-bx{margin-top:calc(4 * var(--u))}
 .ln{position:relative;display:flex}
@@ -347,8 +347,8 @@ body.shelf .nv-sr{color:var(--sh-ink)}
 .bb-it .ico{width:22px;height:22px;stroke-width:1.6}
 .nv .bb-it{margin:0;gap:2px;border-radius:calc(var(--fl-h) / 2);color:var(--sh-ink);font-weight:600;font-size:11.5px}
 .nv .bb-it .ico{color:var(--t-ink);stroke-width:1.9}
-body.shelf .nv .bb-it.on{background:var(--sh-on);color:var(--sh-ink)}
-body.shelf .nv .on{color:var(--sh-ink)}
+body.shelf .nv .bb-it.on{background:var(--sh-on);color:var(--sh-ac)}
+body.shelf .nv .on{color:var(--sh-ac)}
 /* העמודים זה לצד זה, מימין לשמאל — כל עמוד שלם על המסך, וההחלקה לצד עוברת לעמוד הבא, כמו דפדוף בספר.
    כותרת ביניים וכפתורי הסוף — עמוד משלהם ברצף. */
 .read .pages{display:flex;flex-direction:row;direction:rtl;gap:0;height:var(--page-h);overflow-x:auto;overflow-y:hidden;
