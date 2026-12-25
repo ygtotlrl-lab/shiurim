@@ -1,7 +1,7 @@
 // app/screens/home.js — מדף השדרות של «החלפת ספר», תרשים הספרים, הספר היוצא מהכריכה ומתגי ההגדרות
 import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
+import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_SITE_OUT, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { gauthUser } from '../../core/gauth.js';
 import { coverUrl, hingeCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
@@ -20,8 +20,9 @@ function spineHTML(l, cur) {
     return '<div class="spine off" aria-disabled="true"' + st + '><span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
   var cls = 'spine' + (lessonHas(l, cur) ? ' cur' : '');
-  if (l.app || l.url) {
-    return '<a class="' + cls + '" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '"' + st + '></a>';
+  if (l.url) return '<button class="' + cls + '" data-act="site-open" data-id="' + esc(l.k) + '"' + st + '></button>';
+  if (l.app) {
+    return '<a class="' + cls + '" href="' + esc(lessonAppHref(l)) + '"' + st + '></a>';
   }
   return '<button class="' + cls + '" data-act="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '"' + st + '></button>';
 }
@@ -35,11 +36,13 @@ function srcRect(el) {
   return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
 }
 // השדרות והכריכות הקדמיות עולות לזיכרון מראש, ברקע, כדי שתהיינה מוכנות כשהמדף נפתח וכשהספר עף ממנו.
-var _coversWarm = false;
+var _coversWarm = false, _chartImg = null;
 function coversWarm() {
   if (_coversWarm) return;
   _coversWarm = true;
-  var go = function () { ['spine', 'front'].forEach(function (p) { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, p); }); }); };
+  var go = function () { ['spine', 'front'].forEach(function (p) { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, p); }); });
+    // וגם עמוד התרשים — נשמר במכשיר (KEEP) ומוחזק מפוענח, כך שהתרשים נפתח מצויר
+    _chartImg = new Image(); _chartImg.src = fileUrl(CHART_PAGE); _chartImg.decode().catch(function (e) { console.warn('[chart]', e); }); };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
 }
 
@@ -400,4 +403,25 @@ function shelfReturn(from) {
   });
 }
 
-export { DND_KEY, KEEP_KEY, dndHTML, swSync, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };
+// ── אתר בתוך האפליקציה (LINKS עם url) ──
+// במסגרת על כל המסך, מעל מה שפתוח; ✕ וכפתור החזרה סוגרים, והאייקון שלידו — אותו אתר בדפדפן. האתר אינו יכול להחליף את דף האפליקציה (sandbox).
+function siteOpen(k) {
+  var l = LINKS.filter(function (x) { return x.k === k; })[0], w = document.getElementById('site');
+  if (!l) { uiNoDialog('siteOpen', k); return; }
+  if (!w) { w = document.createElement('div'); w.id = 'site'; w.className = 'ch-full'; document.body.appendChild(w); }
+  w.innerHTML = '<div class="ch-top"><span>' + esc(l.lab) + '</span><span class="st-bt"><a class="ch-x" href="' + esc(l.url) + '" target="_blank" rel="noopener" aria-label="' + esc(MSG_SITE_OUT) + '">' + icon('out') + '</a>' +
+    '<button class="ch-x" data-act="site-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></span></div>' +
+    '<iframe class="st-fr" src="' + esc(l.url) + '" title="' + esc(l.lab) + '" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>';
+  w.classList.add('open');
+  document.body.classList.add('locked');
+}
+function siteClose() {
+  var w = document.getElementById('site');
+  if (!w || !w.classList.contains('open')) return false;
+  w.classList.remove('open');
+  w.innerHTML = '';
+  document.body.classList.remove('locked');
+  return true;
+}
+
+export { siteOpen, siteClose, DND_KEY, KEEP_KEY, dndHTML, swSync, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn };

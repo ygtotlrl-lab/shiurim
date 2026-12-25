@@ -301,6 +301,8 @@ body.reading{--page-h:calc(100dvh - 2 * var(--readbar-h) - env(safe-area-inset-t
   color:var(--brand-fill);font-weight:600}
 .ch-x{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--brand-fill);cursor:pointer}
 .ch-x .ico{width:22px;height:22px}
+.st-bt{display:flex;gap:var(--sp-2)}
+.st-fr{flex:1;min-height:0;width:100%;border:0;background:#fff}
 .ch-box{flex:1;min-height:0;display:flex;overflow:auto;direction:ltr;overscroll-behavior:contain;touch-action:pan-x pan-y;
   padding:4px 8px calc(env(safe-area-inset-bottom) + 8px)}
 .ch-leaf{position:relative;flex:none;margin:auto;overflow:hidden;aspect-ratio:var(--ar);

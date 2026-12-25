@@ -13,7 +13,7 @@ import { S, shell, view } from './state.js';
 import { flipInit, flipTap, pageRestore } from './flip.js';
 import { tintSet, selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
-import { DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
+import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
 import { soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
@@ -200,6 +200,7 @@ function navDepth() { return (history.state && history.state.d) || 0; }
 function navPush() { try { history.pushState(navState(navDepth() + 1), ''); } catch (e) { /* בלי היסטוריה — הניווט עובד בלעדיה */ } }
 window.addEventListener('popstate', function (e) {
   chartClose();
+  siteClose();
   var st = e.state;
   view.screen = st && st.screen ? st.screen : 'home';
   var P = PICKERS[view.screen];
@@ -313,6 +314,9 @@ var DOM_ACTIONS = {
   'tab-go': function (el) { closeModal(); go(el.dataset.id); },
   'books-open': function () { booksPick(view.screen); },
   'chart-open': function () { chartPick(); },
+  // האתר — צעד בהיסטוריה, כך שכפתור החזרה סוגר אותו ולא את האפליקציה
+  'site-open': function (el) { closeModal(); siteOpen(el.dataset.id); navPush(); },
+  'site-close': function () { if (siteClose()) history.back(); },
   'chart-close': function () { chartClose(); },
   // מהתרשים — לתחילת חלק בתוך ספר: בחומש — העלייה הראשונה של הפרשה, ובמנוע הספרים — הפריט הראשון של הקבוצה; השיעור של היום אינו גובר עליו.
   'chart-at': function (el) {

@@ -112,7 +112,8 @@ function itemHTML(k) {
   if (!l) return '';
   n = partsOf(l);
   t = (l.subs ? '<span class="sk">' + coHTML(l) + coHTML(l) + '</span>' : coHTML(l)) + '<span class="mt"><b>' + esc(l.lab) + '</b>' + (n ? ' · ' + esc(n) : '') + '</span>';
-  if (l.app || l.url) return '<a class="it" href="' + esc(l.app ? lessonAppHref(l) : l.url) + '">' + t + '</a>';
+  if (l.url) return '<button class="it" data-act="site-open" data-id="' + esc(l.k) + '">' + t + '</button>';
+  if (l.app) return '<a class="it" href="' + esc(lessonAppHref(l)) + '">' + t + '</a>';
   if (!lessonOpen(l)) return '<div class="it off" aria-disabled="true">' + t + '</div>';
   return l.subs ? '<button class="it" data-act="lib-go" data-id="ser-' + esc(l.k) + '">' + t + '</button>' : '<button class="it" data-act="shelf-open" data-id="' + esc(l.k) + '" data-screen="' + esc(l.screen) + '">' + t + '</button>';
 }
