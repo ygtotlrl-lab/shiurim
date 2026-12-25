@@ -1,7 +1,7 @@
 // app/screens/home.js — מדף השדרות של «החלפת ספר», תרשים הספרים, הספר היוצא מהכריכה ומתגי ההגדרות
 import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
-import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_SITE_OUT, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
+import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { gauthUser } from '../../core/gauth.js';
 import { coverUrl, hingeCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
@@ -404,13 +404,12 @@ function shelfReturn(from) {
 }
 
 // ── אתר בתוך האפליקציה (LINKS עם url) ──
-// במסגרת על כל המסך, מעל מה שפתוח; ✕ וכפתור החזרה סוגרים, והאייקון שלידו — אותו אתר בדפדפן. האתר אינו יכול להחליף את דף האפליקציה (sandbox).
+// במסגרת על כל המסך, מעל מה שפתוח; ✕ וכפתור החזרה סוגרים. האתר אינו יכול להחליף את דף האפליקציה (sandbox).
 function siteOpen(k) {
   var l = LINKS.filter(function (x) { return x.k === k; })[0], w = document.getElementById('site');
   if (!l) { uiNoDialog('siteOpen', k); return; }
   if (!w) { w = document.createElement('div'); w.id = 'site'; w.className = 'ch-full'; document.body.appendChild(w); }
-  w.innerHTML = '<div class="ch-top"><span>' + esc(l.lab) + '</span><span class="st-bt"><a class="ch-x" href="' + esc(l.url) + '" target="_blank" rel="noopener" aria-label="' + esc(MSG_SITE_OUT) + '">' + icon('out') + '</a>' +
-    '<button class="ch-x" data-act="site-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></span></div>' +
+  w.innerHTML = '<div class="ch-top"><span>' + esc(l.lab) + '</span><button class="ch-x" data-act="site-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
     '<iframe class="st-fr" src="' + esc(l.url) + '" title="' + esc(l.lab) + '" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>';
   w.classList.add('open');
   document.body.classList.add('locked');
