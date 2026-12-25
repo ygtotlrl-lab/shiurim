@@ -1,7 +1,7 @@
 // sw.js — service worker של האפליקציה
 importScripts('./app.config.js');
 // מכאן נגזרת גרסת האפליקציה שבבאנר.
-var CACHE_NAME = self.APP.id + '-v402';
+var CACHE_NAME = self.APP.id + '-v403';
 
 var CORE = [
   './',
@@ -36,6 +36,7 @@ var CORE = [
   './app/flip.js', './app/sound.js', './app/flip3.mp3', './app/book-close.mp3',
   './app/domain.js',
   './app/books.js',
+  './app/keep.js',
   './app/calendar.js',
   './app/data.js',
   './app/screens/home.js',
@@ -59,6 +60,9 @@ var CORE = [
 var CDN_ASSETS = [
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0/dist/umd/supabase.js'
 ];
+
+// עמודי הספרים, במאגרי הסריקות — כל עמוד שנצפה נשמר במכשיר, לתמיד.
+var KEEP = /^\/shiurim-[a-z0-9-]+\/.+\.png$/;
 
 // תמונות המסכים — יורדות פעם אחת ועוברות מגרסה לגרסה; השדרות ראשונות.
 var ASSETS = [

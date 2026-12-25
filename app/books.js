@@ -450,4 +450,4 @@ function bookPickers() {
   return out;
 }
 
-export { bookLabel, bookCur, bookMount, rchCur, bookOf, bookPickers, bookScreenHTML, thChapterOf, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave };
+export { bookItems, segSheets, thEntries, bookLabel, bookCur, bookMount, rchCur, bookOf, bookPickers, bookScreenHTML, thChapterOf, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave };

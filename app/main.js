@@ -26,6 +26,7 @@ import { icon } from './icons.js';
 import { todayChumash, todayDow, todayHayom, todayKria, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from './calendar.js';
 import { bookCur, bookMount, bookOf, bookPickers, bookScreenHTML, rchCur, thCur, thPeopleAdd, thPeopleDel, thPeopleKind, thPeopleOpen, thPeopleSave } from './books.js';
 import { BOOKS } from './data.js';
+import { keepStart } from './keep.js';
 
 Object.assign(PICKERS, bookPickers());
 
@@ -431,6 +432,7 @@ function sBoot() {
   sRender();
   try { history.replaceState(navState(0), ''); } catch (e) { /* בלי היסטוריה */ }
   sSyncPull().then(function () { sRender(); });
+  keepStart(); // אחרי הסנכרון הראשון — הפרקים האישיים מהמראה
 }
 
 // האחסון נפתח לפני כל קריאה ממנו — אחרי שה-CFG הוגדרו, כי המרשם קורא אותם.
