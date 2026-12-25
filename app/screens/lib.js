@@ -99,7 +99,7 @@ function homeHTML() {
   var u = gauthUser(), nm = String((u && u.full_name) || '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('');
   // ראש הבית — פס אפור: הסמל, השם ומתחתיו התאריך, ובצד השני עיגול החשבון
   return '<header class="lb-top"><svg class="lb-mark" aria-hidden="true"><use href="#app-mark"/></svg><h1>' + esc(self.APP.name) + dateHTML() + '</h1>' +
-    '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '">' + (nm ? esc(nm) : icon('user')) + '</button></header>' +
+    '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '">' + (nm ? '<b class="lc">' + esc(nm) + '</b>' : icon('user')) + '</button></header>' +
     '<div class="lb-day">' + secHTML(MSG_HOME_TODAY, dayList().map(planHTML).join('')) + '<div>' +
     secHTML(MSG_HOME_WEEK, weekList().map(planHTML).join('')) + secHTML(MSG_HOME_CONT, lessonList().map(contHTML).join('')) + '</div></div>';
 }
