@@ -3,7 +3,7 @@ import { esc, openModal } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { LESSONS, CHART_BOOKS, LINKS, MSG_BOOKS_TITLE, MSG_CHART_TITLE, MSG_MOREH_CLOSE, MSG_DND, MSG_KEEP, MSG_SOUND, MSG_ONLY_APP, MSG_DND_OFF, MSG_DND_ON, MSG_SOON } from '../constants.js';
 import { gauthUser } from '../../core/gauth.js';
-import { coverUrl, hingeCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
+import { coverUrl, coverCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
@@ -15,7 +15,7 @@ var TOP_N = 8;
 // שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
 // cur — המסך הפתוח: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
 function spineHTML(l, cur) {
-  var st = ' style="background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
+  var st = ' style="' + coverCss(l) + 'background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
   if (!lessonOpen(l) && !l.url) {
     return '<div class="spine off" aria-disabled="true"' + st + '><span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
@@ -35,12 +35,14 @@ function srcRect(el) {
   var k = img.naturalWidth / img.naturalHeight, w = Math.min(r.width, r.height * k), h = w / k;
   return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
 }
-// השדרות והכריכות הקדמיות עולות לזיכרון מראש, ברקע, כדי שתהיינה מוכנות כשהמדף נפתח וכשהספר עף ממנו.
-var _coversWarm = false, _chartImg = null;
+// הכריכות הקטנות, השדרות והכריכות הקדמיות עולות לזיכרון מראש, ומוחזקות בו (_warm): הקטנות מיד, כדי שהספריה תיפתח מצוירת, והשאר ברקע.
+var _coversWarm = false, _chartImg = null, _warm = [];
+function warm(p) { LESSONS.concat(LINKS).forEach(function (l) { var im = new Image(); im.src = coverUrl(l, p); _warm.push(im); }); }
 function coversWarm() {
   if (_coversWarm) return;
   _coversWarm = true;
-  var go = function () { ['spine', 'front'].forEach(function (p) { LESSONS.concat(LINKS).forEach(function (l) { new Image().src = coverUrl(l, p); }); });
+  warm('small');
+  var go = function () { ['spine', 'front'].forEach(warm);
     // וגם עמוד התרשים — נשמר במכשיר (KEEP) ומוחזק מפוענח, כך שהתרשים נפתח מצויר
     _chartImg = new Image(); _chartImg.src = fileUrl(CHART_PAGE); _chartImg.decode().catch(function (e) { console.warn('[chart]', e); }); };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
@@ -257,7 +259,7 @@ document.addEventListener('visibilitychange', keepWeb);
 // הספר נבנה פעם אחת, בגודל ובמקום שלו במרכז, והתנועה כולה transform ו-opacity (Web Animations) — ממלבן השדרה אליו (FLIP):
 // הרמה · יציאה למרכז · המתנה · הכריכה נפתחת לימין ונמוגה · הדף מתפרש עד שורת הניווט; והחזרה — אותה תנועה בדיוק, הפוך.
 // כשמבקשים להפחית תנועה — בלי תנועה כלל.
-var T_LIFT = 130, T_FLY = 380, T_LBL_AT = 110, T_LBL = 140, T_HOLD = 110, T_OPEN = 340, T_LBL_OUT = 120, T_FULL = 260, T_FADE = 140;
+var T_LIFT = 130, T_FLY = 380, T_HOLD = 110, T_OPEN = 340, T_FULL = 260, T_FADE = 140;
 var E_FLY = 'cubic-bezier(.2,.8,.2,1)', E_OPEN = 'cubic-bezier(.5,.1,.4,1)', E_FULL = 'cubic-bezier(.3,.7,.2,1)';
 var DIM = 0.32;
 var bk = null; // הספר שבדרך: { l, sp, ov }
@@ -285,22 +287,20 @@ function anim(el, kf, ms, ease, delay) {
 }
 function done(a, f) { a.onfinish = f; }
 
-// הכריכה — מסגרת כפולה בלחיצה, ארבעה עיטורי פינה בגוון הכריכה (אור וצל, כמו הטבעה), והשם בזהב בתווית שקועה.
-// העיטור מצויר לפינה השמאלית העליונה, ומשתקף לשאר.
+// הכריכה — אותה תמונה שבמדף, לכל אורך הדרך: הקדמית, ומתחתיה הקטנה, שכבר מצוירת במסך.
 function ovMake(l) {
-  var ov = document.createElement('div'), m = midBox(l);
+  var ov = document.createElement('div'), m = midBox(l), u = 'url(' + coverUrl(l, 'front') + ')', s = 'url(' + coverUrl(l, 'small') + ')';
   ov.className = 'bk3';
   ov.setAttribute('aria-hidden', 'true');
   ov.innerHTML = '<div class="bk3-dim"></div><div class="bk3-in" style="left:' + m.l + 'px;top:' + m.t + 'px;width:' + m.w + 'px;height:' + m.h + 'px">' +
-    '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover">' +
-    '<div class="bk3-lbl" style="' + hingeCss(l) + 'background-image:url(' + coverUrl(l, 'front') + '),url(' + coverUrl(l, 'front') + ')"></div></div></div></div>';
+    '<div class="bk3-rot"><div class="bk3-shade"></div><div class="bk3-pages"></div><div class="bk3-cover" style="' + coverCss(l) + 'background-image:' + [u, s, s].join() + '"></div></div></div>';
   document.body.appendChild(ov);
   return { el: ov, m: m, dim: ov.querySelector('.bk3-dim'), box: ov.querySelector('.bk3-in'), rot: ov.querySelector('.bk3-rot'),
-    shade: ov.querySelector('.bk3-shade'), cover: ov.querySelector('.bk3-cover'), lbl: ov.querySelector('.bk3-lbl') };
+    shade: ov.querySelector('.bk3-shade'), cover: ov.querySelector('.bk3-cover') };
 }
 
 // השלבים — כל אחד הפוך לעצמו (back), כך שהחזרה היא אותה תנועה.
-// יציאה: מהשדרה אל המרכז, עם נטייה עדינה ב-75% מהדרך; הרקע מתכהה, ותמונת הכריכה עולה כשהספר עוד בדרך.
+// יציאה: מהשדרה אל המרכז, עם נטייה עדינה ב-75% מהדרך; והרקע מתכהה.
 function stFly(o, sp, back, f) {
   var s = flip(srcRect(sp), o.m), z = 'translate(0px,0px) scale(1,1)';
   var pos = back ? [{ transform: z }, { transform: s }] : [{ transform: s }, { transform: z }];
@@ -308,13 +308,10 @@ function stFly(o, sp, back, f) {
   anim(o.rot, [{ transform: 'perspective(900px) rotateY(0deg)' }, { transform: 'perspective(900px) rotateY(-10deg)', offset: back ? 0.25 : 0.75 }, { transform: 'perspective(900px) rotateY(0deg)' }], T_FLY, E_FLY);
   anim(o.dim, back ? [{ opacity: DIM }, { opacity: 0 }] : [{ opacity: 0 }, { opacity: DIM }], T_FLY, 'ease');
   if (back) anim(o.shade, [{ opacity: 1 }, { opacity: 0 }], 80, 'ease');
-  else {
-    anim(o.lbl, [{ opacity: 0 }, { opacity: 1 }], T_LBL, 'ease', T_LBL_AT);
-    anim(o.shade, [{ opacity: 0 }, { opacity: 1 }], 120, 'ease', T_FLY - 120);
-  }
+  else anim(o.shade, [{ opacity: 0 }, { opacity: 1 }], 120, 'ease', T_FLY - 120);
   done(a, f);
 }
-// הכריכה, ועליה תמונת הכריכה, נפתחת לימין (הציר בצד ימין) ונמוגה; ובסגירה — הפוך.
+// הכריכה נפתחת לימין (הציר בצד ימין) ונמוגה; ובסגירה — הפוך.
 function stCover(o, back, f) {
   var kf = [{ transform: 'perspective(1100px) rotateY(0deg)', opacity: 1 }, { transform: 'perspective(1100px) rotateY(70deg)', opacity: 0.4, offset: 0.55 },
     { transform: 'perspective(1100px) rotateY(115deg)', opacity: 0 }];
@@ -371,7 +368,7 @@ function shelfIn(go) {
   });
 }
 
-// חזרה לבית או לספריה משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת ותמונתה נמוגה,
+// חזרה לבית או לספריה משיעור (from — המסך שעזבו) — אותה תנועה הפוכה: הדף מתקפל, הכריכה נסגרת,
 // והספר עף בחזרה אל השדרה; רק אחרי שנחת הוא יורד למקומו ונוטה שוב.
 function shelfReturn(from) {
   if (!from || still()) return;
@@ -385,19 +382,14 @@ function shelfReturn(from) {
   var o = ovMake(l);
   sp.classList.add('up', 'gone');
   o.el.classList.add('open');
-  anim(o.box, [{ transform: flip(fullBox(), o.m) }], 1);
-  anim(o.cover, [{ transform: 'perspective(1100px) rotateY(115deg)', opacity: 0 }], 1);
-  anim(o.lbl, [{ opacity: 1 }], 1);
-  anim(o.shade, [{ opacity: 0 }], 1);
+  o.cover.style.opacity = 0; // פתוחה ומחוץ לתמונה עד שהיא נסגרת — הדף הלבן בלבד
   anim(o.dim, [{ opacity: 0 }, { opacity: DIM }], T_FULL, 'ease');
   stFull(o, true, function () {
     stCover(o, true, function () {
       soundPlay(CLOSE_FILE);
       later(T_HOLD, function () {
         o.el.classList.remove('open');
-        done(anim(o.lbl, [{ opacity: 1 }, { opacity: 0 }], T_LBL_OUT, 'ease'), function () {
-          stFly(o, sp, true, function () { land(o, sp); });
-        });
+        stFly(o, sp, true, function () { land(o, sp); });
       });
     });
   });

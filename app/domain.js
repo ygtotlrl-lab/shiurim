@@ -212,7 +212,8 @@ function lessonHas(l, screen) {
   return l.screen === screen || (l.subs || []).some(function (s) { return s.screen === screen; });
 }
 function lessonOf(screen) { return LESSONS.filter(function (l) { return lessonHas(l, screen); })[0] || null; }
-function hingeCss(l) { var h = COVER_HINGE[l.k]; return h ? '--hg:' + h + '%;' : ''; }
+// הסגנון של כריכה — הצבע שלה (--cv) וקפל השדרה (--hg)
+function coverCss(l) { var h = COVER_HINGE[l.k]; return '--cv:rgb(' + (COVER_TINT[l.k] || TINT_APP).join() + ');' + (h ? '--hg:' + h + '%;' : ''); }
 function coverUrl(l, part) { return 'app/covers/' + l.k + '-' + part + '.webp'; }
 // הצבע של השורות הצפות והגיליונות — צבע הכריכה של הספר הפתוח (COVER_TINT), ובלי ספר — החום של האפליקציה:
 // --t לרקע ולכתב על לבן, ו---tl — אותו צבע בהיר, לכתב בערכה הכהה.
@@ -226,7 +227,7 @@ function tintSet(screen) {
   st.setProperty('--t', 'rgb(' + c[0] + ')');
   st.setProperty('--tl', 'rgb(' + c[1] + ')');
 }
-function thumbHTML(l) { return l ? '<img class="th" src="' + coverUrl(l, 'front') + '" width="1000" height="1500" alt="">' : ''; }
+function thumbHTML(l) { return l ? '<img class="th" src="' + coverUrl(l, 'small') + '" width="320" height="480" decoding="sync" alt="">' : ''; }
 // כותרת הגיליון של ספר — הכריכה, שם הספר מעל, והכותרת.
 function sheetBook(l, small) {
   var t = sQ('#modal-title');
@@ -908,6 +909,6 @@ function stripEnd() {
 
 function tanyaChapter(c) { return TANYA_CHAPTERS[c]; }
 
-export { scansOf, coverUrl, hingeCss, lessonHas, lessonOf, tintSet, selKey, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
+export { scansOf, coverUrl, coverCss, lessonHas, lessonOf, tintSet, selKey, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
          sLive, sPendKey, sPendKeyOf, sPick, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyMorehPages, tyShowSet, tyStep };

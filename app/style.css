@@ -22,14 +22,13 @@
   --bad:#9D2541; --bad-soft:#F9EBEF;
   /* הדף עצמו לבן בשתי הערכות — סריקה על נייר לבן, וההלבנה מכסה בלבן. */
   --leaf:#FFFFFF;
-  /* מדף הכריכות — בבורדו של האפליקציה: תאים בגוון רך ומדף דק מלא; והעור שמאחורי הכריכות (--cv) זהה בשתי הערכות, כמו כריכה אמיתית. */
+  /* מדף הכריכות — בבורדו של האפליקציה: תאים בגוון רך ומדף דק מלא. */
   --cubby:#F3E3E5; --cubby-shade:rgba(90,25,38,.14); --plank:#7B2F3B;
   --home-ink:#7B2F3B; --nav-ink:#7B2F3B;
   /* הבית והספריה — לבן ואפור ניטרלי, כמו חנות ספרים: הצבע בא מהכריכות. */
   --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-sep:#E7E7EB; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.92); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
   --st:#FFFFFF; --st-2:#F2F2F5; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
-  --cv:#4A2129;
   --leaf-shadow:0 1px 2px rgba(20,30,50,.08),0 6px 18px rgba(20,30,50,.07);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
   --f-body:Heebo,sans-serif;
@@ -146,7 +145,7 @@ body.shelf main{max-width:none;padding:0}
 /* הכריכה — קפל השדרה לאורך הקצה הימני (5%), והחזית משמאלו, כך שהעיטור במרכז החזית; הקפל — שולי התמונה עצמה, מתוחים. */
 .co{position:relative;display:block;overflow:hidden;border-radius:4px;background:var(--cv) right/2000% 100% no-repeat;aspect-ratio:2/3;box-shadow:var(--sh-co)}
 .co img{position:absolute;inset-block:0;left:0;width:calc(100% - var(--hg,5%));height:100%;object-fit:fill}
-.co::after,.bk3-lbl::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
+.co::after,.bk3-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(255,255,255,.18),rgba(0,0,0,.22) 2.5%,rgba(255,255,255,.1) 4.5%,transparent 8%)}
 .gone .co{visibility:hidden}
 .gone .sk .co:first-child{visibility:visible}
 /* הספריה — שתי עמודות, וספר בעל חלקים כערימה */
@@ -234,12 +233,10 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
 .bk3-rot{position:absolute;inset:0;transform-style:preserve-3d}
 .bk3-shade{position:absolute;inset:0;border-radius:3px;box-shadow:0 14px 34px rgba(0,0,0,.28);opacity:0}
 .bk3-pages{position:absolute;inset:1px;background:#FFFFFF;border-radius:3px 6px 6px 3px}
-/* הכריכה — עור חום כהה, ועליה תמונת הכריכה הקדמית (app/covers), שעולה כשהספר בדרך */
-.bk3-cover{position:absolute;inset:0;transform-origin:right center;border-radius:3px 6px 6px 3px;overflow:hidden;background-color:var(--cv);
-  background-image:radial-gradient(ellipse at 40% 35%,rgba(255,255,255,.10),transparent 60%),radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);
-  background-size:auto,3px 3px;box-shadow:inset -6px 0 10px rgba(0,0,0,.25),inset 0 0 0 1px rgba(0,0,0,.3);
+/* הכריכה — אותן תמונות ואותה הצללה כמו בכריכה שבמדף (.co), ובצבע שלה */
+.bk3-cover{position:absolute;inset:0;transform-origin:right center;border-radius:4px;overflow:hidden;
+  background:var(--cv) left/calc(100% - var(--hg,5%)) 100% no-repeat;background-position:left,left,right;background-size:calc(100% - var(--hg,5%)) 100%,calc(100% - var(--hg,5%)) 100%,2000% 100%;
   will-change:transform,opacity;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bk3-lbl{position:absolute;inset:0;opacity:0;background-position:left,right;background-size:calc(100% - var(--hg,5%)) 100%,2000% 100%;background-repeat:no-repeat}
 /* בגיליון החלפת הספר — אותו מדף, גדול ככל שהמסך נותן ובלי גלילה: הגובה — מה שנשאר מתחת לכותרת הגיליון, ולא יותר ממה
    שהשדרות (ביחס 1:6, שמונה בקומה) ממלאות לרוחב; כך בטלפון נמוך הן לפי הגובה, ובגבוה — לפי הרוחב, בלי ריק מעליהן. */
 .veil-modal .sheet:has(.shelves.in-sheet){max-height:none}
