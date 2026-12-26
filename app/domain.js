@@ -425,7 +425,8 @@ function lessonOpen(l) {
 }
 
 // קישור שהמעטפת פותחת כאפליקציה אחרת — ובדפדפן באנדרואיד, כרום פותח אותו בעצמו.
-function lessonAppHref(l) { return 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + l.app + ';end'; }
+// במחשב אין אפליקציות אנדרואיד — הדף שלה בחנות
+function lessonAppHref(l) { return !/Android/.test(navigator.userAgent) ? 'https://play.google.com/store/apps/details?id=' + l.app : 'intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + l.app + ';end'; }
 
 // בחירה בין חלקי השיעור — גיליון מלמטה; חלק בלי תוכן מוצג באפור ואינו נלחץ.
 function lessonPickOpen(k) {
