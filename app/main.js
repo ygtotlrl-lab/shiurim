@@ -184,7 +184,7 @@ function sRender() {
   navOn();
   swSync();
   window.dispatchEvent(new Event('scroll')); // סרגל הסנכרון של הליבה נמדד מחדש — מעל השורה התחתונה של המסך הזה
-  if (fresh || !read) barsRest();
+  if (fresh || !read) barsIntro();
   shellBare(false);
 }
 
@@ -210,11 +210,22 @@ window.addEventListener('popstate', function (e) {
   navTop();
 });
 
-// השורות שבשיעור — רק בהקשה על הדף: שיעור נפתח בלעדיהן, והדפדוף אינו מחזיר אותן. שיעור שאין בו עמודים (פרקים אישיים שעוד לא נרשמו) — השורות גלויות.
-function barsRest() { document.body.classList.toggle('calm', document.body.classList.contains('reading') && !!sQ('#now-body > .pages')); }
+// השורות שבשיעור — גלויות בפתיחה, כדי שיראו שהן קיימות, ונאספות מעצמן אחרי שלוש שניות; ומשם — רק בהקשה על הדף, והדפדוף אינו מחזיר אותן.
+// שיעור שאין בו עמודים (פרקים אישיים שעוד לא נרשמו) — השורות נשארות.
+var BARS_MS = 3000, _barsT = 0;
+function barsHide() {
+  clearTimeout(_barsT);
+  if (document.body.classList.contains('reading') && sQ('#now-body > .pages')) document.body.classList.add('calm');
+}
+function barsIntro() {
+  clearTimeout(_barsT);
+  document.body.classList.remove('calm');
+  if (document.body.classList.contains('reading')) _barsT = setTimeout(barsHide, BARS_MS);
+}
+function barsToggle() { clearTimeout(_barsT); document.body.classList.toggle('calm'); }
 // מסך חדש עולה לראשו.
 function navTop() {
-  barsRest();
+  barsIntro();
   window.scrollTo({ top: 0 });
 }
 
@@ -299,7 +310,7 @@ function secOpen(id, fill) {
   if (!sec || !box) { uiNoDialog('secOpen', id); return; }
   sec.classList.remove('hidden');
   if (fill && !box.firstChild) fill(box);
-  barsRest();
+  barsHide();
   sec.scrollIntoView({ block: 'start' });
 }
 
@@ -336,7 +347,7 @@ var DOM_ACTIONS = {
   'shelf-open': function (el) { var to = el.dataset.screen; shelfOpen(el, function () { shelfIn(function () { go(to); }); }); },
   'lesson-go': function (el) { closeModal(); chartClose(); go(el.dataset.id); },
   // הקשה על הדף — השורות מופיעות, ובהקשה נוספת נאספות; הדפדוף — בגרירה בלבד
-  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; document.body.classList.toggle('calm'); }); },
+  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; barsToggle(); }); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },
   'pick-go': function (el) {
     closeModal();
