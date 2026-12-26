@@ -11,7 +11,7 @@ import { S, shell } from './state.js';
 
 import { icon } from './icons.js';
 import { shareFile } from '../core/share.js';
-import { gauthIsAdmin, gauthUser } from '../core/gauth.js';
+import { gauthUser } from '../core/gauth.js';
 import { BOOK_URL, CH, CROP, HAFTAROT, HY, RAMBAM_LESSONS, RAMBAM_MAP, SBT_CH, SBT_DAY, SCAN, SCAN_SUB, TANYA_CHAPTERS, TANYA_FRAME, TANYA_RATIO, TY } from './data.js';
 
 // ── מטא ──
@@ -102,16 +102,15 @@ function localPut(table, row) {
 
 // ── הבחירה ──
 // לכל משתמש בנפרד — גם רשימת האנשים בתהלים: המפתח נושא את המייל שלו (`<מפתח>@<מייל>`), ומסתנכרן בין המכשירים שלו.
-// login — של משתמש אחר: המנהל, במסך ההגדרות.
-function selKey(key, login) {
-  var u = gauthUser(), l = login || (u && u.login);
-  return !l ? key : key + '@' + String(l).toLowerCase();
+function selKey(key) {
+  var u = gauthUser();
+  return !u || !u.login ? key : key + '@' + String(u.login).toLowerCase();
 }
-// המכשיר מחזיק רק את הבחירות של המשתמש המחובר (ואת המפתחות המשותפים), ואצל המנהל — של כולם: כמו המדיניות שבמסד.
+// המכשיר מחזיק רק את הבחירות של המשתמש המחובר (ואת המפתחות המשותפים) — כמו המדיניות שבמסד.
 // שורה של משתמש אחר, מכניסה קודמת במכשיר, יורדת בעלייה עם הסימון שלה: המיזוג היה מסמן אותה לדחיפה, והמסד דוחה.
 function sOwnOnly() {
   var tail = selKey(''), gone = [];
-  if (!tail || gauthIsAdmin()) return;
+  if (!tail) return;
   var keep = (MIRROR[KV_TABLE] || []).filter(function (r) {
     var k = String(r.key);
     if (k.slice(-tail.length) === tail || SHARED_KEYS.indexOf(k) > -1) return true;
@@ -136,8 +135,8 @@ function sPick(key, max) {
 }
 
 // הערך השמור כמות שהוא, או null כשאין שורה — לתניא יומי, שבו 1000 ומעלה הוא שנה מעוברת.
-function sPickRaw(key, login) {
-  key = selKey(key, login);
+function sPickRaw(key) {
+  key = selKey(key);
   var rows = sLive(MIRROR[KV_TABLE]), i, v;
   for (i = 0; i < rows.length; i++) {
     if (rows[i].key !== key) continue;
@@ -156,10 +155,10 @@ function sPickRawAny(key) {
 }
 
 // מתג בהגדרות — 1 דולק; כבוי עד שמדליקים.
-function swOn(key, login) { return sPickRaw(key, login) === 1; }
+function swOn(key) { return sPickRaw(key) === 1; }
 
-function sPickSet(key, v, login) {
-  key = selKey(key, login);
+function sPickSet(key, v) {
+  key = selKey(key);
   var rows = MIRROR[KV_TABLE], row = null, i;
   for (i = 0; i < rows.length; i++) if (rows[i].key === key) { row = rows[i]; break; }
   if (!row) row = { key: key, client_id: null, deleted: false, deleted_at: null, deleted_by: null };

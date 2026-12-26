@@ -471,8 +471,6 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 /* ── מסך ההגדרות — כמו הבית: כותרת גדולה וכרטיסים אפורים ── */
 .set-page{--g:20px!important;max-width:600px;margin:0 auto;padding-inline:var(--g)}
 .set-page h1{margin-bottom:var(--sp-6)}
-.set-who{display:flex;align-items:center;gap:var(--sp-4);margin-bottom:var(--sp-5);font-size:var(--fs-3);color:var(--text-2)}
-.set-who select{flex:1;min-width:0;min-height:44px;border:0;border-radius:var(--r-6,16px);background-color:var(--sh-alt);color:var(--text);font:inherit;font-weight:600;padding:0 var(--sp-5)}
 .set-page .set-dnd{margin-bottom:var(--sp-5);padding-block:var(--sp-1,4px)}
 .set-dnd .shelf-dnd{justify-content:space-between;min-height:48px;box-sizing:border-box;padding:var(--sp-4) 0;font-size:var(--fs-3);font-weight:400;color:var(--text)}
 .set-dnd .shelf-dnd+.shelf-dnd{border-top:1px solid var(--border,#e5e0d2)}
