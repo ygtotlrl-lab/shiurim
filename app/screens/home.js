@@ -211,11 +211,23 @@ function swHTML(k) {
     '<span>' + esc(c.label) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
 }
 // השתקת התראות, מסך דולק ורחש הדפדוף — זה מתחת לזה
-function dndHTML() {
-  return swHTML('dnd') + swHTML('keep') + swHTML('sound');
+function dndHTML(who) {
+  return Object.keys(SHELL_SW).map(function (k) { return who ? swOfHTML(k, who) : swHTML(k); }).join('');
+}
+// המתגים של משתמש אחר — המנהל משנה אותם, והם חלים במכשירים שלו אחרי הסנכרון; במכשיר הזה אינם משנים דבר.
+function swOfHTML(k, who) {
+  var c = SHELL_SW[k];
+  return '<a class="shelf-dnd" data-who="' + esc(who) + '" data-swk="' + k + '" role="switch" tabindex="0" aria-checked="' + swOn(c.key, who) + '">' +
+    '<span>' + esc(c.label) + '</span><span class="dnd-sw" aria-hidden="true"></span></a>';
+}
+function swOfToggle(el) {
+  var c = SHELL_SW[el.dataset.swk], on = !swOn(c.key, el.dataset.who);
+  sPickSet(c.key, on ? 1 : 0, el.dataset.who);
+  el.setAttribute('aria-checked', String(on));
 }
 // המתג מתהפך במקום — באפליקציה הקישור כבר עבר למעטפת, וכאן מתעדכנים רק מצבו והקישור הבא.
 function dndToggle(el) {
+  if (el && el.dataset.who) { swOfToggle(el); return; }
   var c = SHELL_SW[(el && el.dataset.sw) || 'dnd'];
   if (el && el.getAttribute('aria-disabled') === 'true') return;
   var on = !swOn(c.key);
@@ -228,6 +240,7 @@ function dndToggle(el) {
 // והמעטפת מקבלת קישור רק כשמה שנמסר לה (במכשיר, DND_KEY · KEEP_KEY) שונה מהבחירה.
 function swSync() {
   if (!gauthUser()) return;
+  document.querySelectorAll('[data-swk]').forEach(function (el) { el.setAttribute('aria-checked', String(swOn(SHELL_SW[el.dataset.swk].key, el.dataset.who))); });
   Object.keys(SHELL_SW).forEach(function (k) {
     var c = SHELL_SW[k], on = swOn(c.key), app = _inApp();
     document.querySelectorAll('[data-sw="' + k + '"]:not([aria-disabled])').forEach(function (el) {

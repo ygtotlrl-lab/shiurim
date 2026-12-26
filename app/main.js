@@ -5,9 +5,9 @@ import { lsGet, lsOpen, lsSet } from '../core/storage.js';
 import { MIRROR, mirrorKey, mirrorTables } from '../core/mirror.js';
 import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
-import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
+import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthIsAdmin, gauthPeople, gauthPeopleLoad, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_SET_WHO, MSG_SET_MINE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
@@ -56,12 +56,32 @@ var GAUTH_CFG = {
 };
 // «הגדרות» — מסך משלו, לכל מי שנכנס: מתג ההשתקה בזמן לימוד (באפליקציה המותקנת) ורכיב החשבון (core/gauth.js) —
 // «משתמשים» בו למנהל בלבד; השורה התחתונה חוזרת ממנו
-function settingsScreenHTML() {
-  var dnd = dndHTML();
-  return '<section class="lb-pg set-page"><h1>' + esc(MSG_NAV_SETTINGS) + '</h1>' +
-    (dnd ? '<div class="ga-card set-dnd">' + dnd + '</div>' : '') + gauthCardHTML() + '</section>';
+// המנהל — בורר «ההגדרות של»: המתגים של כל משתמש, והרשימה מהעותק שבמכשיר, ומהשרת בכל כניסה למסך
+function setWho() { return gauthIsAdmin() ? view.who : ''; }
+function setWhoHTML() {
+  var me = String((gauthUser() || {}).login || '').toLowerCase();
+  var l = gauthPeople().filter(function (p) { return p.login !== me; });
+  if (!l.length) return '';
+  return '<label class="set-who"><span>' + esc(MSG_SET_WHO) + '</span><select id="set-who" aria-label="' + esc(MSG_SET_WHO) + '"><option value="">' + esc(MSG_SET_MINE) + '</option>' +
+    l.map(function (p) { return '<option value="' + esc(p.login) + '"' + (p.login === view.who ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select></label>';
 }
-function settingsOpen() { closeModal(); go('settings'); }
+function setCur() { return 'settings|' + setWho() + '|' + gauthPeople().map(function (p) { return p.login; }).join(); }
+function settingsScreenHTML() {
+  var dnd = dndHTML(setWho());
+  return '<section class="lb-pg set-page"><h1>' + esc(MSG_NAV_SETTINGS) + '</h1>' +
+    setWhoHTML() + (dnd ? '<div class="ga-card set-dnd">' + dnd + '</div>' : '') + gauthCardHTML() + '</section>';
+}
+function settingsOpen() {
+  closeModal();
+  view.who = '';
+  go('settings');
+  gauthPeopleLoad().then(function (ok) { if (ok && view.screen === 'settings') sRender(); });
+}
+document.addEventListener('change', function (e) {
+  if (!e.target || e.target.id !== 'set-who') return;
+  view.who = e.target.value;
+  sRender();
+});
 var NOTIFY_CFG = {
   auth: async function () { return { headers: await gauthHeaders() }; },
   user: function () { return gauthUser(); }
@@ -157,7 +177,7 @@ function sRender() {
   if (!root) { uiNoDialog('sRender', 'view'); return; }
   var lib = libIs(view.screen), read = !lib && view.screen !== 'settings';
   var bk = bookOf(view.screen);
-  var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bk.rch ? rchCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : lib ? libCur(view.screen) : view.screen === 'tanya' ? tanyaCur()
+  var cur = view.screen === 'settings' ? setCur() : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bk.rch ? rchCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : lib ? libCur(view.screen) : view.screen === 'tanya' ? tanyaCur()
     : view.screen === 'hayom' ? hayomCur() : view.screen === 'chumash' ? chumashCur() : view.screen === 'shnayim' ? shnayimCur() : view.screen === 'tanyay' ? tyCur() : rambamCur();
   var fresh = view.shown[view.screen] !== cur || !root.firstChild || root.dataset.screen !== view.screen;
   if (fresh) {

@@ -37,6 +37,14 @@ CREATE OR REPLACE FUNCTION public.s_is_user()
 AS $function$ select exists (select 1 from public.s_users u where u.login = lower(auth.jwt() ->> 'email') and u.active) $function$;
 revoke all on function public.s_is_user() from public, anon, authenticated, service_role;
 grant execute on function public.s_is_user() to authenticated, service_role;
+CREATE OR REPLACE FUNCTION public.s_is_admin()
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$ select exists (select 1 from public.s_users u where u.login = lower(auth.jwt() ->> 'email') and u.active and u.role = 'admin') $function$;
+revoke all on function public.s_is_admin() from public, anon, authenticated, service_role;
+grant execute on function public.s_is_admin() to authenticated, service_role;
 
 -- revoke לפני grant — GRANT מוסיף ואינו מחליף, וטבלה חדשה ב-Supabase נולדת עם DELETE ו-TRUNCATE ל-anon.
 revoke all on table public.s_settings from anon, authenticated;
@@ -48,8 +56,8 @@ grant all on table public.s_users to service_role;
 
 alter table public.s_settings enable row level security;
 drop policy if exists s_settings_users on public.s_settings;
--- אישית — המפתח נושא את המייל של בעליו (`<מפתח>@<מייל>`), ורק הוא קורא וכותב בו; המשותפים — חותמת השינוי ועידן הנתונים.
-create policy s_settings_users on public.s_settings as permissive for all to authenticated using ((select s_is_user()) and (key in ('last_changed', 'data_era') or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email'))) with check ((select s_is_user()) and (key = 'last_changed' or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email')));
+-- אישית — המפתח נושא את המייל של בעליו (`<מפתח>@<מייל>`), ורק הוא קורא וכותב בו, והמנהל — בשל כולם; המשותפים — חותמת השינוי ועידן הנתונים.
+create policy s_settings_users on public.s_settings as permissive for all to authenticated using ((select s_is_user()) and (key in ('last_changed', 'data_era') or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email') or (select s_is_admin()))) with check ((select s_is_user()) and (key = 'last_changed' or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email') or (select s_is_admin())));
 alter table public.s_users enable row level security;
 drop policy if exists s_users_select on public.s_users;
 create policy s_users_select on public.s_users as permissive for select to authenticated using ((select s_is_user()) and login = lower((select auth.jwt()) ->> 'email'));
