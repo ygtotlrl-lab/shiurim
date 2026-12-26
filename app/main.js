@@ -11,7 +11,7 @@ import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
-import { tintSet, selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
+import { tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
@@ -74,6 +74,7 @@ var MIRROR_CFG = {
   noPush: [],
   empty:  function () { return []; },
   clean:  function (t, rows) { return sStripRows(t, rows); },
+  loaded: function () { sOwnOnly(); },
   fail:   function (where, e) { console.error('[mirror] ' + where, e); },
 };
 

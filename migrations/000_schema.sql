@@ -48,7 +48,8 @@ grant all on table public.s_users to service_role;
 
 alter table public.s_settings enable row level security;
 drop policy if exists s_settings_users on public.s_settings;
-create policy s_settings_users on public.s_settings as permissive for all to authenticated using ((select s_is_user())) with check ((select s_is_user()));
+-- אישית — המפתח נושא את המייל של בעליו (`<מפתח>@<מייל>`), ורק הוא קורא וכותב בו; המשותפים — חותמת השינוי ועידן הנתונים.
+create policy s_settings_users on public.s_settings as permissive for all to authenticated using ((select s_is_user()) and (key in ('last_changed', 'data_era') or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email'))) with check ((select s_is_user()) and (key = 'last_changed' or right(key, length((select auth.jwt()) ->> 'email') + 1) = '@' || lower((select auth.jwt()) ->> 'email')));
 alter table public.s_users enable row level security;
 drop policy if exists s_users_select on public.s_users;
 create policy s_users_select on public.s_users as permissive for select to authenticated using ((select s_is_user()) and login = lower((select auth.jwt()) ->> 'email'));
