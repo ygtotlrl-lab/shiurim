@@ -10,7 +10,7 @@ import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal
 import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
-import { flipInit, flipTap, pageRestore } from './flip.js';
+import { flipInit, pageRestore } from './flip.js';
 import { tintSet, selKey, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
@@ -158,7 +158,8 @@ function sRender() {
   var bk = bookOf(view.screen);
   var cur = view.screen === 'settings' ? 'settings' : bk ? (bk.people ? thCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bk.rch ? rchCur() + ':' + JSON.stringify(sPickRawAny(KEY_TH_PEOPLE)) : bookCur(bk)) : lib ? libCur(view.screen) : view.screen === 'tanya' ? tanyaCur()
     : view.screen === 'hayom' ? hayomCur() : view.screen === 'chumash' ? chumashCur() : view.screen === 'shnayim' ? shnayimCur() : view.screen === 'tanyay' ? tyCur() : rambamCur();
-  if (view.shown[view.screen] !== cur || !root.firstChild || root.dataset.screen !== view.screen) {
+  var fresh = view.shown[view.screen] !== cur || !root.firstChild || root.dataset.screen !== view.screen;
+  if (fresh) {
     root.dataset.from = root.dataset.screen || '';
     root.dataset.screen = view.screen;
     if (view.screen === 'settings') root.innerHTML = settingsScreenHTML();
@@ -183,7 +184,7 @@ function sRender() {
   navOn();
   swSync();
   window.dispatchEvent(new Event('scroll')); // סרגל הסנכרון של הליבה נמדד מחדש — מעל השורה התחתונה של המסך הזה
-  if (!read) document.body.classList.remove('calm');
+  if (fresh || !read) barsRest();
   shellBare(false);
 }
 
@@ -209,9 +210,11 @@ window.addEventListener('popstate', function (e) {
   navTop();
 });
 
-// מסך חדש עולה לראשו, והשורות גלויות.
+// השורות שבשיעור — רק בהקשה על הדף: שיעור נפתח בלעדיהן, והדפדוף אינו מחזיר אותן. שיעור שאין בו עמודים (פרקים אישיים שעוד לא נרשמו) — השורות גלויות.
+function barsRest() { document.body.classList.toggle('calm', document.body.classList.contains('reading') && !!sQ('#now-body > .pages')); }
+// מסך חדש עולה לראשו.
 function navTop() {
-  document.body.classList.remove('calm');
+  barsRest();
   window.scrollTo({ top: 0 });
 }
 
@@ -289,16 +292,6 @@ function navOn() {
   document.querySelectorAll('.nv [data-id]').forEach(function (b) { b.classList.toggle('on', b.dataset.id === on); });
 }
 
-// הסרגל נאסף בגלילה למטה וחוזר בגלילה למעלה — הדף לבדו על המסך.
-var lastY = 0;
-function calmOnScroll() {
-  var y = window.scrollY;
-  if (!document.body.classList.contains('reading')) { lastY = y; return; }
-  if (y > lastY + 8 && y > 80) document.body.classList.add('calm');
-  else if (y < lastY - 8 || y < 40) document.body.classList.remove('calm');
-  lastY = y;
-}
-
 // תוספת בראש השיעור — הגיליון נסגר, התוספת נפתחת (ומתמלאת בפעם הראשונה) והמסך עולה אליה.
 function secOpen(id, fill) {
   closeModal();
@@ -306,6 +299,7 @@ function secOpen(id, fill) {
   if (!sec || !box) { uiNoDialog('secOpen', id); return; }
   sec.classList.remove('hidden');
   if (fill && !box.firstChild) fill(box);
+  barsRest();
   sec.scrollIntoView({ block: 'start' });
 }
 
@@ -341,8 +335,8 @@ var DOM_ACTIONS = {
   // הספר יוצא מהכריכה, נפתח והדף מתפרש
   'shelf-open': function (el) { var to = el.dataset.screen; shelfOpen(el, function () { shelfIn(function () { go(to); }); }); },
   'lesson-go': function (el) { closeModal(); chartClose(); go(el.dataset.id); },
-  // הקשה בשוליים — דפדוף (flipTap); במרכז — איסוף השורות והחזרתן
-  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; if (flipTap(x, y)) return; document.body.classList.toggle('calm'); }); },
+  // הקשה על הדף — השורות מופיעות, ובהקשה נוספת נאספות; הדפדוף — בגרירה בלבד
+  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; document.body.classList.toggle('calm'); }); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },
   'pick-go': function (el) {
     closeModal();
@@ -406,7 +400,6 @@ document.addEventListener('input', function (e) {
   if (el && el.dataset && el.dataset.inp === 'lib-q') findFill(el.value);
 });
 
-window.addEventListener('scroll', calmOnScroll, { passive: true });
 flipInit();
 
 // מתגי המעטפת (השתקה · מסך דולק) — הקישור עצמו עובר למעטפת, וכאן המתג מתהפך במקום.

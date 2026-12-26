@@ -1,6 +1,6 @@
 // ── דפדוף כספר ──
-// הקשה בשליש החיצוני של העמוד — הפינה מתקפלת אל הצד השני: בצד שמאל — לעמוד הבא (ספר מימין לשמאל), ובצד ימין — לקודם;
-// וכך גם בגרירה לצד — הפינה הקרובה לאצבע (עליונה או תחתונה) מתקפלת אחרי האצבע; ורחש דפדוף קצר (app/sound.js).
+// בגרירה לצד — באצבע, ובמחשב בעכבר — הפינה הקרובה לאצבע (עליונה או תחתונה) מתקפלת אחריה: ימינה — לעמוד הבא (ספר מימין לשמאל),
+// שמאלה — לקודם; ורחש דפדוף קצר (app/sound.js). הקשה אינה מדפדפת — היא של השורות (read-toggle).
 // כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { KEY_LAST_PAGE } from './constants.js';
@@ -10,7 +10,7 @@ import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
-var FLIP_SIDE = 0.3, FLIP_MS = 480;
+var FLIP_MS = 480;
 
 function flipSound() { soundPlay(FLIP_FILE); }
 
@@ -22,19 +22,6 @@ function _apply(box) {
   _last.set(box, idx);
 }
 
-// הקשה בנקודה (x, y): בשוליים — דפדוף, ומחזירה true; במרכז או בעמוד מוגדל — false, וההקשה ממשיכה לאסוף את השורות.
-function flipTap(x, y) {
-  var el = document.elementFromPoint(x, y), box = el && el.closest && el.closest('.read .pages');
-  if (!box || _busy || (el.closest('.pg') && el.closest('.pg').classList.contains('zoomed'))) return false;
-  if (el.closest('button, a, input, select')) return false;
-  var r = box.getBoundingClientRect(), rel = (x - r.left) / r.width;
-  var dir = rel < FLIP_SIDE ? 1 : rel > 1 - FLIP_SIDE ? -1 : 0;
-  if (!dir) return false;
-  var cur = _idx(box), to = cur + dir;
-  if (to < 0 || to >= box.children.length) return false;
-  flipTo(box, cur, to, dir, (y - r.top) / r.height);
-  return true;
-}
 // הקיפול — כמו באתרי דפדוף: פינת הדף נתפסת ומתקפלת אחרי האצבע לאורך קו קיפול אלכסוני; הצד שעוד לא התקפל — העתק של העמוד,
 // הדש — גב הדף (נייר ומבעדו העמוד בשקיפות, הפוך), בהצללה של כיפוף, ומתחתיו העמוד החדש — כבר ברצועה — וצל הדש עליו.
 // החשבון במסגרת שבה הקצה החופשי ב-x=0 והשדרה ב-x=W (לקודם — במראה): הפינה C, נקודת האצבע P, וקו הקיפול — האנך האמצעי ביניהם.
@@ -139,19 +126,12 @@ function foldEnd(f, done) {
     requestAnimationFrame(function () { requestAnimationFrame(function () { _busy = false; }); });
   })(t0);
 }
-function flipTo(box, cur, to, dir, yRel) {
-  if (_calm) { box.scrollLeft = -to * box.clientWidth; flipSound(); return; }
-  var f = foldStart(box, cur, to, dir, yRel);
-  if (!f) { box.scrollLeft = -to * box.clientWidth; flipSound(); return; }
-  foldEnd(f, true);
-}
-
 // גרירה לצד — הנייר מתקפל אחרי האצבע (ולא הרצועה שגוללת): האצבע ימינה — לבא, שמאלה — לקודם;
 // בעזיבה — מעבר אם עבר רבע מהקיפול או שהתנופה מהירה, ואחרת חזרה. עמוד מוגדל — הגרירה שלו כמו שהייתה (pzSwipe).
 var drag = null;
 function _touchStart(e) {
   drag = null;
-  if (e.touches.length !== 1 || _busy) return;
+  if (e.touches.length !== 1 || _busy || (_calm && !e.mouse)) return;
   var t = e.touches[0], box = e.target.closest && e.target.closest('.read .pages');
   if (!box || (e.target.closest('.pg') && e.target.closest('.pg').classList.contains('zoomed'))) return;
   drag = { box: box, x0: t.clientX, y0: t.clientY, t0: Date.now(), f: null, dead: false };
@@ -167,7 +147,8 @@ function _touchMove(e) {
     if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
     if (Math.abs(dy) > Math.abs(dx)) { d.dead = true; return; }
     var dir = dx > 0 ? 1 : -1, cur = _idx(d.box), to = cur + dir;
-    if (to < 0 || to >= d.box.children.length || _calm) { d.dead = true; return; }
+    if (to < 0 || to >= d.box.children.length) { d.dead = true; return; }
+    if (_calm) { d.dead = true; d.box.scrollLeft = -to * d.box.clientWidth; return; }
     var r = d.box.getBoundingClientRect();
     d.f = foldStart(d.box, cur, to, dir, (d.y0 - r.top) / r.height);
     if (!d.f) { d.dead = true; return; }
@@ -180,6 +161,20 @@ function _touchEnd() {
   if (!d || !d.f) return;
   var v = d.f.t / Math.max(1, Date.now() - d.t0) * 1000;
   foldEnd(d.f, d.f.t > 0.25 || v > 1.2);
+}
+
+// במחשב — אותה גרירה בעכבר; והלחיצה שבסוף הגרירה אינה הקשה
+function _mouse(e) { return { mouse: true, target: e.target, cancelable: false, touches: [{ clientX: e.clientX, clientY: e.clientY }] }; }
+function _mouseDown(e) { if (e.button === 0) _touchStart(_mouse(e)); }
+function _mouseMove(e) { if (drag) _touchMove(_mouse(e)); }
+function _mouseUp(e) {
+  var d = drag;
+  if (!d) return;
+  _touchEnd();
+  if (Math.abs(e.clientX - d.x0) < 10 && Math.abs(e.clientY - d.y0) < 10) return;
+  var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+  document.addEventListener('click', stop, { capture: true, once: true });
+  setTimeout(function () { document.removeEventListener('click', stop, true); }, 0);
 }
 
 function _onScroll(e) {
@@ -218,6 +213,13 @@ function flipInit() {
   document.addEventListener('touchmove', _touchMove, { passive: false });
   document.addEventListener('touchend', _touchEnd, { passive: true });
   document.addEventListener('touchcancel', _touchEnd, { passive: true });
+  // הטלפון שולח אחרי הקשה גם אירועי עכבר מדומים — הגרירה בעכבר רק במכשיר שיש בו עכבר
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    document.addEventListener('mousedown', _mouseDown);
+    document.addEventListener('mousemove', _mouseMove);
+    document.addEventListener('mouseup', _mouseUp);
+    document.addEventListener('dragstart', function (e) { if (e.target.closest && e.target.closest('.read .pages')) e.preventDefault(); });
+  }
 }
 
-export { flipInit, flipSound, flipTap, pageRestore };
+export { flipInit, flipSound, pageRestore };
