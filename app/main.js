@@ -14,7 +14,7 @@ import { flipInit, pageRestore } from './flip.js';
 import { tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
-import { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
+import { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
 import { soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
@@ -58,8 +58,8 @@ var GAUTH_CFG = {
 // «משתמשים» בו למנהל בלבד; השורה התחתונה חוזרת ממנו
 function settingsScreenHTML() {
   var dnd = dndHTML();
-  return '<section class="lb-pg set-page"><h1>' + esc(MSG_NAV_SETTINGS) + '</h1>' +
-    (dnd ? '<div class="ga-card set-dnd">' + dnd + '</div>' : '') + gauthCardHTML() + '</section>';
+  return '<section class="lb-pg set-page">' + headHTML(MSG_NAV_SETTINGS, '', true) + '<div class="set-in">' +
+    (dnd ? '<div class="ga-card set-dnd">' + dnd + '</div>' : '') + '<div>' + gauthCardHTML() + '</div></div></section>';
 }
 function settingsOpen() { closeModal(); go('settings'); }
 var NOTIFY_CFG = {

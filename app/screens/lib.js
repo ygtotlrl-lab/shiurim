@@ -96,11 +96,14 @@ function dateHTML() {
   var d = new Date(), h = hebDate(d);
   return h.ok ? '<span>' + esc('יום ' + HEB_DOW[d.getDay()] + ' · ' + h.dayLabel + ' ' + h.monthName + ' ' + h.yearLabelFull) + '</span>' : '';
 }
-function homeHTML() {
+// ראש הבית וההגדרות — פס אפור: הסמל, השם (ובבית התאריך מתחתיו), ובצד השני עיגול החשבון
+function headHTML(name, sub, on) {
   var u = gauthUser(), nm = String((u && u.full_name) || '').trim().split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0); }).join('');
-  // ראש הבית — פס אפור: הסמל, השם ומתחתיו התאריך, ובצד השני עיגול החשבון
-  return '<header class="lb-top"><svg class="lb-mark" aria-hidden="true"><use href="#app-mark"/></svg><h1>' + esc(self.APP.name) + dateHTML() + '</h1>' +
-    '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '">' + (nm ? '<b class="lc">' + esc(nm) + '</b>' : icon('user')) + '</button></header>' +
+  return '<header class="lb-top"><svg class="lb-mark" aria-hidden="true"><use href="#app-mark"/></svg><h1>' + esc(name) + sub + '</h1>' +
+    '<button class="lb-av" data-act="settings-open" aria-label="' + esc(MSG_HOME_ACC) + '"' + (on ? ' aria-current="page"' : '') + '>' + (nm ? '<b class="lc">' + esc(nm) + '</b>' : icon('user')) + '</button></header>';
+}
+function homeHTML() {
+  return headHTML(self.APP.name, dateHTML(), false) +
     '<div class="lb-day">' + secHTML(MSG_HOME_TODAY, dayList().map(planHTML).join('')) + '<div>' +
     secHTML(MSG_HOME_WEEK, weekList().map(planHTML).join('')) + secHTML(MSG_HOME_CONT, lessonList().map(contHTML).join('')) + '</div></div><p class="lb-yc">' + esc(MSG_YECHI) + '</p>';
 }
@@ -177,4 +180,4 @@ function libHTML(screen) {
 function libCur(screen) { return screen === 'home' ? dayToday() + JSON.stringify([sPickRawAny(KEY_LAST_LESSON), sPickRawAny(KEY_LAST_PAGE)]) : screen; }
 function libUp(screen) { return /^col-/.test(screen) ? 'cols' : 'lib'; }
 
-export { contMore, contRemove, findFill, lessonMark, libCur, libHTML, libIs, libTab, libUp };
+export { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp };

@@ -472,8 +472,9 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 .thp-kind .btn{justify-content:center}
 .th-none{padding:var(--sp-6);text-align:center;color:var(--text-2)}
 /* ── מסך ההגדרות — כמו הבית: כותרת גדולה וכרטיסים אפורים ── */
-.set-page{--g:20px!important;max-width:600px;margin:0 auto;padding-inline:var(--g)}
-.set-page h1{margin-bottom:var(--sp-6)}
+/* ההגדרות — אותו ראש כמו בבית, ושני הכרטיסים: בטלפון זה מעל זה, ובמסך רחב זה לצד זה, ברוחב של הבית */
+.set-in{padding:calc(24 * var(--u)) var(--g) 0}
+@media (min-width:900px){.set-in{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start;padding-top:32px}}
 .set-page .set-dnd{margin-bottom:var(--sp-5);padding-block:var(--sp-1,4px)}
 .set-dnd .shelf-dnd{justify-content:space-between;min-height:48px;box-sizing:border-box;padding:var(--sp-4) 0;font-size:var(--fs-3);font-weight:400;color:var(--text)}
 .set-dnd .shelf-dnd+.shelf-dnd{border-top:1px solid var(--border,#e5e0d2)}
