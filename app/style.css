@@ -25,11 +25,15 @@
   /* מדף הכריכות — בבורדו של האפליקציה: תאים בגוון רך ומדף דק מלא. */
   --cubby:#F3E3E5; --cubby-shade:rgba(90,25,38,.14); --plank:#7B2F3B;
   --home-ink:#7B2F3B; --nav-ink:#7B2F3B;
-  /* הבית והספריה — לבן ואפור ניטרלי, כמו חנות ספרים: הצבע בא מהכריכות. */
-  --shelf:#FFFFFF; --sh-alt:#F2F2F5; --sh-sep:#E7E7EB; --sh-ink:#111111; --sh-dim:#6D6D73; --sh-line:#DCDCE0; --sh-glass:rgba(250,250,252,.92); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
-  --st:#FFFFFF; --st-2:#F2F2F5; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
+  /* הבית, הספריה והשולחן שמאחורי הדף — נייר שמנת חם; כותרות הרשימות והתגיות בזהב־חום, והצבע מהכריכות. */
+  --shelf:#FAF5EC; --sh-alt:#F3EAD7; --sh-sep:#E9DFCB; --sh-ink:#231518; --sh-dim:#736253; --sh-line:#E2D6BF; --sh-glass:rgba(255,252,245,.93); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
+  --sec:#80602F; --sec-bar:#C9A055; --chip:#F2E5C8; --chip-line:#E3D0A4; --chip-ink:#5A4326;
+  --st:#FFFDF8; --st-2:#F6EFE1; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
   --leaf-shadow:0 1px 2px rgba(20,30,50,.08),0 6px 18px rgba(20,30,50,.07);
+  /* הדף על השולחן — שולי נייר לבנים, קו דק וצל רך: צל בלבד, בלי מקום משלו. --lw — רוחב העלה. */
+  --sheet:0 0 0 4px var(--leaf),0 0 0 5px var(--sh-line),0 3px 7px 3px rgba(70,45,15,.10),0 12px 26px 2px rgba(70,45,15,.14);
+  --lw:calc(min(100vw,var(--col)) - 18px);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
   --f-body:Heebo,sans-serif;
 }
@@ -46,8 +50,9 @@
     --warn:#E8C27A; --warn-soft:#2B2214;
     --bad:#EB8EA4; --bad-soft:#2C1117;
     --leaf-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
-    --shelf:#000000; --sh-alt:#1C1C1E; --sh-sep:#2F2F33; --sh-ink:#FFFFFF; --sh-dim:#A0A0A7; --sh-line:#343438; --sh-glass:rgba(44,44,47,.92); --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
-    --st:#1C1C1E; --st-2:#111113; --st-box:#2A2A2D; --t-ink:var(--tl);
+    --shelf:#15110E; --sh-alt:#231C17; --sh-sep:#342A22; --sh-ink:#F8F1E6; --sh-dim:#B0A294; --sh-line:#3A2F26; --sh-glass:rgba(48,40,33,.93);
+    --sec:#D2B46A; --sec-bar:#A5843A; --chip:#2E2518; --chip-line:#4D3E24; --chip-ink:#E7D3A6; --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
+    --st:#231C17; --st-2:#15110E; --st-box:#30271F; --t-ink:var(--tl);
     --sh-co:0 0 0 .5px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.6);
     --cubby:#371C22; --cubby-shade:rgba(0,0,0,.35); --plank:#9A4453;
     --home-ink:#E8AAB4; --nav-ink:#E8AAB4;
@@ -105,7 +110,7 @@ main{padding:0 var(--sp-6); padding-bottom:calc(var(--sp-6) + env(safe-area-inse
 .sect span{font-size:var(--fs-2);color:var(--text-2)}
 
 
-/* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע לבן (ובערכה הכהה שחור), הבית — שורות בצבע הכריכה, והספריה — כריכות עם צל. */
+/* הבית והספריה (app/screens/lib.js) — במבנה של Apple Books: רקע נייר שמנת (ובערכה הכהה חום־שחור), הבית — שורה לכל לימוד, והספריה — כריכות עם צל. */
 /* --u — נקודה אחת של Apple Books: המסך שממנו נמדד הוא 393×852, וכל המידות כאן ביחס אליו — בטלפון קטן או נמוך הכל קטן באותו יחס, ולא ממלא את המסך. */
 body.shelf{--u:clamp(.62px,min(.2545vw,.1174vh),1px)}
 body.shelf{background:var(--shelf)}
@@ -130,17 +135,17 @@ body.shelf main{max-width:none;padding:0}
 .lb-day{padding:0 var(--g)}
 .lb-yc{margin:calc(34 * var(--u)) var(--g) 0;text-align:center;font:400 max(11px,calc(13 * var(--u)))/1.4 var(--f-display);color:var(--sh-dim)}
 .lb-sec{margin-top:calc(20 * var(--u))}
-.lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ac)}
-.lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sh-ac)}
-/* הבית — שורה לכל לימוד, על הלבן וקו דק ביניהן: הכריכה, ולידה בתחתית השם ומתחתיו מה לומדים בצ׳יפ — באפור־שחור אחיד, והצבע מהכריכות בלבד. */
+.lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:600;font-size:max(12.5px,calc(17.5 * var(--u)));letter-spacing:.03em;color:var(--sec)}
+.lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sec-bar)}
+/* הבית — שורה לכל לימוד, על הנייר וקו דק ביניהן: הכריכה, ולידה בתחתית השם גדול, ומתחתיו מה לומדים בתגית קרם — אחיד בכל הספרים. */
 .lb-bx{margin-top:calc(4 * var(--u))}
 .ln{position:relative;display:flex}
 .ln+.ln{border-top:1px solid var(--sh-sep)}
 .ln-go{flex:1;min-width:0;display:flex;align-items:stretch;gap:calc(18 * var(--u));padding:calc(12 * var(--u)) 0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
 .ln .co{flex:none;width:calc(95 * var(--u));border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;padding-bottom:calc(4 * var(--u))}
-.ln b{font:700 calc(30 * var(--u))/1.15 var(--f-display)}
-.ln small{max-width:100%;margin-top:calc(9 * var(--u));padding:calc(5 * var(--u)) calc(14 * var(--u));border-radius:calc(17 * var(--u));background:var(--sh-alt);font-size:max(12px,calc(16.5 * var(--u)));line-height:1.3;font-weight:500}
+.ln b{font:700 calc(34 * var(--u))/1.12 var(--f-display)}
+.ln small{max-width:100%;margin-top:calc(9 * var(--u));padding:calc(6 * var(--u)) calc(15 * var(--u));border-radius:calc(18 * var(--u));border:1px solid var(--chip-line);background:var(--chip);color:var(--chip-ink);font-size:max(12.5px,calc(17.5 * var(--u)));line-height:1.3;font-weight:500}
 .ln-more{position:absolute;top:calc(6 * var(--u));inset-inline-end:0;display:grid;place-items:center;width:calc(40 * var(--u));height:calc(40 * var(--u));padding:0;border:0;background:none;color:var(--sh-dim);cursor:pointer}
 .ln-more .ico{width:calc(20 * var(--u));height:calc(20 * var(--u))}
 /* הכריכה — קפל השדרה לאורך הקצה הימני (5%), והחזית משמאלו, כך שהעיטור במרכז החזית; הקפל — שולי התמונה עצמה, מתוחים. */
@@ -191,7 +196,7 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
   .lb-day{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
   body.shelf .botbar{inset-block:19px auto;padding:0}
   body.shelf .nv{justify-content:flex-end;max-width:none;padding-inline-end:calc(var(--gw) + var(--rb-h) + 14px)}
-  body.shelf .nv-tb{flex:0 1 330px}
+  body.shelf .nv-tb{flex:0 1 430px}
   body.shelf .bb-it{flex-direction:row;gap:8px;font-size:15px}
   body.shelf{--toast-bottom:24px}
   }
@@ -277,8 +282,8 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
 .lp-t{flex:1;min-width:0;font:600 17px/1.3 var(--f-body);color:var(--sh-ink)}
 .lp-it:not(.off):active{background:var(--sh-on)}
 
-/* השיעור על כל המסך — הדף מקצה לקצה, בלי רקע ובלי מרווח; הסרגל נאסף בגלילה ובהקשה. */
-body.reading{background:var(--leaf)}
+/* השיעור על כל המסך — הדף הסרוק הוא גיליון לבן על שולחן בצבע הנייר, ברוחב המסך כמעט כולו; הסרגל נאסף בגלילה ובהקשה. */
+body.reading{background:var(--shelf)}
 body.reading main{padding:calc(var(--readbar-h) + env(safe-area-inset-top,0px)) 0
   calc(var(--readbar-h) + env(safe-area-inset-bottom))}
 /* גובה רצועת העמודים — המסך בלי שני הסרגלים. */
@@ -331,22 +336,18 @@ body.reading .botbar,body.shelf .botbar{display:block}
 body.calm .botbar{transform:translateY(calc(100% + 24px))}
 /* בשיעור הטוסטים מעל שורת הניווט — גם כשהיא נאספת בגלילה, כדי שלא תסתיר אותם כשהיא חוזרת. */
 body.reading .toasts{bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom) + var(--toasts-lift) + var(--readbar-h) + var(--sp-4))}
-/* אחת בכל מקום — גלולת זכוכית של שלוש לשוניות ולידה עיגול: בשיעור השיתוף, והאייקונים בצבע הספר; ובשאר החיפוש. */
+/* אחת בכל מקום — גלולת זכוכית של ארבע לשוניות, והחיפוש בתוכה; בשיעור — האייקונים בצבע הספר. */
 .nv{display:flex;align-items:center;gap:10px;height:var(--readbar-h);max-width:var(--col);margin:0 auto;padding:0 14px 4px}
-.nv-tb,.nv-sr{pointer-events:auto;height:var(--fl-h);border:0;border-radius:calc(var(--fl-h) / 2);background:var(--sh-glass);color:var(--sh-ink);
+.nv-tb{pointer-events:auto;height:var(--fl-h);border:0;border-radius:calc(var(--fl-h) / 2);background:var(--sh-glass);color:var(--sh-ink);
   -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 0 0 .5px var(--sh-on),0 4px 14px rgba(0,0,0,.18)}
 .nv-tb{flex:1;display:flex;padding:3px}
-.nv-sr{flex:none;display:grid;place-items:center;width:var(--fl-h);padding:0;color:var(--t-ink);cursor:pointer}
-.nv-sr .ico{width:23px;height:23px;stroke-width:1.9}
-body.shelf .nv-share,body.reading .nv-find{display:none}
-body.shelf .nv-sr,body.shelf .nv .bb-it .ico{color:inherit}
-body.shelf .nv-sr{color:var(--sh-ink)}
+body.shelf .nv .bb-it .ico{color:inherit}
 .bb-it{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;margin:5px 4px;
   border:0;border-radius:16px;background:none;color:var(--nav-ink);font:400 var(--fs-2)/1 var(--f-body);text-decoration:none;cursor:pointer}
 .bb-it .ico{width:22px;height:22px;stroke-width:1.6}
 .nv .bb-it{margin:0;gap:2px;border-radius:calc(var(--fl-h) / 2);color:var(--sh-ink);font-weight:600;font-size:11.5px}
 .nv .bb-it .ico{color:var(--t-ink);stroke-width:1.9}
-body.shelf .nv .bb-it.on{background:var(--sh-on);color:var(--sh-ac)}
+body.shelf .nv .bb-it.on{background:var(--brand-soft);color:var(--sh-ac)}
 body.shelf .nv .on{color:var(--sh-ac)}
 /* העמודים זה לצד זה, מימין לשמאל — כל עמוד שלם על המסך, וההחלקה לצד עוברת לעמוד הבא, כמו דפדוף בספר.
    כותרת ביניים וכפתורי הסוף — עמוד משלהם ברצף. */
@@ -356,7 +357,10 @@ body.shelf .nv .on{color:var(--sh-ac)}
 /* דפדוף כספר (app/flip.js) — פינת הדף מתקפלת לאורך קו אלכסוני: העתק העמוד, גב הדף והצל — מעל העמוד הבא */
 .flip-ov{position:fixed;z-index:var(--z-2);pointer-events:none;overflow:hidden}
 .flip-ov .pages{position:absolute;inset:0;width:100% !important;margin:0 !important;height:100% !important;overflow:hidden}
-.flip-ov .pages>*{background:var(--leaf);will-change:transform}
+.flip-ov .pages>*{background:var(--shelf);will-change:transform}
+/* הקיפול בגודל הגיליון עצמו (app/flip.js) — העתק העלה ממלא אותו, ושוליו הלבנים בצל שלו */
+.flip-ov.on-leaf .pages>.pg .leaf{height:calc(100% - 8px);max-width:none}
+.flip-ov.on-leaf .pages>*{background:var(--leaf)}
 .flip-ov .flip-hp{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;contain:strict;will-change:transform}
 .flip-ov .flip-hpi{position:absolute;left:0;top:0;transform-origin:0 0;contain:strict;will-change:transform}
 .flip-ov .flip-clip{position:absolute;inset:0;overflow:hidden}
@@ -370,8 +374,8 @@ body.shelf .nv .on{color:var(--sh-ac)}
 .read .pages>*{flex:0 0 100%;width:100%;height:100%;margin:0;scroll-snap-align:start;scroll-snap-stop:always}
 .read .pages .pg{display:flex;align-items:center;justify-content:center;overflow:hidden}
 /* רוחב העמוד — העמודה (--col), לא רוחב המסך: בטלפון רחב מ-390 הגובה מ-100vw מתח את העלה מעבר לתמונה, וההלבנה (באחוזים מהעלה) זזה מטה — השורה הראשונה הוסתרה והאחרונה נחתכה. */
-.read .pages .leaf{box-shadow:none;border-radius:0;width:auto;max-width:100%;flex:none;
-  height:min(100%, calc(min(100vw, var(--col)) / var(--ratio,0.8)));aspect-ratio:var(--ratio,0.8)}
+.read .pages .leaf{box-shadow:var(--sheet);border-radius:2px;width:auto;max-width:100%;flex:none;
+  height:min(calc(100% - 18px), calc(var(--lw) / var(--ratio,0.8)));aspect-ratio:var(--ratio,0.8)}
 .read .pages .sect{flex-direction:column;align-items:center;justify-content:center;text-align:center;border:0;padding:var(--sp-6)}
 .read .pages .sect .rch-v{margin:0;font-family:var(--f-display);font-weight:700;font-size:var(--fs-4);color:var(--text)}
 .read .pages .pg-end{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5)}
@@ -385,7 +389,7 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
    overscroll-behavior — הגלילה אינה עוברת לרצועה, והמעבר לעמוד הסמוך מקצה העמוד — ב-pzSwipeMove. */
 .read .pages .pg.zoomed{display:block;overflow:auto;touch-action:pan-x pan-y;direction:ltr;overscroll-behavior:contain}
 .read .pages .pg.zoomed>*{direction:rtl}
-.read .pages .pg.zoomed .leaf{height:calc(min(var(--page-h), calc(min(100vw, var(--col)) / var(--ratio,0.8))) * var(--z,1));max-width:none;margin:0 auto}
+.read .pages .pg.zoomed .leaf{height:calc(min(calc(var(--page-h) - 18px), calc(var(--lw) / var(--ratio,0.8))) * var(--z,1));max-width:none;margin:0 auto}
 .read-end{display:flex;flex-wrap:wrap;gap:var(--sp-4);justify-content:center;padding:var(--sp-7) var(--sp-6)}
 .moreh{padding:var(--sp-6) var(--sp-4);scroll-margin-top:calc(var(--readbar-h) + 8px)}
 .moreh-hd{display:flex;align-items:center;gap:var(--sp-5);margin-bottom:var(--sp-3)}

@@ -10,7 +10,7 @@ import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
-var FLIP_MS = 480;
+var FLIP_MS = 480, SHEET_M = 4;
 
 function flipSound() { soundPlay(FLIP_FILE); }
 
@@ -27,10 +27,13 @@ function _apply(box) {
 // החשבון במסגרת שבה הקצה החופשי ב-x=0 והשדרה ב-x=W (לקודם — במראה): הפינה C, נקודת האצבע P, וקו הקיפול — האנך האמצעי ביניהם.
 function _el(cls, parent) { var d = document.createElement('div'); d.className = cls; parent.appendChild(d); return d; }
 function foldStart(box, cur, to, dir, yRel) {
-  var page = box.children[cur], r = box.getBoundingClientRect();
+  var page = box.children[cur];
   if (!page) return null;
+  // הקיפול — של הגיליון עצמו: העלה ושוליו הלבנים (SHEET_M); עמוד בלי עלה (כותרת, סוף) — כל הרצועה
+  var leaf = page.querySelector('.leaf'), r = (leaf || box).getBoundingClientRect(), m = leaf ? SHEET_M : 0;
+  r = { left: r.left - m, top: r.top - m, width: r.width + 2 * m, height: r.height + 2 * m };
   _busy = true;
-  var ov = _el('read flip-ov', document.body);
+  var ov = _el('read flip-ov' + (leaf ? ' on-leaf' : ''), document.body);
   ov.style.left = r.left + 'px'; ov.style.top = r.top + 'px'; ov.style.width = r.width + 'px'; ov.style.height = r.height + 'px';
   var W = r.width, H = r.height, D = Math.ceil(Math.hypot(W, H)) + 4;
   var hFront = _half(ov, W, H, D), hReveal = _half(ov, W, H, D), hBack = _half(ov, W, H, D);

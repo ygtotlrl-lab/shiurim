@@ -7,7 +7,7 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_SHARE, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
@@ -291,12 +291,10 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · תרשים) ולידה עיגול — בשיעור השיתוף (עמודי השיעור שבמסך, lessonShare), ובשאר החיפוש; בשיעור היא נאספת עם הסרגל העליון.
+// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · תרשים · חיפוש); בשיעור היא נאספת עם הסרגל העליון.
 function botBarHTML() {
   var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  var rnd = function (cls, attr, lab, ico) { return '<button class="nv-sr ' + cls + '" ' + attr + ' aria-label="' + esc(lab) + '">' + icon(ico) + '</button>'; };
-  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + '</div>' +
-    rnd('nv-share', 'data-act="lesson-share"', MSG_NAV_SHARE, 'share') + rnd('nv-find', 'data-act="lib-go" data-id="find"', MSG_FIND, 'search') + '</div>';
+  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + it('lib-go', 'search', MSG_FIND, 'find') + '</div></div>';
 }
 // הלשונית של המסך הנוכחי — ברקע רך
 function navOn() {

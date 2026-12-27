@@ -6,7 +6,7 @@ import { MIRROR, mirrorSave } from '../core/mirror.js';
 import { logAction } from '../core/log.js';
 import { esc, openModal, pullRender, toast, uiNoDialog } from '../core/ui.js';
 import { hebDayLabel, hebGematria } from '../core/hebrew.js';
-import { ALIYOT, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, SHARED_KEYS, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_LOAD_OFF, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, COVER_HINGE, COVER_TINT, TINT_APP, SBT_URL, MSG_SBT_OPEN } from './constants.js';
+import { ALIYOT, MSG_NAV_SHARE, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, SHARED_KEYS, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_LOAD_OFF, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, COVER_HINGE, COVER_TINT, TINT_APP, SBT_URL, MSG_SBT_OPEN } from './constants.js';
 import { S, shell } from './state.js';
 
 import { icon } from './icons.js';
@@ -250,11 +250,12 @@ function sheetBook(l, small) {
   if (t) t.innerHTML = thumbHTML(l) + '<span class="sh-tw">' + (small ? '<small>' + esc(small) + '</small>' : '') + t.innerHTML + '</span>';
 }
 
-// סרגל הקריאה — צף מעל הדף, זכוכית: שם השיעור והבחירה, ופותח את הבורר; ולידו עיגול «החלפת ספר»; הניווט והשיתוף — בשורה התחתונה.
+// סרגל הקריאה — צף מעל הדף, זכוכית: שם השיעור והבחירה, ופותח את הבורר; ומשני צדיו עיגול: השיתוף, ו«החלפת ספר»; הניווט — בשורה התחתונה.
 // fixed — שיעור של פריט אחד (תהלים פרק כ׳): השם בלבד, בלי בורר.
 function readBarHTML(kind, kicker, title, fixed) {
   var in_ = '<span class="rb-tw"><span class="rb-k">' + esc(kicker) + '</span><b>' + title + '</b></span>';
   return '<div class="readbar" id="readbar"><div class="in">' +
+    '<button class="rb-books" data-act="lesson-share" aria-label="' + esc(MSG_NAV_SHARE) + '" title="' + esc(MSG_NAV_SHARE) + '">' + icon('share') + '</button>' +
     (fixed ? '<div class="rb-pick">' + in_ + '</div>'
       : '<button class="rb-pick" data-act="pick-open" data-k="' + kind + '">' + in_ + icon('down') + '</button>') +
     '<button class="rb-books" data-act="books-open" aria-label="' + esc(MSG_BOOKS_TITLE) + '" title="' + esc(MSG_BOOKS_TITLE) + '">' +
