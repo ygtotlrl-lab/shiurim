@@ -128,6 +128,7 @@ body.shelf main{max-width:none;padding:0}
 .lb-rd .ico{width:calc(22 * var(--u));height:calc(22 * var(--u));stroke-width:1.9}
 .lb-bk{margin:0 var(--g) calc(14 * var(--u))}
 .lb-day{padding:0 var(--g)}
+.lb-yc{margin:calc(34 * var(--u)) var(--g) 0;text-align:center;font:400 max(11px,calc(13 * var(--u)))/1.4 var(--f-display);color:var(--sh-dim)}
 .lb-sec{margin-top:calc(20 * var(--u))}
 .lb-sec h2{display:flex;align-items:center;gap:calc(10 * var(--u));font-weight:700;font-size:calc(23 * var(--u));color:var(--sh-ac)}
 .lb-sec h2::before{content:"";width:4px;height:1em;border-radius:2px;background:var(--sh-ac)}
