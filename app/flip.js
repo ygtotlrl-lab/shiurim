@@ -36,11 +36,11 @@ function foldStart(box, cur, to, dir, yRel) {
   var hFront = _half(ov, W, H, D), hReveal = _half(ov, W, H, D), hBack = _half(ov, W, H, D);
   var front = _el('pages', hFront.inner), copy = _clone(page); front.appendChild(copy);
   var reveal = _el('flip-clip', hReveal.inner), rsh = _el('flip-band flip-rsh', reveal);
-  var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band flip-bsh', back);
+  var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band flip-bsh', back), edge = _el('flip-edge' + (dir > 0 ? '' : ' is-prev'), back);
   through.appendChild(_clone(page));
   back.style.width = W + 'px'; back.style.height = H + 'px';
   rsh.style.height = bsh.style.height = 2 * D + 'px';
-  var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, front: front, reveal: reveal, rsh: rsh, back: back, bsh: bsh,
+  var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, front: front, reveal: reveal, rsh: rsh, back: back, bsh: bsh, edge: edge,
     hFront: hFront, hReveal: hReveal, hBack: hBack, D: D,
     W: W, H: H, C: { x: 0, y: yRel < 0.5 ? 0 : H }, t: 0, q: null, raf: 0 };
   f.P = { x: f.C.x, y: f.C.y };
@@ -103,6 +103,9 @@ function curlSet(f, P) {
   f.back.style.transform = 'matrix(' + [a, b, b, d, M.x - (a * M.x + b * M.y), M.y - (b * M.x + d * M.y)].map(function (v) { return v.toFixed(4); }).join(',') + ')';
   _band(f.rsh, M, n, f.D, Math.min(L, W * 0.35), Math.min(1, L / (W * 0.15)));
   _band(f.bsh, M, n, f.D, L, 1);
+  // הצל שבקצה הדש — על שולי הנייר עצמו (בתוך גב הדף, ומשתקף איתו), ולא במרחק קבוע מהקיפול: כשהאצבע מטה את הדף החוצה
+  // השוליים והקיפול אינם מקבילים, וצל שמקביל לקיפול נגמר באמצע הדף — ונראה כשני דפים, אחד מוצל ואחד לבן
+  f.edge.style.transform = 'scaleX(' + (L * 0.45 / 100).toFixed(4) + ')';
 }
 // האצבע שולחת כמה אירועים בפריים — הקיפול מצויר פעם אחת בפריים, במיקום האחרון
 function curlQueue(f, P) {
@@ -112,6 +115,8 @@ function curlQueue(f, P) {
 }
 // סיום — עד הסוף (done) או חזרה לעמוד שממנו התחלנו
 function foldEnd(f, done) {
+  // המסך צויר מחדש או הוחלף באמצע הדפדוף — אין לאן לחזור, והקיפול יורד מיד
+  if (!f.box.isConnected) { if (f.raf) cancelAnimationFrame(f.raf); f.ov.remove(); _busy = false; return; }
   if (f.raf) { cancelAnimationFrame(f.raf); f.raf = 0; if (f.q) curlSet(f, f.q); f.q = null; }
   var p0 = f.P, p1 = done ? { x: 2 * f.W, y: f.C.y } : { x: f.C.x, y: f.C.y };
   var ms = Math.max(140, FLIP_MS * (done ? 1 - f.t : f.t) * 1.4), lift = done ? f.H * 0.12 * (f.C.y ? 1 : -1) : 0, t0 = performance.now();
@@ -129,12 +134,23 @@ function foldEnd(f, done) {
 // גרירה לצד — הנייר מתקפל אחרי האצבע (ולא הרצועה שגוללת): האצבע ימינה — לבא, שמאלה — לקודם;
 // בעזיבה — מעבר אם עבר רבע מהקיפול או שהתנופה מהירה, ואחרת חזרה. עמוד מוגדל — הגרירה שלו כמו שהייתה (pzSwipe).
 var drag = null;
+// הדפדוף הפתוח נסגר תמיד: אצבע נוספת שנוגעת במסך (יד שנחה עליו) מחזירה את הדף, כמו בתחילת צביטה
+function _dragDrop() { var d = drag; drag = null; if (d && d.f) foldEnd(d.f, false); }
+// אירועי המגע נשלחים לאלמנט שבו התחילה הנגיעה; אם הוא ירד מהדף באמצע (ציור מחדש, תמונה שהתחלפה) הם אינם עולים ל-document,
+// והעזיבה לא הייתה מגיעה — ולכן מאזינים גם עליו, רק כשהוא מנותק
+function _follow(el) {
+  function off(ev) { if (!el.isConnected) return ev.type === 'touchmove' ? _touchMove(ev) : (stop(), _touchEnd()); if (ev.type !== 'touchmove') stop(); }
+  function stop() { TOUCH_ON.forEach(function (k) { el.removeEventListener(k, off); }); }
+  TOUCH_ON.forEach(function (k) { el.addEventListener(k, off, { passive: false }); });
+}
+var TOUCH_ON = ['touchmove', 'touchend', 'touchcancel'];
 function _touchStart(e) {
-  drag = null;
+  _dragDrop();
   if (e.touches.length !== 1 || _busy || (_calm && !e.mouse)) return;
   var t = e.touches[0], box = e.target.closest && e.target.closest('.read .pages');
   if (!box || (e.target.closest('.pg') && e.target.closest('.pg').classList.contains('zoomed'))) return;
   drag = { box: box, x0: t.clientX, y0: t.clientY, t0: Date.now(), f: null, dead: false };
+  if (!e.mouse) _follow(e.target);
 }
 function _touchMove(e) {
   var d = drag;
