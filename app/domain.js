@@ -787,7 +787,11 @@ function pzMid(t) { return [(t[0].clientX + t[1].clientX) / 2, (t[0].clientY + t
 // מוגדל — הגלילה נחתכת בקצוות, ועלה קטן מהמסגרת עומד באמצעה; בגודל הטבעי — במרכז, כמו בפריסה.
 function pzPlace(box, wn, hn, z0, z, fx, fy, mx, my) {
   var B = box.getBoundingClientRect(), bw = box.clientWidth, bh = box.clientHeight, w = wn * z, h = hn * z, k = z / z0;
-  if (z <= 1) return { z: 1, left: B.left + (bw - w) / 2, top: B.top + (bh - h) / 2, w: w, h: h };
+  // לרוחב העמוד ארוך מהמסך גם בגודלו — ונשאר במקום שנגלל אליו
+  if (z <= 1) {
+    var s1 = hn > bh ? Math.min(Math.max(0, B.top - (my - fy / z0)), hn - bh) : 0;
+    return { z: 1, left: B.left + (bw - wn) / 2, top: B.top + (hn > bh ? -s1 : (bh - hn) / 2), w: wn, h: hn, st: s1 };
+  }
   var cw = Math.max(w, bw), lx = (cw - w) / 2, ty = Math.max(0, (bh - h) / 2);
   var sl = Math.min(Math.max(0, B.left + lx - (mx - fx * k)), cw - bw);
   var st = Math.min(Math.max(0, B.top + ty - (my - fy * k)), Math.max(0, h - bh));
@@ -797,6 +801,7 @@ function pzApply(box, leaf, g) {
   if (g.z <= 1) {
     box.classList.remove('zoomed'); box.style.removeProperty('--z'); delete box.dataset.z;
     leaf.style.marginTop = '';
+    box.scrollTop = g.st;
     return;
   }
   box.dataset.z = String(g.z);
@@ -840,11 +845,13 @@ function pinchEnd() {
 function pinchReset() {
   var zs = document.querySelectorAll('.read .pages .pg.zoomed');
   zs.forEach(function (box) {
+    var st = box.scrollTop / (+box.dataset.z || 1); // לרוחב — אותו מקום בעמוד, גם בגודלו
     box.classList.remove('zoomed');
     box.style.removeProperty('--z');
     delete box.dataset.z;
     var leaf = box.querySelector('.leaf');
     if (leaf) leaf.style.marginTop = '';
+    box.scrollTop = st;
   });
   return zs.length > 0;
 }

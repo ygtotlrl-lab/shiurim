@@ -38,6 +38,9 @@ function foldStart(box, cur, to, dir, yRel) {
   var reveal = _el('flip-clip', hReveal.inner), rsh = _el('flip-band flip-rsh', reveal);
   var back = _el('flip-back', hBack.inner), through = _el('pages flip-through', back), bsh = _el('flip-band flip-bsh', back), edge = _el('flip-edge' + (dir > 0 ? '' : ' is-prev'), back);
   through.appendChild(_clone(page));
+  // הטלפון לרוחב — העמוד נגלל לאורכו: ההעתקים במקום שבו עמד, והעמוד שעוברים אליו — מראשו
+  if (page.scrollTop) copy.scrollTop = through.firstChild.scrollTop = page.scrollTop;
+  if (box.children[to]) box.children[to].scrollTop = 0;
   back.style.width = W + 'px'; back.style.height = H + 'px';
   rsh.style.height = bsh.style.height = 2 * D + 'px';
   var f = { box: box, cur: cur, to: to, dir: dir, ov: ov, front: front, reveal: reveal, rsh: rsh, back: back, bsh: bsh, edge: edge,

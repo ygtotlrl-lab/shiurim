@@ -397,12 +397,19 @@ function shelfReturn(from) {
 
 // ── אתר בתוך האפליקציה (LINKS עם url, ו-SITES) ──
 // במסגרת על כל המסך, מעל מה שפתוח; ✕ וכפתור החזרה סוגרים. האתר אינו יכול להחליף את דף האפליקציה (sandbox).
+// אתר שאינו מרשה להציג אותו במסגרת (out) — באפליקציה המותקנת המעטפת פותחת אותו בחלון משלה (android.sites), ובדפדפן — בלשונית.
 function siteOpen(k) {
   var l = LINKS.concat(SITES).filter(function (x) { return x.k === k; })[0], w = document.getElementById('site');
   if (!l) { uiNoDialog('siteOpen', k); return; }
+  if (l.out) {
+    var a = document.createElement('a'); a.href = l.url; a.hidden = true;
+    if (!/\bwv\b/.test(navigator.userAgent)) { a.target = '_blank'; a.rel = 'noopener'; }
+    document.body.appendChild(a); a.click(); a.remove();
+    return;
+  }
   if (!w) { w = document.createElement('div'); w.id = 'site'; w.className = 'ch-full'; document.body.appendChild(w); }
   w.innerHTML = '<div class="ch-top"><span>' + esc(l.lab) + '</span><button class="ch-x" data-act="site-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
-    '<iframe class="st-fr" src="' + esc(l.url) + '" title="' + esc(l.lab) + '" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"' + (l.geo ? ' allow="geolocation"' : '') + '></iframe>';
+    '<iframe class="st-fr" src="' + esc(l.url) + '" title="' + esc(l.lab) + '" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>';
   w.classList.add('open');
   document.body.classList.add('locked');
 }

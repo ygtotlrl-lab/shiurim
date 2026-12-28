@@ -69,7 +69,7 @@ function onTurn(e) {
   if (now && !hit && navigator.vibrate) { try { navigator.vibrate(40); } catch (x) { /* בלי רטט */ } }
   hit = now;
   el('cp-box').classList.toggle('hit', hit);
-  say(hit ? MSG_COMP_HERE : (off > 0 ? 'סיבוב ימינה' : 'סיבוב שמאלה') + ' · ' + Math.round(Math.abs(off)) + '°', where() + '\n' + MSG_COMP_HOW, '');
+  say(hit ? MSG_COMP_HERE : (off > 0 ? 'להסתובב ימינה' : 'להסתובב שמאלה') + ' · ' + Math.round(Math.abs(off)) + '°', where() + '\n' + MSG_COMP_HOW, '');
 }
 var EVS = ['deviceorientationabsolute', 'deviceorientation'];
 function listen() {
