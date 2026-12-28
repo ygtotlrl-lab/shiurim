@@ -1,5 +1,5 @@
 // app/screens/compass.js — «מצפן»: הכיוון אל מקום המקדש, לפי המיקום ולפי המצפן של הטלפון.
-// הלוח מסתובב עם הטלפון, והסמן של ירושלים עליו; כשהוא מגיע לחץ שבראש — הפנים לירושלים. במכשיר בלי מצפן — הלוח עומד, והצפון למעלה.
+// הלוח מסתובב עם הטלפון, והסמן של ירושלים עליו; כשהוא מגיע לחץ שבראש — הפנים לירושלים. שמות הרוחות נשארים ישרים בכל סיבוב. במכשיר בלי מצפן אין ממה לדעת לאן פונים: החץ אינו מוצג והלוח עמום, ונשארת הזווית מהצפון.
 import { esc } from '../../core/ui.js';
 import { lsGet, lsSet } from '../../core/storage.js';
 import { view } from '../state.js';
@@ -22,7 +22,7 @@ function aim(p) {
 function compassHTML() {
   var t = '';
   for (var i = 0; i < 72; i++) t += '<line x1="150" y1="' + (i % 6 ? 14 : 10) + '" x2="150" y2="22" transform="rotate(' + i * 5 + ' 150 150)"' + (i % 18 ? '' : ' class="q"') + '/>';
-  ['צפון', 'מזרח', 'דרום', 'מערב'].forEach(function (w, i) { t += '<text x="150" y="46" transform="rotate(' + i * 90 + ' 150 150)"' + (i ? '' : ' class="n"') + '>' + w + '</text>'; });
+  ['צפון', 'מזרח', 'דרום', 'מערב'].forEach(function (w, i) { t += '<g transform="rotate(' + i * 90 + ' 150 150)"><text x="150" y="49" data-a="' + i * 90 + '" transform="rotate(' + -i * 90 + ' 150 44)"' + (i ? '' : ' class="n"') + '>' + w + '</text></g>'; });
   return '<div class="cp"><div class="cp-box" id="cp-box"><i class="cp-top"></i><svg class="cp-dial" id="cp-dial" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146"/>' + t +
     '<g id="cp-j"><path d="M150 54 164 86 150 78 136 86z"/><line class="j" x1="150" y1="78" x2="150" y2="150"/></g><circle class="c" cx="150" cy="150" r="5"/></svg></div>' +
     '<p class="cp-t" id="cp-t" aria-live="polite"></p><p class="cp-s" id="cp-s"></p><button class="btn hidden" id="cp-b" data-act="compass-on"></button></div>';
@@ -43,7 +43,10 @@ function place(p, fresh) {
 }
 // בלי קריאה מהמצפן: באייפון הוא נפתח רק באישור, ורק מלחיצה — כפתור; ומכשיר שלא ענה — אין בו מצפן
 function canAsk() { return !asked && matchMedia('(pointer:coarse)').matches && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'; }
-function idle() { if (at) say(!late ? MSG_COMP_WAIT : canAsk() ? '' : MSG_COMP_NONE, where(), late && canAsk() ? MSG_COMP_ON : ''); }
+function idle() {
+  el('cp-box').classList.toggle('off', late && !live);
+  if (at) say(!late ? MSG_COMP_WAIT : canAsk() ? '' : MSG_COMP_NONE, where(), late && canAsk() ? MSG_COMP_ON : '');
+}
 function locate() {
   if (!navigator.geolocation) { say(MSG_COMP_GEO_NO, '', ''); return; }
   if (!at) say(MSG_COMP_GEO, '', '');
@@ -60,7 +63,8 @@ function onTurn(e) {
   // מהמקום שבו הלוח עומד, בדרך הקצרה ובהחלקה
   var gap = ((-h - turn) % 360 + 540) % 360 - 180;
   turn += live ? gap * 0.25 : gap; live = true;
-  d.style.transform = 'rotate(' + turn + 'deg)';
+  d.style.transform = 'rotate(' + turn + 'deg)'; el('cp-box').classList.remove('off');
+  d.querySelectorAll('text').forEach(function (t) { t.setAttribute('transform', 'rotate(' + (-t.dataset.a - turn).toFixed(1) + ' 150 44)'); });
   var off = ((bear - h) % 360 + 540) % 360 - 180, now = Math.abs(off) <= (hit ? NEAR + 2 : NEAR);
   if (now && !hit && navigator.vibrate) { try { navigator.vibrate(40); } catch (x) { /* בלי רטט */ } }
   hit = now;

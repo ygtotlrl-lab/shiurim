@@ -229,7 +229,7 @@ var LINKS = [
 var SITES = [{ k: 'zmanim', lab: 'זמנים', url: 'https://zmanim.org.il/', geo: true }];
 var MSG_NAV_ZMAN = 'זמנים', MSG_NAV_COMP = 'מצפן';
 var MSG_COMP_GEO = 'מאתר את המיקום…', MSG_COMP_GEO_NO = 'כדי להראות את הכיוון נדרש המיקום', MSG_COMP_RETRY = 'ניסיון נוסף', MSG_COMP_ON = 'הפעלת המצפן', MSG_COMP_WAIT = 'קורא את המצפן…';
-var MSG_COMP_HERE = 'הפנים לירושלים', MSG_COMP_NONE = 'אין מצפן במכשיר הזה — הצפון למעלה', MSG_COMP_HOW = 'הטלפון שטוח, והרחק ממתכת וממגנט';
+var MSG_COMP_HERE = 'הפנים לירושלים', MSG_COMP_NONE = 'אין מצפן בטלפון הזה', MSG_COMP_HOW = 'הטלפון שטוח, והרחק ממתכת וממגנט';
 var MSG_DND = 'השתקת התראות בזמן לימוד';
 var MSG_DND_ON = 'פעיל';
 var MSG_DND_OFF = 'כבוי';

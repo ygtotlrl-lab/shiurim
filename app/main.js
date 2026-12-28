@@ -293,10 +293,10 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · זמנים · מצפן · תרשים · חיפוש); בשיעור היא נאספת עם הסרגל העליון.
+// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · תרשים · זמנים · מצפן · חיפוש); בשיעור היא נאספת עם הסרגל העליון.
 function botBarHTML() {
   var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('site-open', 'clock', MSG_NAV_ZMAN, 'zmanim') + it('lib-go', 'compass', MSG_NAV_COMP, 'compass') + it('chart-open', 'chart', MSG_NAV_CHART) + it('lib-go', 'search', MSG_FIND, 'find') + '</div></div>';
+  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + it('site-open', 'clock', MSG_NAV_ZMAN, 'zmanim') + it('lib-go', 'compass', MSG_NAV_COMP, 'compass') + it('lib-go', 'search', MSG_FIND, 'find') + '</div></div>';
 }
 // הלשונית של המסך הנוכחי — ברקע רך
 function navOn() {
