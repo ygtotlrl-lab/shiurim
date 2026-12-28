@@ -6,7 +6,7 @@ import { lsGet, lsSet } from '../../core/storage.js';
 import { view } from '../state.js';
 import { icon } from '../icons.js';
 import { declination } from '../wmm.js';
-import { MSG_COMP_GEO, MSG_COMP_GEO_NO, MSG_COMP_HERE, MSG_COMP_HOW, MSG_COMP_NONE, MSG_COMP_ON, MSG_COMP_RETRY, MSG_COMP_WAIT, MSG_COMP_BY, MSG_SHD_AGAIN, MSG_SHD_BY, MSG_SHD_DO, MSG_SHD_NONE, MSG_SHD_HOW, MSG_SHD_NIGHT, MSG_SHD_OK, MSG_SHD_STAY } from '../constants.js';
+import { MSG_COMP_GEO, MSG_COMP_GEO_NO, MSG_COMP_HERE, MSG_COMP_HOW, MSG_COMP_NONE, MSG_COMP_ON, MSG_COMP_RETRY, MSG_COMP_WAIT, MSG_COMP_BY, MSG_SHD_AGAIN, MSG_SHD_BY, MSG_SHD_DO, MSG_SHD_NONE, MSG_SHD_HOW, MSG_SHD_OK, MSG_SHD_STAY } from '../constants.js';
 
 var AT_KEY = 's_compass_at'; // המיקום האחרון — במכשיר בלבד, מעוגל; עד שמגיע החדש
 var TEMPLE = [31.7780, 35.2354], NEAR = 4, R = Math.PI / 180;
@@ -80,8 +80,8 @@ function idle() {
   tabs(sun);
   if (!at) return;
   if (shade) say(MSG_SHD_DO, where() + '\n' + MSG_SHD_HOW, MSG_SHD_OK);
-  else if (sun) say(MSG_SHD_NONE, where() + '\n' + MSG_SHD_NIGHT, '');
-  else if (none) say(MSG_COMP_NONE, where() + '\n' + MSG_SHD_NIGHT, '');
+  else if (sun) say(MSG_SHD_NONE, where(), '');
+  else if (none) say(MSG_COMP_NONE, where(), '');
   else say(!late ? MSG_COMP_WAIT : '', where(), late && canAsk() ? MSG_COMP_ON : '');
 }
 function tabs(sun) { document.querySelectorAll('.cp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.id === 's') === sun)); }); }
