@@ -181,8 +181,6 @@ function sRender() {
     pageRestore();
     if (read) lessonMark(view.screen, document.body.dataset.pgkey);
   }
-  // המניפסט נועל לאורך (כמו בכל האפליקציות) — ובשיעור מותר לסובב את הטלפון
-  if (read !== document.body.classList.contains('reading')) try { if (read) screen.orientation.lock('any').catch(function () {}); else screen.orientation.unlock(); } catch (e) { /* דפדפן שאינו תומך */ }
   document.body.classList.toggle('reading', read);
   document.body.classList.toggle('shelf', !read);
   tintSet(view.screen);
