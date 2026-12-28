@@ -40,7 +40,8 @@ function shadeMeasure() {
   var h = (sunAt(at, Date.now()).az + 180) % 360, off = ((bear - h) % 360 + 540) % 360 - 180;
   shade = 2; dialTurn(-h);
   el('cp-box').classList.remove('off', 'shade');
-  say('ירושלים · ' + Math.round(Math.abs(off)) + '° ' + (off > 0 ? 'ימינה' : 'שמאלה'), MSG_SHD_STAY + '\n' + where(), MSG_SHD_AGAIN);
+  hit = Math.abs(off) <= NEAR; el('cp-box').classList.toggle('hit', hit);
+  say(hit ? MSG_COMP_HERE : (off > 0 ? 'ירושלים ימינה' : 'ירושלים שמאלה') + ' · ' + Math.round(Math.abs(off)) + '°', where() + '\n' + MSG_SHD_STAY, MSG_SHD_AGAIN);
 }
 function compassHTML() {
   var t = '';
@@ -73,8 +74,8 @@ function idle() {
   shade = sun ? 1 : 0;
   el('cp-box').classList.toggle('off', late && !live);
   el('cp-box').classList.toggle('shade', sun);
-  if (sun) { say(MSG_SHD_DO, MSG_SHD_HOW + '\n' + where(), MSG_SHD_OK); return; }
-  if (none) { say(MSG_COMP_NONE, MSG_SHD_NIGHT + '\n' + where(), ''); return; }
+  if (sun) { say(MSG_SHD_DO, where() + '\n' + MSG_SHD_HOW, MSG_SHD_OK); return; }
+  if (none) { say(MSG_COMP_NONE, where() + '\n' + MSG_SHD_NIGHT, ''); return; }
   if (at) say(!late ? MSG_COMP_WAIT : '', where(), late && canAsk() ? MSG_COMP_ON : '');
 }
 function locate() {
@@ -122,7 +123,7 @@ function compassMount() {
 function compassOn() {
   if (!at) { locate(); return; }
   if (shade === 1) { shadeMeasure(); return; }
-  if (shade === 2) { shade = 0; idle(); return; }
+  if (shade === 2) { shade = 0; hit = false; el('cp-box').classList.remove('hit'); idle(); return; }
   if (!canAsk()) return;
   function done(ok) { if (view.screen !== 'compass') return; asked = true; if (ok) listen(); idle(); }
   DeviceOrientationEvent.requestPermission().then(function (r) { done(r === 'granted'); }, function () { done(false); });

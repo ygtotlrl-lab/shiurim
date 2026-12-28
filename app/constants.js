@@ -229,7 +229,7 @@ var LINKS = [
 var SITES = [{ k: 'zmanim', lab: 'זמנים', url: 'https://zmanim.org.il/', out: true }];
 var MSG_NAV_ZMAN = 'זמנים', MSG_NAV_COMP = 'מצפן';
 var MSG_COMP_GEO = 'מאתר את המיקום…', MSG_COMP_GEO_NO = 'כדי להראות את הכיוון נדרש המיקום', MSG_COMP_RETRY = 'ניסיון נוסף', MSG_COMP_ON = 'הפעלת המצפן', MSG_COMP_WAIT = 'קורא את המצפן…';
-var MSG_COMP_HERE = 'הפנים לירושלים', MSG_COMP_NONE = 'אין מצפן בטלפון הזה', MSG_SHD_DO = 'להניח את הטלפון לאורך הצל', MSG_SHD_HOW = 'צל של עמוד או של פינת קיר. הטלפון שטוח, וראשו לכיוון שאליו הצל נמשך', MSG_SHD_OK = 'הטלפון לאורך הצל', MSG_SHD_STAY = 'החץ מראה את ירושלים, כל עוד הטלפון לא זז', MSG_SHD_AGAIN = 'מדידה חדשה', MSG_SHD_NIGHT = 'ביום, כשיש שמש, אפשר למצוא את הכיוון לפי הצל', MSG_COMP_HOW = 'להחזיק את הטלפון שטוח, רחוק ממתכת וממגנט';
+var MSG_COMP_HERE = 'הפנים לירושלים', MSG_COMP_NONE = 'אין מצפן בטלפון הזה', MSG_SHD_DO = 'להניח לאורך הצל', MSG_SHD_HOW = 'להניח את הטלפון שטוח, וראשו לכיוון שהצל נמשך אליו', MSG_SHD_OK = 'מדידה לפי הצל', MSG_SHD_STAY = 'להשאיר את הטלפון במקום, החץ מראה את הכיוון', MSG_SHD_AGAIN = 'מדידה נוספת', MSG_SHD_NIGHT = 'כדי להראות את הכיוון נדרש צל, ביום ובשמש', MSG_COMP_HOW = 'להחזיק את הטלפון שטוח, רחוק ממתכת וממגנט';
 var MSG_DND = 'השתקת התראות בזמן לימוד';
 var MSG_DND_ON = 'פעיל';
 var MSG_DND_OFF = 'כבוי';
