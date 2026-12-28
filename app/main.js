@@ -7,7 +7,7 @@ import { logAwait } from '../core/log.js';
 import { bootRun } from '../core/boot-run.js';
 import { GAUTH_ACTIONS, gauthCardHTML, gauthClientOpts, gauthGate, gauthHeaders, gauthUser } from '../core/gauth.js';
 import { actWire, alertClose, closeAsk, closeModal, esc, modalDismiss, openModal, shellBare, swApply, swHideUpdate, uiNoDialog } from '../core/ui.js';
-import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, PARSHIOT, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
+import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, KV_TABLE, MSG_NAV_CHART, MSG_NAV_ZMAN, MSG_NAV_COMP, PARSHIOT, MSG_NAV_HOME, MSG_NAV_SETTINGS, MSG_LIB, MSG_FIND, PUSH_TABLES, SUPABASE_ANON_KEY,
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
@@ -17,6 +17,7 @@ import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, cha
 import { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
 import { soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
+import { AT_KEY, compassMount, compassOn, compassStop } from './screens/compass.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
 import { minhagFill, shnayimMount, shnayimScreenHTML, specialFill, specialPick } from './screens/shnayim.js';
@@ -85,7 +86,7 @@ var LS_CFG = {
   // מפתח שאינו במרשם נמחק בעלייה.
   keys: function () {
     return [LS_CFG.logKey, LS_CFG.dismissKey, DEV_CFG.key, PEND_CFG.key,
-            LOG_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY]
+            LOG_CFG.logQueueKey, AUTO_KEY, DND_KEY, KEEP_KEY, AT_KEY]
       .concat(eraKeys(), mirrorTables().map(mirrorKey));
   }
 };
@@ -163,9 +164,10 @@ function sRender() {
   if (fresh) {
     root.dataset.from = root.dataset.screen || '';
     root.dataset.screen = view.screen;
+    compassStop();
     if (view.screen === 'settings') root.innerHTML = settingsScreenHTML();
     else if (bk) { root.innerHTML = bookScreenHTML(view.screen); bookMount(view.screen); }
-    else if (lib) { root.innerHTML = libHTML(view.screen); coversWarm(); shelfReturn(root.dataset.from); }
+    else if (lib) { root.innerHTML = libHTML(view.screen); coversWarm(); shelfReturn(root.dataset.from); if (view.screen === 'compass') compassMount(); }
     else if (view.screen === 'tanya') { root.innerHTML = tanyaScreenHTML(); tanyaMount(); }
     else if (view.screen === 'hayom') { root.innerHTML = hayomScreenHTML(); hayomMount(); }
     else if (view.screen === 'chumash') { root.innerHTML = chumashScreenHTML(); chumashMount(); }
@@ -291,10 +293,10 @@ function pickGo(key, v) {
   navTop();
 }
 
-// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · תרשים · חיפוש); בשיעור היא נאספת עם הסרגל העליון.
+// השורה התחתונה — צפה, ואחת בכל מקום: גלולה (בית · ספריה · זמנים · מצפן · תרשים · חיפוש); בשיעור היא נאספת עם הסרגל העליון.
 function botBarHTML() {
   var it = function (act, ico, lab, id) { return '<button class="bb-it" data-act="' + act + '"' + (id ? ' data-id="' + id + '"' : '') + '>' + icon(ico) + '<span>' + esc(lab) + '</span></button>'; };
-  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('chart-open', 'chart', MSG_NAV_CHART) + it('lib-go', 'search', MSG_FIND, 'find') + '</div></div>';
+  return '<div class="nv"><div class="nv-tb">' + it('lib-go', 'home', MSG_NAV_HOME, 'home') + it('lib-go', 'books', MSG_LIB, 'lib') + it('site-open', 'clock', MSG_NAV_ZMAN, 'zmanim') + it('lib-go', 'compass', MSG_NAV_COMP, 'compass') + it('chart-open', 'chart', MSG_NAV_CHART) + it('lib-go', 'search', MSG_FIND, 'find') + '</div></div>';
 }
 // הלשונית של המסך הנוכחי — ברקע רך
 function navOn() {
@@ -320,6 +322,7 @@ var DOM_ACTIONS = {
   'chart-open': function () { chartPick(); },
   // האתר — צעד בהיסטוריה, כך שכפתור החזרה סוגר אותו ולא את האפליקציה
   'site-open': function (el) { closeModal(); siteOpen(el.dataset.id); navPush(); },
+  'compass-on': compassOn,
   'site-close': function () { if (siteClose()) history.back(); },
   'chart-close': function () { chartClose(); },
   // מהתרשים — לתחילת חלק בתוך ספר: בחומש — העלייה הראשונה של הפרשה, ובמנוע הספרים — הפריט הראשון של הקבוצה; השיעור של היום אינו גובר עליו.

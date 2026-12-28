@@ -3,21 +3,22 @@ import { closeModal, esc, openModal } from '../../core/ui.js';
 import { HEB_DOW, hebDate } from '../../core/hebrew.js';
 import { dayToday } from '../../core/util.js';
 import { gauthUser } from '../../core/gauth.js';
-import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
+import { HOME_ROWS, KEY_LAST_LESSON, KEY_LAST_PAGE, LESSONS, LIB_ORDER, LINKS, MSG_BACK, MSG_BOOKS_N, MSG_CHUMASH, MSG_COLS, MSG_FIND, MSG_NAV_COMP, MSG_FIND_NONE, MSG_FIND_PH, MSG_HAYOM_YOM,
          MSG_HOME_ACC, MSG_YECHI, MSG_HOME_CONT, MSG_HOME_MORE, MSG_HOME_PAGE, MSG_HOME_RM, MSG_HOME_TODAY, MSG_HOME_WEEK, MSG_LIB, MSG_PARTS, MSG_RAMBAM_3,
          MSG_SERIES, MSG_SHNAYIM, MSG_SOON, MSG_TANYA_DAY, MSG_TANYA_WEEK, PARSHIOT } from '../constants.js';
 import { chLabel, coverUrl, coverCss, hyLabel, lessonAppHref, lessonOf, lessonOpen, rambamLabel, sPickRawAny, sPickSet, tanyaLabel, tyLabel } from '../domain.js';
 import { todayChumash, todayHayom, todayRambam, todayRambam1, todayShnayim, todayTanyaDay, todayTanyaWeek, todayTehillimDay, weekParasha } from '../calendar.js';
 import { bookLabel } from '../books.js';
 import { BOOKS } from '../data.js';
+import { compassHTML } from './compass.js';
 import { icon } from '../icons.js';
 
 // ── המסכים ──
-// home — הבית · lib — הספריה · cols — האוספים · col-<מספר> — אוסף אחד (HOME_ROWS) · ser-<ספר> — ספר בעל חלקים · find — החיפוש.
+// home — הבית · lib — הספריה · cols — האוספים · col-<מספר> — אוסף אחד (HOME_ROWS) · ser-<ספר> — ספר בעל חלקים · find — החיפוש · compass — המצפן (compass.js).
 // ספר שנפתח מהתרשים בלבד (CHART_BOOKS) אינו כאן בשום מקום, וגם לא ב«נפתחו לאחרונה».
-function libIs(screen) { return screen === 'home' || screen === 'lib' || screen === 'cols' || screen === 'find' || /^(col|ser)-/.test(screen); }
+function libIs(screen) { return screen === 'home' || screen === 'lib' || screen === 'cols' || screen === 'find' || screen === 'compass' || /^(col|ser)-/.test(screen); }
 // הלשונית שמסומנת — אוסף וסדרה הם חלק מהספריה
-function libTab(screen) { return screen === 'home' || screen === 'find' ? screen : libIs(screen) ? 'lib' : ''; }
+function libTab(screen) { return screen === 'home' || screen === 'find' || screen === 'compass' ? screen : libIs(screen) ? 'lib' : ''; }
 
 function lessonAny(k) { return LESSONS.concat(LINKS).filter(function (l) { return l.k === k; })[0] || null; }
 
@@ -171,7 +172,7 @@ function contMore(screen) {
 function contRemove(screen) { closeModal(); lessonForget(screen); }
 
 function libHTML(screen) {
-  var in_ = screen === 'home' ? homeHTML() : screen === 'lib' ? topHTML(MSG_LIB, '<button class="lb-rd" data-act="lib-go" data-id="cols" aria-label="' + esc(MSG_COLS) + '">' + icon('list') + '</button>') + gridHTML(LIB_ORDER) :
+  var in_ = screen === 'home' ? homeHTML() : screen === 'compass' ? topHTML(MSG_NAV_COMP) + compassHTML() : screen === 'lib' ? topHTML(MSG_LIB, '<button class="lb-rd" data-act="lib-go" data-id="cols" aria-label="' + esc(MSG_COLS) + '">' + icon('list') + '</button>') + gridHTML(LIB_ORDER) :
     screen === 'cols' ? colsHTML() : screen === 'find' ? topHTML(MSG_FIND) + '<label class="lb-se">' + icon('search') + '<input id="lb-q" data-inp="lib-q" placeholder="' + esc(MSG_FIND_PH) + '" aria-label="' + esc(MSG_FIND) + '" autocomplete="off"></label><div id="lb-res">' + findHTML('') + '</div>' :
     screen.indexOf('ser-') === 0 ? serHTML(screen.slice(4)) : backHTML() + topHTML(HOME_ROWS[+screen.slice(4)][0]) + gridHTML(HOME_ROWS[+screen.slice(4)][1]);
   return '<section class="lb-pg">' + in_ + '</section>';

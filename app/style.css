@@ -25,10 +25,10 @@
   /* מדף הכריכות — בבורדו של האפליקציה: תאים בגוון רך ומדף דק מלא. */
   --cubby:#F3E3E5; --cubby-shade:rgba(90,25,38,.14); --plank:#7B2F3B;
   --home-ink:#7B2F3B; --nav-ink:#7B2F3B;
-  /* הבית והספריה — נייר שמנת חם; כותרות הרשימות והתגיות בזהב־חום, והצבע מהכריכות. */
-  --shelf:#FAF5EC; --sh-alt:#F3EAD7; --sh-sep:#E9DFCB; --sh-ink:#231518; --sh-dim:#736253; --sh-line:#E2D6BF; --sh-glass:rgba(255,252,245,.93); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
-  --sec:#80602F; --sec-bar:#C9A055; --chip:#F2E5C8; --chip-line:#E3D0A4; --chip-ink:#5A4326;
-  --st:#FFFDF8; --st-2:#F6EFE1; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
+  /* הבית והספריה — לבן, והצבע מהכריכות; כותרות הרשימות והתגיות בבורדו, והזהב — בפס הקצר בלבד. */
+  --shelf:#FFFFFF; --sh-alt:#F6F3F1; --sh-sep:#ECE8E5; --sh-ink:#231518; --sh-dim:#6E6360; --sh-line:#E5E0DC; --sh-glass:rgba(255,255,255,.93); --sh-on:rgba(0,0,0,.08); --sh-ac:#7B2F3B;
+  --sec:#7B2F3B; --sec-bar:#C9A055; --chip:#F8F0F1; --chip-line:#EBDADD; --chip-ink:#6B2833;
+  --st:#FFFFFF; --st-2:#F6F3F1; --st-box:#FFFFFF; --t:#7B2F3B; --t-ink:var(--t);
   --sh-co:0 1px 2px rgba(0,0,0,.2),0 9px 20px rgba(0,0,0,.2);
   --leaf-shadow:0 1px 2px rgba(20,30,50,.08),0 6px 18px rgba(20,30,50,.07);
   --f-display:"Frank Ruhl Libre","David Libre","Times New Roman",serif;
@@ -47,9 +47,9 @@
     --warn:#E8C27A; --warn-soft:#2B2214;
     --bad:#EB8EA4; --bad-soft:#2C1117;
     --leaf-shadow:0 1px 2px rgba(0,0,0,.4),0 8px 22px rgba(0,0,0,.35);
-    --shelf:#15110E; --sh-alt:#231C17; --sh-sep:#342A22; --sh-ink:#F8F1E6; --sh-dim:#B0A294; --sh-line:#3A2F26; --sh-glass:rgba(48,40,33,.93);
-    --sec:#D2B46A; --sec-bar:#A5843A; --chip:#2E2518; --chip-line:#4D3E24; --chip-ink:#E7D3A6; --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
-    --st:#231C17; --st-2:#15110E; --st-box:#30271F; --t-ink:var(--tl);
+    --shelf:#141112; --sh-alt:#221D1E; --sh-sep:#332C2E; --sh-ink:#F5EFF0; --sh-dim:#ADA2A4; --sh-line:#392F31; --sh-glass:rgba(46,40,41,.93);
+    --sec:#E39AA6; --sec-bar:#A5843A; --chip:#2E2023; --chip-line:#4A3338; --chip-ink:#EDC3CA; --sh-on:rgba(255,255,255,.15); --sh-ac:#E39AA6;
+    --st:#221D1E; --st-2:#141112; --st-box:#2E2829; --t-ink:var(--tl);
     --sh-co:0 0 0 .5px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.6);
     --cubby:#371C22; --cubby-shade:rgba(0,0,0,.35); --plank:#9A4453;
     --home-ink:#E8AAB4; --nav-ink:#E8AAB4;
@@ -193,10 +193,11 @@ body.shelf{--toast-bottom:calc(92 * var(--u))}
   .lb-day{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}
   body.shelf .botbar{inset-block:19px auto;padding:0}
   body.shelf .nv{justify-content:flex-end;max-width:none;padding-inline-end:calc(var(--gw) + var(--rb-h) + 14px)}
-  body.shelf .nv-tb{flex:0 1 430px}
+  body.shelf .nv-tb{flex:0 1 610px}
   body.shelf .bb-it{flex-direction:row;gap:8px;font-size:15px}
   body.shelf{--toast-bottom:24px}
   }
+@media (min-width:900px) and (max-width:1060px){body.shelf .nv-tb{flex-basis:400px}body.shelf .bb-it{flex-direction:column;gap:2px;font-size:11.5px}}
 /* הקומות ממלאות את הגובה שבין הכותרת לתחתית — בלי גלילה; ובמסך גבוה הן נעצרות ומתמרכזות. */
 .shelves{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(16px,4dvh,40px);padding-top:var(--sp-6)}
 .shelf-unit{flex:1;min-height:0;max-height:300px;display:flex;flex-direction:column}
@@ -333,7 +334,7 @@ body.reading .botbar,body.shelf .botbar{display:block}
 body.calm .botbar{transform:translateY(calc(100% + 24px))}
 /* בשיעור הטוסטים מעל שורת הניווט — גם כשהיא נאספת בגלילה, כדי שלא תסתיר אותם כשהיא חוזרת. */
 body.reading .toasts{bottom:calc(var(--toast-bottom) + env(safe-area-inset-bottom) + var(--toasts-lift) + var(--readbar-h) + var(--sp-4))}
-/* אחת בכל מקום — גלולת זכוכית של ארבע לשוניות, והחיפוש בתוכה; בשיעור — האייקונים בצבע הספר. */
+/* אחת בכל מקום — גלולת זכוכית של שש לשוניות, והחיפוש בתוכה; בשיעור — האייקונים בצבע הספר. */
 .nv{display:flex;align-items:center;gap:10px;height:var(--readbar-h);max-width:var(--col);margin:0 auto;padding:0 14px 4px}
 .nv-tb{pointer-events:auto;height:var(--fl-h);border:0;border-radius:calc(var(--fl-h) / 2);background:var(--sh-glass);color:var(--sh-ink);
   -webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 0 0 .5px var(--sh-on),0 4px 14px rgba(0,0,0,.18)}
@@ -469,14 +470,28 @@ body.reading .read .pages{width:100vw;margin-inline:calc(50% - 50vw)}
 .thp-kind b{grid-column:1/-1;text-align:center;font-weight:600}
 .thp-kind .btn{justify-content:center}
 .th-none{padding:var(--sp-6);text-align:center;color:var(--text-2)}
-/* ── מסך ההגדרות — כמו הבית: כותרת גדולה וכרטיסים אפורים ── */
+/* ── המצפן — הלוח מסתובב עם הטלפון, והחץ שבראש עומד ── */
+.cp{display:flex;flex-direction:column;align-items:center;padding:calc(26 * var(--u)) var(--g) 0;text-align:center}
+.cp-box{position:relative;width:min(100%,340px,52vh);aspect-ratio:1}
+.cp-top{position:absolute;z-index:1;top:-14px;left:50%;margin-left:-11px;border:11px solid transparent;border-top:15px solid var(--sh-ac);border-bottom:0}
+.cp-dial{display:block;width:100%;height:100%;will-change:transform}
+.cp-dial circle{fill:var(--sh-alt);stroke:var(--sh-line)}.cp-dial .c{fill:var(--sh-ac);stroke:none}
+.cp-dial line{stroke:var(--sh-dim);stroke-width:1;opacity:.6}.cp-dial .q{stroke-width:2.5;opacity:1}
+.cp-dial text{font:600 15px var(--f-body);fill:var(--sh-dim);text-anchor:middle}.cp-dial .n{fill:var(--sh-ink);font-weight:800}
+#cp-j{display:none}#cp-j.on{display:block}#cp-j path{fill:var(--sh-ac)}#cp-j .j{stroke:var(--sh-ac);stroke-width:3;opacity:1}
+.cp-box.hit .cp-top{border-top-color:var(--ok)}.hit #cp-j path{fill:var(--ok)}.hit #cp-j .j{stroke:var(--ok)}.hit .cp-dial circle:first-child{fill:var(--ok-soft);stroke:var(--ok)}.hit .cp-dial .c{fill:var(--ok)}
+.cp-t{min-height:1.3em;margin-top:calc(26 * var(--u));font:700 max(20px,calc(26 * var(--u)))/1.3 var(--f-display);color:var(--sh-ink)}
+.cp-s{margin-top:6px;white-space:pre-line;color:var(--sh-dim);font-size:max(13px,calc(15 * var(--u)));line-height:1.6}
+.cp .btn{margin-top:var(--sp-5)}
+
+/* ── מסך ההגדרות — כמו הבית: כותרת גדולה וכרטיסים לבנים בקו דק ── */
 /* ההגדרות — אותו ראש כמו בבית, ושני הכרטיסים: בטלפון זה מעל זה, ובמסך רחב זה לצד זה, ברוחב של הבית */
 .set-in{padding:calc(24 * var(--u)) var(--g) 0}
 @media (min-width:900px){.set-in{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start;padding-top:32px}}
 .set-page .set-dnd{margin-bottom:var(--sp-5);padding-block:var(--sp-1,4px)}
 .set-dnd .shelf-dnd{justify-content:space-between;min-height:48px;box-sizing:border-box;padding:var(--sp-4) 0;font-size:var(--fs-3);font-weight:400;color:var(--text)}
 .set-dnd .shelf-dnd+.shelf-dnd{border-top:1px solid var(--border,#e5e0d2)}
-.set-page .ga-card{background:var(--sh-alt);border:0;border-radius:var(--r-6,16px);padding:var(--sp-5) var(--sp-6)}
+.set-page .ga-card{background:var(--st-box);border:1px solid var(--sh-line);border-radius:var(--r-6,16px);padding:var(--sp-5) var(--sp-6)}
 /* חלונות הליבה — הגוף בלי ריווח משלו כאן, ולכן הריווח לתוכן */
 .sheet-bd > .push-st,.sheet-bd > .ga-list,.sheet-bd > .ga-form{padding:var(--sp-4) var(--sp-6) var(--sp-5)}
 
