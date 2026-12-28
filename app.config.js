@@ -7,8 +7,6 @@ self.APP = Object.freeze({
   description: 'שיעורים יומיים — רמב״ם שלושה פרקים ופרק תניא, מתוך הדפוס.',
   prefix: 's_',
   colors: { theme: '#7B2F3B', background: '#F7ECEE' },
-  // הכיוון במסך ההתקנה — «any»: הטלפון מסתובב, והקריאה גם לרוחב; בלי השדה — לאורך
-  orientation: 'any',
   // דף האופליין של ה-service worker — הכהה לפי אסימוני הערכה הכהה של האפליקציה
   offline: { light: { bg: '#F7ECEE', ink: '#2A1A1D' }, dark: { bg: '#1E1215', ink: '#F0E4E6' } },
   // מפתח anon ציבורי ולא מפתח שירות — ההרשאות נאכפות במסד.
