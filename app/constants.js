@@ -227,7 +227,7 @@ var LINKS = [
 ];
 // אתרים מהשורה התחתונה, באותה מסגרת; geo — האתר רשאי לבקש את המיקום.
 var SITES = [{ k: 'zmanim', lab: 'זמנים', url: 'https://zmanim.org.il/', out: true }];
-var MSG_NAV_ZMAN = 'זמנים', MSG_NAV_COMP = 'מצפן';
+var MSG_NAV_ZMAN = 'זמנים', MSG_NAV_COMP = 'ירושלים';
 var MSG_COMP_GEO = 'מאתר את המיקום…', MSG_COMP_GEO_NO = 'כדי להראות את הכיוון נדרש המיקום', MSG_COMP_RETRY = 'ניסיון נוסף', MSG_COMP_ON = 'הפעלת המצפן', MSG_COMP_WAIT = 'קורא את המצפן…';
 var MSG_COMP_HERE = 'הפנים לירושלים', MSG_COMP_NONE = 'אין מצפן בטלפון הזה', MSG_COMP_BY = 'לפי המצפן', MSG_SHD_BY = 'לפי הצל', MSG_SHD_NONE = 'אין צל עכשיו', MSG_SHD_DO = 'להניח לאורך הצל', MSG_SHD_HOW = 'להניח את הטלפון שטוח, וראשו לכיוון שהצל נמשך אליו', MSG_SHD_OK = 'מדידה לפי הצל', MSG_SHD_STAY = 'להשאיר את הטלפון במקום, החץ מראה את הכיוון', MSG_SHD_AGAIN = 'מדידה נוספת', MSG_SHD_NIGHT = 'כדי להראות את הכיוון נדרש צל, ביום ובשמש', MSG_COMP_HOW = 'להחזיק את הטלפון שטוח, רחוק ממתכת וממגנט';
 var MSG_DND = 'השתקת התראות בזמן לימוד';
