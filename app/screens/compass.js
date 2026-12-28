@@ -11,7 +11,7 @@ import { MSG_COMP_GEO, MSG_COMP_GEO_NO, MSG_COMP_HERE, MSG_COMP_HOW, MSG_COMP_NO
 var AT_KEY = 's_compass_at'; // המיקום האחרון — במכשיר בלבד, מעוגל; עד שמגיע החדש
 var TEMPLE = [31.7780, 35.2354], NEAR = 4, R = Math.PI / 180;
 var at = null, decl = 0, bear = 0, turn = 0, live = false, hit = false, late = false, asked = false, timer = 0;
-var mode = ''; // הבחירה בלשוניות: c — המצפן · s — הצל · ריק — מעצמו
+var mode = 'c'; // הבחירה בלשוניות: c — המצפן · s — הצל
 var SUN_MIN = 5, shade = 0; // גובה השמש שממנו יש צל ברור; ומצב הצל: 0 — אין · 1 — ממתין להנחה · 2 — נמדד
 
 function el(id) { return document.getElementById(id); }
@@ -70,10 +70,10 @@ function place(p, fresh) {
 }
 // בלי קריאה מהמצפן: באייפון הוא נפתח רק באישור, ורק מלחיצה — כפתור; ומכשיר שלא ענה — אין בו מצפן
 function canAsk() { return !asked && matchMedia('(pointer:coarse)').matches && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'; }
-// לפי מה מראים — מעצמו: כשהמצפן אינו עונה ויש שמש — לפי הצל, ואחרת לפי המצפן; והבחירה בלשוניות (mode) גוברת, עד היציאה מהמסך
+// לפי מה מראים — רק לפי הבחירה בלשוניות (mode): המסך נפתח במצפן, ובלי מצפן כתוב שאין — ואינו עובר לצל מעצמו
 function idle() {
   if (shade === 2) return;
-  var none = late && !live && !canAsk(), lit = !!at && sunAt(at, Date.now()).alt > SUN_MIN, sun = mode === 's' || (!mode && none && lit);
+  var none = late && !live && !canAsk(), lit = !!at && sunAt(at, Date.now()).alt > SUN_MIN, sun = mode === 's';
   shade = sun && lit ? 1 : 0;
   el('cp-box').classList.toggle('off', sun ? !lit : late && !live);
   el('cp-box').classList.toggle('shade', shade === 1);
@@ -81,7 +81,7 @@ function idle() {
   if (!at) return;
   if (shade) say(MSG_SHD_DO, where() + '\n' + MSG_SHD_HOW, MSG_SHD_OK);
   else if (sun) say(MSG_SHD_NONE, where() + '\n' + MSG_SHD_NIGHT, '');
-  else if (none) say(MSG_COMP_NONE, where() + (lit ? '' : '\n' + MSG_SHD_NIGHT), '');
+  else if (none) say(MSG_COMP_NONE, where() + '\n' + MSG_SHD_NIGHT, '');
   else say(!late ? MSG_COMP_WAIT : '', where(), late && canAsk() ? MSG_COMP_ON : '');
 }
 function tabs(sun) { document.querySelectorAll('.cp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.id === 's') === sun)); }); }
@@ -106,8 +106,6 @@ function onTurn(e) {
   var h = heading(e), d = el('cp-dial'); if (h == null || !d || !at || mode === 's') return;
   // מהמקום שבו הלוח עומד, בדרך הקצרה ובהחלקה
   var gap = ((-h - turn) % 360 + 540) % 360 - 180;
-  if (shade) { shade = 0; el('cp-box').classList.remove('shade'); }
-  tabs(false);
   dialTurn(turn + (live ? gap * 0.25 : gap)); live = true;
   el('cp-box').classList.remove('off');
   var off = ((bear - h) % 360 + 540) % 360 - 180, now = Math.abs(off) <= (hit ? NEAR + 2 : NEAR);
@@ -125,7 +123,7 @@ function listen() {
 function compassStop() {
   clearTimeout(timer);
   EVS.forEach(function (n) { window.removeEventListener(n, onTurn); });
-  live = hit = late = asked = false; turn = shade = 0; mode = '';
+  live = hit = late = asked = false; turn = shade = 0; mode = 'c';
 }
 function compassMount() {
   compassStop();
