@@ -17,7 +17,7 @@ import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, cha
 import { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
 import { soundsInit } from './sound.js';
 import { rambamMorehFill, rambamMount, rambamScreenHTML, rambamVilnaFill } from './screens/rambam.js';
-import { AT_KEY, compassMount, compassOn, compassStop } from './screens/compass.js';
+import { AT_KEY, compassMode, compassMount, compassOn, compassStop } from './screens/compass.js';
 import { chumashMount, chumashScreenHTML } from './screens/chumash.js';
 import { tanyayMorehFill, tanyayMount, tanyayScreenHTML } from './screens/tanyay.js';
 import { minhagFill, shnayimMount, shnayimScreenHTML, specialFill, specialPick } from './screens/shnayim.js';
@@ -325,6 +325,7 @@ var DOM_ACTIONS = {
   // האתר — צעד בהיסטוריה, כך שכפתור החזרה סוגר אותו ולא את האפליקציה
   'site-open': function (el) { closeModal(); siteOpen(el.dataset.id); navPush(); },
   'compass-on': compassOn,
+  'compass-mode': function (el) { compassMode(el.dataset.id); },
   'site-close': function () { if (siteClose()) history.back(); },
   'chart-close': function () { chartClose(); },
   // מהתרשים — לתחילת חלק בתוך ספר: בחומש — העלייה הראשונה של הפרשה, ובמנוע הספרים — הפריט הראשון של הקבוצה; השיעור של היום אינו גובר עליו.

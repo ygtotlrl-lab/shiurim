@@ -6,11 +6,12 @@ import { lsGet, lsSet } from '../../core/storage.js';
 import { view } from '../state.js';
 import { icon } from '../icons.js';
 import { declination } from '../wmm.js';
-import { MSG_COMP_GEO, MSG_COMP_GEO_NO, MSG_COMP_HERE, MSG_COMP_HOW, MSG_COMP_NONE, MSG_COMP_ON, MSG_COMP_RETRY, MSG_COMP_WAIT, MSG_SHD_AGAIN, MSG_SHD_DO, MSG_SHD_HOW, MSG_SHD_NIGHT, MSG_SHD_OK, MSG_SHD_STAY } from '../constants.js';
+import { MSG_COMP_GEO, MSG_COMP_GEO_NO, MSG_COMP_HERE, MSG_COMP_HOW, MSG_COMP_NONE, MSG_COMP_ON, MSG_COMP_RETRY, MSG_COMP_WAIT, MSG_COMP_BY, MSG_SHD_AGAIN, MSG_SHD_BY, MSG_SHD_DO, MSG_SHD_NONE, MSG_SHD_HOW, MSG_SHD_NIGHT, MSG_SHD_OK, MSG_SHD_STAY } from '../constants.js';
 
 var AT_KEY = 's_compass_at'; // המיקום האחרון — במכשיר בלבד, מעוגל; עד שמגיע החדש
 var TEMPLE = [31.7780, 35.2354], NEAR = 4, R = Math.PI / 180;
 var at = null, decl = 0, bear = 0, turn = 0, live = false, hit = false, late = false, asked = false, timer = 0;
+var mode = ''; // הבחירה בלשוניות: c — המצפן · s — הצל · ריק — מעצמו
 var SUN_MIN = 5, shade = 0; // גובה השמש שממנו יש צל ברור; ומצב הצל: 0 — אין · 1 — ממתין להנחה · 2 — נמדד
 
 function el(id) { return document.getElementById(id); }
@@ -47,7 +48,8 @@ function compassHTML() {
   var t = '';
   for (var i = 0; i < 72; i++) t += '<line x1="150" y1="' + (i % 6 ? 14 : 10) + '" x2="150" y2="22" transform="rotate(' + i * 5 + ' 150 150)"' + (i % 18 ? '' : ' class="q"') + '/>';
   ['צפון', 'מזרח', 'דרום', 'מערב'].forEach(function (w, i) { t += '<g transform="rotate(' + i * 90 + ' 150 150)"><text x="150" y="49" data-a="' + i * 90 + '" transform="rotate(' + -i * 90 + ' 150 44)"' + (i ? '' : ' class="n"') + '>' + w + '</text></g>'; });
-  return '<div class="cp"><div class="cp-box" id="cp-box"><i class="cp-top"></i><svg class="cp-dial" id="cp-dial" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146"/>' + t +
+  function tab(id, w) { return '<button data-act="compass-mode" data-id="' + id + '" aria-pressed="' + (id === 'c') + '">' + w + '</button>'; }
+  return '<div class="cp"><div class="cp-tabs">' + tab('c', MSG_COMP_BY) + tab('s', MSG_SHD_BY) + '</div><div class="cp-box" id="cp-box"><i class="cp-top"></i><svg class="cp-dial" id="cp-dial" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="146"/>' + t +
     '<g id="cp-j"><path d="M150 54 164 86 150 78 136 86z"/><line class="j" x1="150" y1="78" x2="150" y2="150"/></g><circle class="c" cx="150" cy="150" r="5"/></svg>' +
     '<svg class="cp-shade" viewBox="0 0 300 300" aria-hidden="true"><rect class="ph" x="88" y="16" width="124" height="268" rx="20"/><path class="sd" d="M143 236 138 40h24l-5 196z"/><circle class="po" cx="150" cy="240" r="13"/><path class="ar" d="M150 58v44M150 58l-9 11M150 58l9 11"/></svg></div>' +
     '<p class="cp-t" id="cp-t" aria-live="polite"></p><p class="cp-s" id="cp-s"></p><button class="btn hidden" id="cp-b" data-act="compass-on"></button></div>';
@@ -68,15 +70,26 @@ function place(p, fresh) {
 }
 // בלי קריאה מהמצפן: באייפון הוא נפתח רק באישור, ורק מלחיצה — כפתור; ומכשיר שלא ענה — אין בו מצפן
 function canAsk() { return !asked && matchMedia('(pointer:coarse)').matches && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'; }
+// לפי מה מראים — מעצמו: כשהמצפן אינו עונה ויש שמש — לפי הצל, ואחרת לפי המצפן; והבחירה בלשוניות (mode) גוברת, עד היציאה מהמסך
 function idle() {
   if (shade === 2) return;
-  var none = late && !live && !canAsk() && !!at, sun = none && sunAt(at, Date.now()).alt > SUN_MIN;
-  shade = sun ? 1 : 0;
-  el('cp-box').classList.toggle('off', late && !live);
-  el('cp-box').classList.toggle('shade', sun);
-  if (sun) { say(MSG_SHD_DO, where() + '\n' + MSG_SHD_HOW, MSG_SHD_OK); return; }
-  if (none) { say(MSG_COMP_NONE, where() + '\n' + MSG_SHD_NIGHT, ''); return; }
-  if (at) say(!late ? MSG_COMP_WAIT : '', where(), late && canAsk() ? MSG_COMP_ON : '');
+  var none = late && !live && !canAsk(), lit = !!at && sunAt(at, Date.now()).alt > SUN_MIN, sun = mode === 's' || (!mode && none && lit);
+  shade = sun && lit ? 1 : 0;
+  el('cp-box').classList.toggle('off', sun ? !lit : late && !live);
+  el('cp-box').classList.toggle('shade', shade === 1);
+  tabs(sun);
+  if (!at) return;
+  if (shade) say(MSG_SHD_DO, where() + '\n' + MSG_SHD_HOW, MSG_SHD_OK);
+  else if (sun) say(MSG_SHD_NONE, where() + '\n' + MSG_SHD_NIGHT, '');
+  else if (none) say(MSG_COMP_NONE, where() + (lit ? '' : '\n' + MSG_SHD_NIGHT), '');
+  else say(!late ? MSG_COMP_WAIT : '', where(), late && canAsk() ? MSG_COMP_ON : '');
+}
+function tabs(sun) { document.querySelectorAll('.cp-tabs button').forEach(function (b) { b.setAttribute('aria-pressed', String((b.dataset.id === 's') === sun)); }); }
+function compassMode(m) {
+  mode = m; live = hit = false; shade = 0;
+  el('cp-box').classList.remove('hit', 'off', 'shade'); dialTurn(0);
+  if (m === 'c') listen();
+  idle();
 }
 function locate() {
   if (!navigator.geolocation) { say(MSG_COMP_GEO_NO, '', ''); return; }
@@ -90,10 +103,11 @@ function heading(e) {
   return h + ((screen.orientation && screen.orientation.angle) || 0) + decl;
 }
 function onTurn(e) {
-  var h = heading(e), d = el('cp-dial'); if (h == null || !d || !at) return;
+  var h = heading(e), d = el('cp-dial'); if (h == null || !d || !at || mode === 's') return;
   // מהמקום שבו הלוח עומד, בדרך הקצרה ובהחלקה
   var gap = ((-h - turn) % 360 + 540) % 360 - 180;
   if (shade) { shade = 0; el('cp-box').classList.remove('shade'); }
+  tabs(false);
   dialTurn(turn + (live ? gap * 0.25 : gap)); live = true;
   el('cp-box').classList.remove('off');
   var off = ((bear - h) % 360 + 540) % 360 - 180, now = Math.abs(off) <= (hit ? NEAR + 2 : NEAR);
@@ -111,7 +125,7 @@ function listen() {
 function compassStop() {
   clearTimeout(timer);
   EVS.forEach(function (n) { window.removeEventListener(n, onTurn); });
-  live = hit = late = asked = false; turn = shade = 0;
+  live = hit = late = asked = false; turn = shade = 0; mode = '';
 }
 function compassMount() {
   compassStop();
@@ -129,4 +143,4 @@ function compassOn() {
   DeviceOrientationEvent.requestPermission().then(function (r) { done(r === 'granted'); }, function () { done(false); });
 }
 
-export { AT_KEY, compassHTML, compassMount, compassOn, compassStop };
+export { AT_KEY, compassHTML, compassMode, compassMount, compassOn, compassStop };
