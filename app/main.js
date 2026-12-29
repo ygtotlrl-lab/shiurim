@@ -11,7 +11,7 @@ import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
-import { tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
+import { tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
@@ -349,8 +349,8 @@ var DOM_ACTIONS = {
   // הספר יוצא מהכריכה, נפתח והדף מתפרש
   'shelf-open': function (el) { var to = el.dataset.screen; shelfOpen(el, function () { shelfIn(function () { go(to); }); }); },
   'lesson-go': function (el) { closeModal(); chartClose(); go(el.dataset.id); },
-  // הקשה על הדף — השורות מופיעות, ובהקשה נוספת נאספות; הדפדוף — בגרירה בלבד
-  'read-toggle': function () { readTap(function (x, y) { if (pinchReset()) return; barsToggle(); }); },
+  // הקשה על הדף — השורות מופיעות, ובהקשה נוספת נאספות, גם בעמוד מוגדל — וההגדלה נשארת; הדפדוף — בגרירה בלבד
+  'read-toggle': function () { readTap(barsToggle); },
   'pick-open': function (el) { tyShowSet(null); pickerOpen(el.dataset.k); },
   'pick-go': function (el) {
     closeModal();

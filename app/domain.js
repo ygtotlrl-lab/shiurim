@@ -839,9 +839,10 @@ function pinchEnd() {
   p.leaf.style.transform = '';
   if (!p.g || Math.abs(p.z / p.z0 - 1) < 0.02) return;
   pzApply(p.box, p.leaf, p.g);
+  p.box.dataset.zd = '0'; // הוגדל בצביטה — הקשה כפולה מחזירה לגודל הטבעי
 }
 
-// הקשה על עמוד מוגדל מחזירה את כל העמודים לגודלם — ההגדלה נשארת עד צביטה חזרה או עד הקשה.
+// העמודים המוגדלים חוזרים לגודלם — במעבר לעמוד הסמוך; הקשה אחת אינה נוגעת בהגדלה.
 function pinchReset() {
   var zs = document.querySelectorAll('.read .pages .pg.zoomed');
   zs.forEach(function (box) {
@@ -853,11 +854,11 @@ function pinchReset() {
     if (leaf) leaf.style.marginTop = '';
     box.scrollTop = st;
   });
-  return zs.length > 0;
 }
 
-// הקשה כפולה על עמוד — הגדלה סביב נקודת ההקשה בשלוש פעימות (1 ⟵ 2 ⟵ 3 ⟵ 4), ובמקסימום — הקטנה באותן פעימות עד הגודל הטבעי.
-// הקשה בודדת ממתינה רגע (PZ_TAP_MS) כדי שלא תבלבל הקשה כפולה: רק בלי הקשה שנייה — האסיפה של השורות או איפוס ההגדלה.
+// הקשה כפולה על עמוד — הגדלה סביב נקודת ההקשה בשלוש פעימות (1 ⟵ 2 ⟵ 3 ⟵ 4), ובמקסימום — הקטנה באותן פעימות עד הגודל הטבעי;
+// ועמוד שהוגדל בצביטה — חוזר בה מיד לגודל הטבעי.
+// הקשה בודדת ממתינה רגע (PZ_TAP_MS) כדי שלא תבלבל הקשה כפולה: רק בלי הקשה שנייה — השורות מופיעות או נאספות.
 var PZ_TAP_MS = 280, PZ_TAP_PX = 40;
 var pzTap = { x: 0, y: 0, t: 0, timer: null, lx: 0, ly: 0 };
 document.addEventListener('pointerdown', function (e) { pzTap.lx = e.clientX; pzTap.ly = e.clientY; }, true);
@@ -875,7 +876,7 @@ function readTap(single) {
     if (!box) return;
     var z = +box.dataset.z || 1, dir = +box.dataset.zd || 1;
     if (z >= PZ_MAX) dir = -1; else if (z <= 1) dir = 1;
-    var next = dir > 0 ? Math.min(PZ_MAX, Math.floor(z + 1e-6) + 1) : Math.max(1, Math.ceil(z - 1e-6) - 1);
+    var next = z > 1 && box.dataset.zd === '0' ? 1 : dir > 0 ? Math.min(PZ_MAX, Math.floor(z + 1e-6) + 1) : Math.max(1, Math.ceil(z - 1e-6) - 1);
     box.dataset.zd = String(next >= PZ_MAX ? -1 : next <= 1 ? 1 : dir);
     pzZoomTo(box, next, x, y);
     return;
@@ -934,6 +935,6 @@ function stripEnd() {
 
 function tanyaChapter(c) { return TANYA_CHAPTERS[c]; }
 
-export { scansOf, coverUrl, coverCss, lessonHas, lessonOf, tintSet, selKey, sOwnOnly, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchReset, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
+export { scansOf, coverUrl, coverCss, lessonHas, lessonOf, tintSet, selKey, sOwnOnly, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
          sLive, sPendKey, sPendKeyOf, sPick, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyMorehPages, tyShowSet, tyStep };
