@@ -5,6 +5,7 @@
 
 import { KEY_LAST_PAGE } from './constants.js';
 import { sPickRawAny, sPickSet } from './domain.js';
+import { pageLoad } from './pdf.js';
 import { FLIP_FILE, soundPlay } from './sound.js';
 import { dayToday } from '../core/util.js';
 
@@ -55,10 +56,10 @@ function foldStart(box, cur, to, dir, yRel) {
   });
   return f;
 }
-// העתק העמוד — התמונה נטענת מיד (העמוד המקורי כבר בזיכרון), ולא בעצלות
+// העתק העמוד — התמונה נטענת מיד (העמוד המקורי כבר בזיכרון), ולא כשתגיע למסך
 function _clone(page) {
   var c = page.cloneNode(true); c.style.transform = '';
-  [].forEach.call(c.querySelectorAll('img'), function (im) { im.loading = 'eager'; im.decoding = 'sync'; });
+  [].forEach.call(c.querySelectorAll('img'), function (im) { im.decoding = 'sync'; if (im.dataset.u) pageLoad(im); });
   return c;
 }
 // חצי-מישור בטרנספורם בלבד, בלי clip-path: מיכל עם overflow:hidden, שקצהו על קו הקיפול ומסובב לכיוון הצד הנשמר,
