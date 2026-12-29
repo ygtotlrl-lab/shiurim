@@ -98,7 +98,7 @@ var MSG_RAMBAM_OPENING = 'פתיחה';
 
 var MSG_MOREH_CLOSE = 'סגירה';
 
-var MSG_LOAD_FAIL = 'העמודים לא נטענו — נסו לרענן';
+var MSG_LOAD_FAIL = 'העמודים לא נטענו — רעננו את הדף';
 var MSG_LOAD_OFF = 'אין רשת, והעמוד עוד לא נשמר במכשיר';
 
 var MSG_LUACH = 'לוח התיקון';

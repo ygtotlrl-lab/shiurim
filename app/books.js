@@ -72,7 +72,7 @@ function segSheets(segs, shade) {
   (segs || []).forEach(function (s) {
     if (typeof s[2] === 'number') {
       for (var p = s[1]; p <= s[2]; p++) out.push.apply(out, ttSheets(s[0], p, bookRatio(s[0], p), shade));
-    } else out.push(scanSheet(s[0] + '/' + s[1] + '.png', bookRatio(s[0], s[1]), s[2], shade, s[3]));
+    } else out.push(scanSheet(s[0] + '/' + s[1] + '.pdf', bookRatio(s[0], s[1]), s[2], shade, s[3]));
   });
   return out;
 }

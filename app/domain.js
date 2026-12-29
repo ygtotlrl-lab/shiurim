@@ -8,6 +8,7 @@ import { esc, openModal, pullRender, toast, uiNoDialog } from '../core/ui.js';
 import { hebDayLabel, hebGematria } from '../core/hebrew.js';
 import { ALIYOT, MSG_NAV_SHARE, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, SHARED_KEYS, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_LOAD_OFF, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, COVER_HINGE, COVER_TINT, TINT_APP, SBT_URL, MSG_SBT_OPEN } from './constants.js';
 import { S, shell } from './state.js';
+import { pageImg, pageUrl } from './pdf.js';
 
 import { icon } from './icons.js';
 import { shareFile } from '../core/share.js';
@@ -269,17 +270,15 @@ var SHARE_W = 1200;
 function _pct(v, d) { var n = parseFloat(v); return isFinite(n) ? n / 100 : d; }
 function _leafJpeg(leaf) {
   var img = leaf.querySelector('img');
-  if (!img || !img.src) return Promise.resolve(null);
-  return new Promise(function (res, rej) {
+  if (!img || !img.dataset.u) return Promise.resolve(null);
+  return pageUrl(img.dataset.u).then(function (src) { return new Promise(function (res, rej) {
     var im = new Image();
     im.onload = function () {
       try { res(_leafDraw(leaf, im)); } catch (e) { rej(e); }
     };
     im.onerror = function () { res(null); };
-    // אותו מקור (GitHub Pages) — ובלעדיו הקנבס «מזוהם» ואינו נשמר
-    im.crossOrigin = 'anonymous';
-    im.src = img.src;
-  });
+    im.src = src;
+  }); }, function () { return null; });
 }
 function _leafDraw(leaf, im) {
   {
@@ -485,7 +484,7 @@ function rambamInto(box, i) {
     var dir = typeof seg[0] === 'string' ? seg[0] : RAMBAM_VOLS[seg[0]];
     if (Array.isArray(seg[2])) {
       var h = (SCAN[dir] || [])[seg[1] - 1];
-      box.appendChild(scanSheet(dir + '/' + seg[1] + '.png', h ? SCAN_W / h : 0.64, seg[2]));
+      box.appendChild(scanSheet(dir + '/' + seg[1] + '.pdf', h ? SCAN_W / h : 0.64, seg[2]));
     } else scanInto(box, dir, seg[1], seg[2]);
   });
 }
@@ -533,7 +532,7 @@ function cropCapOf(f) {
   return (cropCap[f] = [med(1) + 2, med(3) + 2]);
 }
 function scanCrop(path) {
-  var m = /^([^/]+)\/(\d+)\.png$/.exec(path);
+  var m = /^([^/]+)\/(\d+)\.pdf$/.exec(path);
   var c = m && CROP[m[1]] ? CROP[m[1]][m[2]] || null : null;
   if (!c) return null;
   var cap = cropCapOf(m[1]);
@@ -561,10 +560,10 @@ function scanSheet(path, ratio, whites, shade, crop) {
     sh.sheet.appendChild(box);
   }
   var im = new Image();
-  im.loading = 'lazy'; im.decoding = 'async'; im.alt = '';
+  im.decoding = 'async'; im.alt = '';
   im.onerror = scanFail;
-  im.src = fileUrl(path);
   box.appendChild(im);
+  pageImg(im, fileUrl(path), sh.sheet);
   if (ALT_RE.test(path)) altWatch(sh.fig);
   (whites || []).forEach(function (r) {
     var w = el('div', shade ? 'wh shade' : 'wh');
@@ -614,7 +613,7 @@ function altWatch(fig) {
 // כל עמודי תיקייה, או טווח ממנה.
 function scanInto(box, dir, from, to) {
   var rs = scanRatios(dir), a = from || 1, b = Math.min(to || rs.length, rs.length);
-  for (var k = a; k <= b; k++) box.appendChild(scanSheet(dir + '/' + k + '.png', rs[k - 1]));
+  for (var k = a; k <= b; k++) box.appendChild(scanSheet(dir + '/' + k + '.pdf', rs[k - 1]));
 }
 
 // שיעורים בספר התניא — בסוף הפרק השבועי ובסוף השיעור היומי: כפתור, ועמודי הביאור של אותו קטע נפתחים בראש המסך, כמו מורה השיעור.
@@ -668,7 +667,7 @@ function tanyaFramed(p, w) {
     return [Math.max(r[0], top), end].concat(r.slice(2));
   }).filter(function (r) { return r[1] > r[0]; });
 }
-function tanyaSheet(item) { return scanSheet((/\//.test(item.p) ? item.p : 'tny/' + item.p) + '.png', 1 / (TANYA_RATIO[item.p] || 1.25), tanyaFramed(item.p, item.w)); }
+function tanyaSheet(item) { return scanSheet((/\//.test(item.p) ? item.p : 'tny/' + item.p) + '.pdf', 1 / (TANYA_RATIO[item.p] || 1.25), tanyaFramed(item.p, item.w)); }
 
 // ── היום יום ──
 // הבחירה — מקום היום בספר; הסדר מתשרי עד אלול, וכסלו אחד (א–יח מתש״ד, יט–כט מתש״ג).
@@ -699,8 +698,8 @@ function chumashGroups() {
 // עמוד של תורה תמימה — או, כשחסר בסריקה ובמקומו כפיל, העמודים שמשלימים אותו מדפוס אחר (SCAN_SUB).
 function ttSheets(dir, p, ratio, shade) {
   var sub = SCAN_SUB[dir + '/' + p];
-  if (!sub) return [scanSheet(dir + '/' + p + '.png', ratio, null, shade)];
-  return sub.map(function (s) { return scanSheet(s[0] + '/' + s[1] + '.png', SCAN_W / SCAN[s[0]][s[1] - 1], s[2], shade); });
+  if (!sub) return [scanSheet(dir + '/' + p + '.pdf', ratio, null, shade)];
+  return sub.map(function (s) { return scanSheet(s[0] + '/' + s[1] + '.pdf', SCAN_W / SCAN[s[0]][s[1] - 1], s[2], shade); });
 }
 
 // עמודי העלייה, שלמים.
@@ -732,7 +731,7 @@ function shnayimSheets(c) {
 function haftaraSheets(segs) {
   return (segs || []).map(function (s) {
     var rs = scanRatios(s[0]);
-    return scanSheet(s[0] + '/' + s[1] + '.png', rs[s[1] - 1], s[2]);
+    return scanSheet(s[0] + '/' + s[1] + '.pdf', rs[s[1] - 1], s[2]);
   });
 }
 
@@ -761,7 +760,7 @@ function hyYiSheet(i) {
   var v = HY.yi[i], p = Math.floor(v / 10), slot = v % 10, seps = HY.seps[p] || [], w = [];
   if (slot > 0) seps[slot - 1].forEach(function (y, k) { w.push([0, y, k * HY_STRIP, HY_STRIP]); });
   if (slot < seps.length) seps[slot].forEach(function (y, k) { w.push([y, 100, k * HY_STRIP, HY_STRIP]); });
-  return scanSheet('hyy/' + p + '.png', scanRatios('hyy')[p - 1], w);
+  return scanSheet('hyy/' + p + '.pdf', scanRatios('hyy')[p - 1], w);
 }
 
 // עברית — מראש היום עד ראש הבא, גם על פני עמודים; שורת אוצר החכמה שבתחתית מולבנת.
@@ -771,7 +770,7 @@ function hyHeSheets(i) {
     var w = [];
     if (p === a[0]) w.push([0, a[1] - HY_GAP]);
     w.push(p === b[0] ? [b[1] - HY_GAP, 100] : [HY_FOOT, 100]);
-    out.push(scanSheet('hyh/' + p + '.png', scanRatios('hyh')[p - 1], w));
+    out.push(scanSheet('hyh/' + p + '.pdf', scanRatios('hyh')[p - 1], w));
   }
   return out;
 }

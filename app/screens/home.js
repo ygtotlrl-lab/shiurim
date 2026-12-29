@@ -5,6 +5,7 @@ import { LESSONS, CHART_BOOKS, LINKS, SITES, MSG_BOOKS_TITLE, MSG_CHART_TITLE, M
 import { gauthUser } from '../../core/gauth.js';
 import { coverUrl, coverCss, fileUrl, lessonAppHref, lessonHas, lessonOpen, sPickSet, swOn } from '../domain.js';
 import { icon } from '../icons.js';
+import { pageLoad, pageUrl } from '../pdf.js';
 import { SOUND_KEY, FLIP_FILE, CLOSE_FILE, soundPlay, soundsInit } from '../sound.js';
 
 // ── המדף ──
@@ -44,7 +45,7 @@ function coversWarm() {
   warm('small');
   var go = function () { ['spine', 'front'].forEach(warm);
     // וגם עמוד התרשים — נשמר במכשיר (KEEP) ומוחזק מפוענח, כך שהתרשים נפתח מצויר
-    _chartImg = new Image(); _chartImg.src = fileUrl(CHART_PAGE); _chartImg.decode().catch(function (e) { console.warn('[chart]', e); }); };
+    pageUrl(fileUrl(CHART_PAGE)).then(function (u) { _chartImg = new Image(); _chartImg.src = u; return _chartImg.decode(); }).catch(function (e) { console.warn('[chart]', e); }); };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
 }
 
@@ -69,7 +70,7 @@ function booksPick(screen) {
 // «החלפת ספר», ובעל חלקים — הבורר עולה מעל התרשים; ספר שאין — הלחיצה אינה עושה דבר; וכותרת כללית או חלק בתוך ספר — לתחילתו:
 // תורה ובראשית — לבראשית, וכל חומש — לפרשה הראשונה שבו, נביאים — ליהושע, כתובים — לרות, ששה סדרי משנה — לברכות, וכל סדר — למסכת הראשונה.
 // החיתוך והתיבות — בפיקסלי הסריקה: [x0, y0, x1, y1]; ספר בלי מפתח — עוד אין לו מסך; ויעד — [המסך, הקבוצה שבו].
-var CHART_PAGE = 'sid/747.png', CHART_W = 1600, CHART_H = 2400;
+var CHART_PAGE = 'sid/747.pdf', CHART_W = 1600, CHART_H = 2400;
 var CHART_CROP = [282, 250, 1334, 2130];
 var CHART = [
   ['chumash', [973, 541, 1307, 640], ['chumash', 'בראשית']],
@@ -112,7 +113,7 @@ function chartHTML() {
     return '<button class="ch-spot" data-act="chart-go"' + to + st + '></button>';
   }).join('');
   return '<div class="ch-top"><span>' + esc(MSG_CHART_TITLE) + '</span><button class="ch-x" data-act="chart-close" aria-label="' + esc(MSG_MOREH_CLOSE) + '">' + icon('close') + '</button></div>' +
-    '<div class="ch-box"><div class="ch-leaf" data-act="chart-go" style="--ar:' + (cw / ch).toFixed(5) + '"><img alt="" src="' + esc(fileUrl(CHART_PAGE)) +
+    '<div class="ch-box"><div class="ch-leaf" data-act="chart-go" style="--ar:' + (cw / ch).toFixed(5) + '"><img alt="" data-u="' + esc(fileUrl(CHART_PAGE)) +
     '" style="width:' + pc(CHART_W, cw) + ';left:' + pc(-c[0], cw) + ';top:' + pc(-c[1], ch) + ';height:' + pc(CHART_H, ch) + '">' + spots + '</div></div>';
 }
 function chartBox() { return document.querySelector('#chart.open .ch-box'); }
@@ -120,6 +121,7 @@ function chartPick() {
   var w = document.getElementById('chart');
   if (!w) { w = document.createElement('div'); w.id = 'chart'; w.className = 'ch-full'; document.body.appendChild(w); }
   w.innerHTML = chartHTML();
+  pageLoad(w.querySelector('img'));
   w.classList.add('open');
   document.body.classList.add('locked');
 }

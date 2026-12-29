@@ -34,6 +34,7 @@ var CORE = [
   './app/icons.js',
   './app/state.js',
   './app/flip.js', './app/sound.js', './app/flip3.mp3', './app/book-close.mp3',
+  './app/pdf.js',
   './app/domain.js',
   './app/books.js',
   './app/keep.js',
@@ -62,7 +63,7 @@ var CDN_ASSETS = [
 ];
 
 // עמודי הספרים, במאגרי הסריקות — כל עמוד שנצפה נשמר במכשיר, לתמיד.
-var KEEP = /^\/shiurim-[a-z0-9-]+\/.+\.png$/;
+var KEEP = /^\/shiurim-[a-z0-9-]+\/.+\.pdf$/;
 
 // תמונות המסכים — יורדות פעם אחת ועוברות מגרסה לגרסה; השדרות ראשונות.
 var ASSETS = [
