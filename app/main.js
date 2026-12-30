@@ -11,7 +11,7 @@ import { KEY_CHUMASH, KEY_TH_PEOPLE, KEY_SHNAYIM, KEY_TANYA_DAY, KEY_HAYOM, KEY_
          SUPABASE_URL, TABLES } from './constants.js';
 import { S, shell, view } from './state.js';
 import { flipInit, pageRestore } from './flip.js';
-import { tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
+import { pzWheel, pzMouseDown, pzMouseMove, pzMouseUp, tintSet, selKey, sOwnOnly, sPickRawAny, PICKERS, chumashCur, shnayimCur, hayomCur, lessonPickOpen, pickerFilter, pickerOpen, pinchEnd, pinchMove, pinchStart, pzSwipeMove, pzSwipeStart, readTap, rambamCur, stripEnd, sPendKey, sPendKeyOf, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          sTableMeta, tanyaCur, tyCur, tyShowSet , lessonShare , sbtFill } from './domain.js';
 import { siteOpen, siteClose, DND_KEY, KEEP_KEY, swSync, dndHTML, booksPick, chartPick, chartClose, chartTap, coversWarm, dndToggle, shelfIn, shelfOpen, shelfReturn } from './screens/home.js';
 import { contMore, contRemove, findFill, headHTML, lessonMark, libCur, libHTML, libIs, libTab, libUp } from './screens/lib.js';
@@ -431,6 +431,10 @@ document.addEventListener('touchcancel', pinchEnd);
 // גרירה באצבע אחת בעמוד מוגדל — המעבר לעמוד הסמוך מקצה העמוד.
 document.addEventListener('touchstart', pzSwipeStart, { passive: true });
 document.addEventListener('touchmove', pzSwipeMove, { passive: true });
+document.addEventListener('wheel', pzWheel, { passive: false });
+document.addEventListener('mousedown', pzMouseDown);
+document.addEventListener('mousemove', pzMouseMove);
+document.addEventListener('mouseup', pzMouseUp);
 
 // ── העלייה ──
 function sBoot() {

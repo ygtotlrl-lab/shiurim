@@ -919,6 +919,68 @@ function pzSwipeMove(e) {
   to.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
 }
 
+// ── במחשב: Ctrl והגלגלת (וצביטה במשטח המגע, שמגיעה כאותו אירוע) — הגדלת העמוד סביב הסמן, במקום הגדלת כל החלון ──
+// הצעדים מצטברים: צעד קטן מ-PZ_SNAP לבדו היה חוזר בכל פעם לגודל הטבעי. עד PZ_MAX, וכמו בצביטה — הקשה כפולה מחזירה.
+var PZ_WHEEL_MS = 400;
+var pzw = null;
+function pzWheel(e) {
+  if (!e.ctrlKey && !e.metaKey) return;
+  var box = e.target.closest && e.target.closest('.read .pages .pg');
+  if (!box || !box.querySelector('.leaf')) return;
+  e.preventDefault();
+  var now = Date.now(), dy = e.deltaMode ? e.deltaY * 33 : e.deltaY;
+  if (!pzw || pzw.box !== box || now - pzw.t > PZ_WHEEL_MS) pzw = { box: box, z: +box.dataset.z || 1, raf: 0 };
+  // גלגלת — צעד אחד גדול; משטח מגע — הרבה צעדים קטנים
+  pzw.z = Math.min(PZ_MAX, Math.max(1, pzw.z * Math.exp(-dy * (Math.abs(dy) < 50 ? 0.01 : 0.002))));
+  pzw.t = now; pzw.x = e.clientX; pzw.y = e.clientY;
+  if (pzw.raf) return;
+  var w = pzw;
+  w.raf = requestAnimationFrame(function () {
+    w.raf = 0;
+    if (!box.isConnected) return;
+    var z = w.z < PZ_SNAP ? 1 : w.z;
+    if (z === (+box.dataset.z || 1)) return;
+    pzZoomTo(box, z, w.x, w.y);
+    box.dataset.zd = '0';
+  });
+}
+// ── במחשב: גרירת עמוד מוגדל בעכבר — גוללת אותו, ומעבר לקצה — לעמוד הסמוך, כמו באצבע ──
+var pzm = null;
+function pzMouse(e) { return { target: e.target, touches: [{ clientX: e.clientX, clientY: e.clientY }] }; }
+function pzMouseDown(e) {
+  pzm = null;
+  if (e.button !== 0) return;
+  var box = e.target.closest && e.target.closest('.read .pages .pg.zoomed');
+  if (!box) return;
+  pzm = { box: box, x: e.clientX, y: e.clientY, sl: box.scrollLeft, st: box.scrollTop, on: false };
+  pzSwipeStart(pzMouse(e));
+}
+function pzMouseMove(e) {
+  var m = pzm;
+  if (!m) return;
+  // הכפתור שוחרר מחוץ לחלון
+  if (!(e.buttons & 1)) { pzMouseUp(); return; }
+  var dx = e.clientX - m.x, dy = e.clientY - m.y;
+  if (!m.on && Math.hypot(dx, dy) < 5) return;
+  if (!m.on) { m.on = true; document.body.classList.add('pz-drag'); }
+  if (!m.box.classList.contains('zoomed')) return;
+  m.box.scrollLeft = m.sl - dx;
+  m.box.scrollTop = m.st - dy;
+  pzSwipeMove(pzMouse(e));
+}
+function pzMouseUp() {
+  var m = pzm;
+  pzm = null; pzs = null;
+  document.body.classList.remove('pz-drag');
+  if (m && m.on) clickSkip();
+}
+// הלחיצה שבסוף גרירה בעכבר אינה הקשה
+function clickSkip() {
+  var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
+  document.addEventListener('click', stop, { capture: true, once: true });
+  setTimeout(function () { document.removeEventListener('click', stop, true); }, 0);
+}
+
 // הרצועה — כפתורי הסוף (והכפתור שבתוך השיעור, כמו מהדורת וילנא) עוברים לעמוד אחרון ברצף העמודים.
 function stripEnd() {
   var now = sQ('#now-body'), pages = now && now.querySelector(':scope > .pages'), end = sQ('.read-end');
@@ -934,6 +996,6 @@ function stripEnd() {
 
 function tanyaChapter(c) { return TANYA_CHAPTERS[c]; }
 
-export { scansOf, coverUrl, coverCss, lessonHas, lessonOf, tintSet, selKey, sOwnOnly, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
+export { clickSkip, pzWheel, pzMouseDown, pzMouseMove, pzMouseUp, scansOf, coverUrl, coverCss, lessonHas, lessonOf, tintSet, selKey, sOwnOnly, swOn, sbtFill, sbtRow, lessonShare, TOAST_MS, stripEnd, scanSheet, ttSheets, sPickRawAny, fixSections, PICKERS, topSecHTML, haftaraOf, haftaraSheets, shnayimCur, shnayimSheets, chLabel, chSheets, chumashCur, el, fileUrl, hayomCur, hyHeSheets, hyLabel, hyStep, hyYiSheet, lessonAppHref, lessonOpen, lessonPickOpen, localPut, pickerFilter, pinchEnd, pinchMove, pinchStart, pzSwipeMove, readTap, pzSwipeStart, pickerOpen, pushSoon, rambamCur, rambamInto, rambamLabel, readBarHTML,
          sLive, sPendKey, sPendKeyOf, sPick, sPickSet, sQ, sStripRows, sSyncNow, sSyncPull,
          scanInto, sTableMeta, tanyaChapName, tanyaChapter, tanyaCur, tanyaLabel, tanyaSheet, tyCur, tyDay, tyLabel, tyMorehPages, tyShowSet, tyStep };

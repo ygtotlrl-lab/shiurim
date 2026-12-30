@@ -4,7 +4,7 @@
 // כשמבקשים להפחית תנועה — מעבר בלי קיפול.
 
 import { KEY_LAST_PAGE } from './constants.js';
-import { sPickRawAny, sPickSet } from './domain.js';
+import { clickSkip, sPickRawAny, sPickSet } from './domain.js';
 import { pageLoad } from './pdf.js';
 import { FLIP_FILE, soundPlay } from './sound.js';
 import { dayToday } from '../core/util.js';
@@ -192,9 +192,7 @@ function _mouseUp(e) {
   if (!d) return;
   _touchEnd();
   if (Math.abs(e.clientX - d.x0) < 10 && Math.abs(e.clientY - d.y0) < 10) return;
-  var stop = function (ev) { ev.stopPropagation(); ev.preventDefault(); };
-  document.addEventListener('click', stop, { capture: true, once: true });
-  setTimeout(function () { document.removeEventListener('click', stop, true); }, 0);
+  clickSkip();
 }
 
 function _onScroll(e) {
