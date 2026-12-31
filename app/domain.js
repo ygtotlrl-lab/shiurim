@@ -8,6 +8,7 @@ import { esc, openModal, pullRender, toast, uiNoDialog } from '../core/ui.js';
 import { hebDayLabel, hebGematria } from '../core/hebrew.js';
 import { ALIYOT, MSG_NAV_SHARE, CH_URL, KEY_CHUMASH, KEY_SHNAYIM, MSG_PICK_ALIYAH_TITLE, HY_MONTHS, HY_NAMES, HY_URL, KEY_HAYOM, KEY_RAMBAM, KEY_TANYA, MSG_PICK_DAY_TITLE, KV_TABLE, SHARED_KEYS, MSG_HAKDAMA, MSG_LOAD_FAIL, MSG_LOAD_OFF, MSG_MINHAG_OPEN, MSG_MOREH_CLOSE, MSG_MOREH_OPEN, MSG_PEREK, MSG_SPECIAL_OPEN, MSG_PICK_CUR, MSG_PICK_NONE, MSG_PICK_PARASHA_TITLE, MSG_PICK_SEARCH, MSG_PICK_TITLE, MSG_RAMBAM_OPENING, PARSHIOT, PUSH_TABLES, MT_URL, RAMBAM_VOLS, SCAN_W, TABLES, KEY_TANYA_DAY, MSG_YEAR_LEAP, MSG_YEAR_REG, TY_MONTHS, LESSONS, CHART_BOOKS, MSG_ALT_PAGE, MSG_BOOKS_TITLE, MSG_SHARE_FAIL, MSG_SHARE_NONE, MSG_SHARE_PREP, MSG_SHARE_TITLE, MSG_SOON, TANYA_BOOKS, TANYA_URL, ttDir, COVER_HINGE, COVER_TINT, TINT_APP, SBT_URL, MSG_SBT_OPEN } from './constants.js';
 import { S, shell } from './state.js';
+import { flipTo } from './flip.js';
 import { pageImg, pageUrl } from './pdf.js';
 
 import { icon } from './icons.js';
@@ -916,7 +917,7 @@ function pzSwipeMove(e) {
   if (!to) return;
   // העמוד שנעזב חוזר לגודלו
   pinchReset();
-  to.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+  flipTo(p.box.parentElement, dir);
 }
 
 // ── במחשב: Ctrl והגלגלת (וצביטה במשטח המגע, שמגיעה כאותו אירוע) — הגדלת העמוד סביב הסמן, במקום הגדלת כל החלון ──

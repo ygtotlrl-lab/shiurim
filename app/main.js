@@ -167,7 +167,7 @@ function sRender() {
     compassStop();
     if (view.screen === 'settings') root.innerHTML = settingsScreenHTML();
     else if (bk) { root.innerHTML = bookScreenHTML(view.screen); bookMount(view.screen); }
-    else if (lib) { root.innerHTML = libHTML(view.screen); coversWarm(); shelfReturn(root.dataset.from); if (view.screen === 'compass') compassMount(); }
+    else if (lib) { root.innerHTML = libHTML(view.screen); shelfReturn(root.dataset.from); if (view.screen === 'compass') compassMount(); }
     else if (view.screen === 'tanya') { root.innerHTML = tanyaScreenHTML(); tanyaMount(); }
     else if (view.screen === 'hayom') { root.innerHTML = hayomScreenHTML(); hayomMount(); }
     else if (view.screen === 'chumash') { root.innerHTML = chumashScreenHTML(); chumashMount(); }
@@ -445,6 +445,7 @@ function sBoot() {
   bootRun();
   soundsInit(); // הצלילים מוכנים מראש
   sRender();
+  coversWarm(); // התמונות של המסכים בזיכרון מהפתיחה
   try { history.replaceState(navState(0), ''); } catch (e) { /* בלי היסטוריה */ }
   sSyncPull().then(function () { sRender(); });
   keepStart(); // אחרי הסנכרון הראשון — הפרקים האישיים מהמראה

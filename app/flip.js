@@ -11,6 +11,8 @@ import { dayToday } from '../core/util.js';
 
 var _calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var _last = new WeakMap(), _raf = new WeakMap(), _busy = false;
+// _end — הקיפול שבדרך לסופו (foldEnd): נגיעה חדשה מסיימת אותו מיד; _hush — העמוד שהגיעו אליו בקיפול: הרחש שלו כבר נשמע
+var _end = null, _hush = -1;
 var FLIP_MS = 480;
 
 function flipSound() { soundPlay(FLIP_FILE); }
@@ -19,8 +21,8 @@ function _idx(box) { var W = box.clientWidth; return W ? Math.round(Math.abs(box
 function _apply(box) {
   _raf.delete(box);
   var idx = _idx(box), prev = _last.get(box);
-  if (prev !== undefined && prev !== idx) { if (!_busy) flipSound(); if (box.parentElement && box.parentElement.id === 'now-body') pageSave(idx); }
-  _last.set(box, idx);
+  if (prev !== undefined && prev !== idx) { if (!_busy && idx !== _hush) flipSound(); if (box.parentElement && box.parentElement.id === 'now-body') pageSave(idx); }
+  _last.set(box, idx); _hush = -1;
 }
 
 // הקיפול — כמו באתרי דפדוף: פינת הדף נתפסת ומתקפלת אחרי האצבע לאורך קו קיפול אלכסוני; הצד שעוד לא התקפל — העתק של העמוד,
@@ -125,15 +127,32 @@ function foldEnd(f, done) {
   var p0 = f.P, p1 = done ? { x: 2 * f.W, y: f.C.y } : { x: f.C.x, y: f.C.y };
   var ms = Math.max(140, FLIP_MS * (done ? 1 - f.t : f.t) * 1.4), lift = done ? f.H * 0.12 * (f.C.y ? 1 : -1) : 0, t0 = performance.now();
   if (done) flipSound();
+  // הסוף — פעם אחת: כשהתנועה נגמרה, או מיד כשנוגעים שוב באמצעה
+  function fin() {
+    if (_end !== fin) return;
+    _end = null; _hush = done ? f.to : f.cur;
+    f.box.scrollLeft = -_hush * f.box.clientWidth;
+    f.ov.remove(); _busy = false;
+    // אירוע הגלילה של המעבר מגיע בפריים הבא — אחריו כל מעבר נשמע שוב
+    var h = _hush;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (_hush === h && !_busy) _hush = -1; }); });
+  }
+  _end = fin;
   (function step(now) {
+    if (_end !== fin) return;
     var q = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - q, 3);
     curlSet(f, { x: p0.x + (p1.x - p0.x) * e, y: p0.y + (p1.y - p0.y) * e - lift * Math.sin(Math.PI * e) });
     if (q < 1) return requestAnimationFrame(step);
-    f.box.scrollLeft = -(done ? f.to : f.cur) * f.box.clientWidth;
-    f.ov.remove();
-    // אירוע הגלילה של המעבר מגיע בפריים הבא — הנעילה משתחררת אחריו, שהרחש לא יישמע פעמיים
-    requestAnimationFrame(function () { requestAnimationFrame(function () { _busy = false; }); });
+    fin();
   })(t0);
+}
+// מעבר בלי אצבע על הדף — מקצה עמוד מוגדל (pzSwipeMove): אותו קיפול, מתחילתו ועד סופו
+function flipTo(box, dir) {
+  if (_end) _end();
+  var cur = _idx(box), to = cur + dir;
+  if (_busy || to < 0 || to >= box.children.length) return;
+  var f = _calm ? null : foldStart(box, cur, to, dir, 1);
+  if (f) foldEnd(f, true); else box.scrollLeft = -to * box.clientWidth;
 }
 // גרירה לצד — הנייר מתקפל אחרי האצבע (ולא הרצועה שגוללת): האצבע ימינה — לבא, שמאלה — לקודם;
 // בעזיבה — מעבר אם עבר רבע מהקיפול או שהתנופה מהירה, ואחרת חזרה. עמוד מוגדל — הגרירה שלו כמו שהייתה (pzSwipe).
@@ -148,12 +167,16 @@ function _follow(el) {
   TOUCH_ON.forEach(function (k) { el.addEventListener(k, off, { passive: false }); });
 }
 var TOUCH_ON = ['touchmove', 'touchend', 'touchcancel'];
+// הטלפון לרוחב — העמוד ארוך מהמסך ונגלל לאורכו, ושם גרירה אנכית היא הגלילה שלו
+function _tall(pg) { return !!pg && pg.scrollHeight > pg.clientHeight + 2 && getComputedStyle(pg).overflowY !== 'hidden'; }
 function _touchStart(e) {
   _dragDrop();
+  // דפדוף אחרי דפדוף: הקודם עוד בתנועה — הוא נגמר מיד, והנגיעה הזאת כבר מקפלת את הדף הבא
+  if (_end) _end();
   if (e.touches.length !== 1 || _busy || (_calm && !e.mouse)) return;
   var t = e.touches[0], box = e.target.closest && e.target.closest('.read .pages');
   if (!box || (e.target.closest('.pg') && e.target.closest('.pg').classList.contains('zoomed'))) return;
-  drag = { box: box, x0: t.clientX, y0: t.clientY, t0: Date.now(), f: null, dead: false };
+  drag = { box: box, x0: t.clientX, y0: t.clientY, t0: 0, f: null, dead: false, tall: _tall(e.target.closest('.pg')) };
   if (!e.mouse) _follow(e.target);
 }
 function _touchMove(e) {
@@ -161,11 +184,13 @@ function _touchMove(e) {
   if (!d || d.dead) return;
   if (e.touches.length !== 1) { if (d.f) { foldEnd(d.f, false); d.f = null; } d.dead = true; return; }
   var t = e.touches[0], dx = t.clientX - d.x0, dy = t.clientY - d.y0;
+  if (!d.t0) d.t0 = Date.now(); // התנופה נמדדת מהתזוזה ולא מהנגיעה — אצבע שנחה ואז החליקה
   if (!d.f) {
-    // הרצועה אינה גוללת בגרירה — הנייר הוא שזז
-    if (Math.abs(dx) >= Math.abs(dy) && e.cancelable) e.preventDefault();
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-    if (Math.abs(dy) > Math.abs(dx)) { d.dead = true; return; }
+    // הרצועה אינה גוללת בגרירה (touch-action) — הנייר הוא שזז, בכל זווית: בעמוד שאינו נגלל לאורכו אין לגרירה פירוש אחר,
+    // ולכן גם גרירה אלכסונית תופסת את הדף, וגם כזו שהתחילה כלפי מטה ופנתה לצד
+    if (d.tall && Math.abs(dy) > Math.abs(dx)) { if (Math.abs(dy) >= 10) d.dead = true; return; }
+    if (e.cancelable) e.preventDefault();
+    if (Math.abs(dx) < 10 || Math.abs(dy) > Math.abs(dx) * 3) return;
     var dir = dx > 0 ? 1 : -1, cur = _idx(d.box), to = cur + dir;
     if (to < 0 || to >= d.box.children.length) { d.dead = true; return; }
     if (_calm) { d.dead = true; d.box.scrollLeft = -to * d.box.clientWidth; return; }
@@ -179,7 +204,9 @@ function _touchMove(e) {
 function _touchEnd() {
   var d = drag; drag = null;
   if (!d || !d.f) return;
-  var v = d.f.t / Math.max(1, Date.now() - d.t0) * 1000;
+  // המיקום האחרון עוד לא צויר בתנועה מהירה — בלעדיו התנופה נמדדת כאפס, והדף חוזר
+  if (d.f.q) { cancelAnimationFrame(d.f.raf); d.f.raf = 0; curlSet(d.f, d.f.q); d.f.q = null; }
+  var v = d.f.t / Math.max(30, Date.now() - d.t0) * 1000;
   foldEnd(d.f, d.f.t > 0.25 || v > 1.2);
 }
 
@@ -240,4 +267,4 @@ function flipInit() {
   }
 }
 
-export { flipInit, flipSound, pageRestore };
+export { flipInit, flipTo, flipSound, pageRestore };

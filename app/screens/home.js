@@ -16,16 +16,18 @@ var TOP_N = 8;
 // שיעור עם מסך או עם חלקים יוצא מהמדף, ואפליקציה אחרת או אתר — קישור.
 // cur — המסך הפתוח: הספר שלו בטבעת זהב, והלחיצה עוברת ישר — בלי היציאה מהמדף.
 function spineHTML(l, cur) {
-  var st = ' style="' + coverCss(l) + 'background-image:url(' + coverUrl(l, 'spine') + ')" aria-label="' + esc(l.lab) + '"';
+  var st = ' style="' + coverCss(l) + '" aria-label="' + esc(l.lab) + '"';
+  // מצוירת יחד עם הגיליון (decoding=sync) — תמונת רקע מפוענחת אחריו, והשדרה נראית לרגע כצבע חלק
+  var im = '<img src="' + coverUrl(l, 'spine') + '" width="200" height="1200" alt="" decoding="sync">';
   if (!lessonOpen(l) && !l.url) {
-    return '<div class="spine off" aria-disabled="true"' + st + '><span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
+    return '<div class="spine off" aria-disabled="true"' + st + '>' + im + '<span class="sp-m">' + esc(MSG_SOON) + '</span></div>';
   }
   var cls = 'spine' + (lessonHas(l, cur) ? ' cur' : '');
-  if (l.url) return '<button class="' + cls + '" data-act="site-open" data-id="' + esc(l.k) + '"' + st + '></button>';
+  if (l.url) return '<button class="' + cls + '" data-act="site-open" data-id="' + esc(l.k) + '"' + st + '>' + im + '</button>';
   if (l.app) {
-    return '<a class="' + cls + '" href="' + esc(lessonAppHref(l)) + '"' + st + '></a>';
+    return '<a class="' + cls + '" href="' + esc(lessonAppHref(l)) + '"' + st + '>' + im + '</a>';
   }
-  return '<button class="' + cls + '" data-act="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '"' + st + '></button>';
+  return '<button class="' + cls + '" data-act="' + (l.subs ? 'lesson-pick' : 'tab-go') + '" data-id="' + esc(l.subs ? l.k : l.screen) + '"' + st + '>' + im + '</button>';
 }
 // המלבן שהספר עף ממנו — השדרה כולה, או הכריכה כפי שהיא מצוירת בתוך התמונה; בערימה של שתי כריכות — הקדמית.
 // שורת חלק בסדרה (data-from) — הכריכה שבראש המסך.
@@ -36,14 +38,15 @@ function srcRect(el) {
   var k = img.naturalWidth / img.naturalHeight, w = Math.min(r.width, r.height * k), h = w / k;
   return { l: r.left + (r.width - w) / 2, t: r.top + (r.height - h) / 2, w: w, h: h };
 }
-// הכריכות הקטנות, השדרות והכריכות הקדמיות עולות לזיכרון מראש, ומוחזקות בו (_warm): הקטנות מיד, כדי שהספריה תיפתח מצוירת, והשאר ברקע.
+// הכריכות הקטנות, השדרות והכריכות הקדמיות עולות לזיכרון מראש, ומוחזקות בו (_warm): הקטנות והשדרות מיד, כדי שהספריה ו«החלפת ספר» ייפתחו מצוירות,
+// והכריכות הגדולות ברקע.
 var _coversWarm = false, _chartImg = null, _warm = [];
 function warm(p) { LESSONS.concat(LINKS).forEach(function (l) { var im = new Image(); im.src = coverUrl(l, p); _warm.push(im); }); }
 function coversWarm() {
   if (_coversWarm) return;
   _coversWarm = true;
-  warm('small');
-  var go = function () { ['spine', 'front'].forEach(warm);
+  warm('small'); warm('spine');
+  var go = function () { warm('front');
     // וגם עמוד התרשים — נשמר במכשיר (KEEP) ומוחזק מפוענח, כך שהתרשים נפתח מצויר
     pageUrl(fileUrl(CHART_PAGE)).then(function (u) { _chartImg = new Image(); _chartImg.src = u; return _chartImg.decode(); }).catch(function (e) { console.warn('[chart]', e); }); };
   if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1500);
