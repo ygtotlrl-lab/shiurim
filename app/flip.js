@@ -91,6 +91,10 @@ function _band(el, M, n, D, w, op) {
 }
 function curlSet(f, P) {
   var W = f.W, H = f.H, C = f.C, S1 = { x: W, y: C.y }, S2 = { x: W, y: H - C.y }, diag = Math.hypot(W, H);
+  // גרירה כלפי חוץ — מהפינה התחתונה מטה או מהעליונה מעלה: הקצה השני של הקיפול מקדים את הפינה, ובתחילת הגרירה הטיה קטנה כבר
+  // הייתה חושפת חצי עמוד בבת אחת, כמו מעבר בלי דפדוף. ההטיה גדלה עם הדפדוף: ההקדמה — עד 0.8 מהדרך שהפינה עברה
+  var out = (P.y - C.y) * (C.y ? 1 : -1), cap = 0.8 * Math.max(0, P.x - C.x) * Math.max(0, P.x - C.x) / H;
+  if (out > cap) P = { x: P.x, y: C.y + cap * (C.y ? 1 : -1) };
   // הדף מחובר לשדרה — הפינה אינה מתרחקת מקצות השדרה יותר מאורך הדף
   [[S1, W], [S2, diag]].forEach(function (c) {
     var dx = P.x - c[0].x, dy = P.y - c[0].y, d = Math.hypot(dx, dy);
