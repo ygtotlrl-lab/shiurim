@@ -133,7 +133,7 @@ var PUSH_CFG = {
   key:    function (t, row) { return sPendKey(t, row); },
   send:   function (t, rows) {
     var m = sTableMeta(t);
-    return netTimeout(S.sb.from(t).upsert(rows, { onConflict: m.key }));
+    return netTimeout(S.sb.from(t).upsert(rows, { onConflict: m.key, defaultToNull: false }));
   },
   run:    function () { sSyncNow(); },
 };
